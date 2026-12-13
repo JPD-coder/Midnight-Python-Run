@@ -400,7 +400,7 @@ $('bAuto').onclick = () => { audioInit(); autoPlace(); };
 function clockStr(t) { const m = 20 * 60 + t / NIGHT * 9 * 60, hh = Math.floor(m / 60) % 24, mm = Math.floor(m % 60), h12 = ((hh + 11) % 12) + 1; return h12 + ':' + String(mm).padStart(2, '0') + (hh >= 12 ? ' PM' : ' AM'); }
 function startPractice() {
   audioInit(); G = newNight((Math.random() * 1e9) | 0); MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
-  $('mapTitle').textContent = 'The Python Predictor Map'; $('mapSub').textContent = 'Tap ' + NSYS + ' spots where the drones will drop off your HPRS python removal systems (Smart Decoy Bunny traps). Tap a marker to remove it.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
+  $('mapTitle').textContent = 'The Python Predictor Map'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' HPRS systems (tap one again to remove it), or tap <b>Auto-place</b> to have them placed for you.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
   $('forecast').textContent = G.storm ? 'Forecast: storm around ' + clockStr(G.storm.t0) : 'Forecast: clear night';
   show('title', false); show('map'); state = 'pick'; requestAnimationFrame(() => { drawMap(); updMapUI(); });
 }
