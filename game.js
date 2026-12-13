@@ -17,7 +17,7 @@ const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window
 const W = 4200, H = 3200;                 // world size in meters (x east, z north)
 const GW = 105, GH = 80;                  // predictor grid (40 m cells)
 let NIGHT = 480, MODE = 'practice'; const ALERT_T = 60, NSYS = 10;
-const WORLD_SPEED = 1.52, VMAX_ROAD = 33.5, VMAX_BOAT_GRASS = 33.5, VMAX_BOAT_WATER = 33.5; const VEGS = [];
+const WORLD_SPEED = 1.52, VMAX_ROAD = 42.5, VMAX_BOAT_GRASS = 42.5, VMAX_BOAT_WATER = 42.5; const VEGS = [];
 // Trap-with-python art: size in meters, ground anchor (trap center between its legs) and the python head position for aiming.
 let TRAPI = Math.floor(Math.random() * 3); const TRAPV = [{ k: 'a2', w: 1.979, h: 2.45, cx: .666, hx: -.449, hy: 1.63 }, { k: 'b2', w: 1.569, h: 2.45, cx: .579, hx: -.40, hy: 1.78 }, { k: 'c2', w: 1.656, h: 2.45, cx: .615, hx: .007, hy: .44 }];
 const LEV_X = 2125, LEV_TOP = 2300;
@@ -685,15 +685,15 @@ function drive(v, dt, vmax, grip, steerRate) {
   if (has('steer')) steerRate *= 1.25; const acc = (v === boat && has('prop') ? 1.25 : 1) * (has('engine') ? 1.2 : 1);
   if (G.boostT > 0) { if (input.go && input.gear === 'D') v.v += (has('nitro') ? 38 : 24) * dt; }
   const locked = G.penaltyT > 0, steerIn = locked ? 0 : clamp(input.l - input.r + (isFinite(input.axis) ? input.axis : 0), -1, 1); v.steer = lerp(v.steer, steerIn, clamp(dt * (Math.abs(steerIn) < Math.abs(v.steer) ? 22 : 16), 0, 1));
-  if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 30 : 30) * acc * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (input.go ? 3 : 30) * dt);
+  if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 30 : 38) * acc * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (input.go ? 3 : 30) * dt);
   if (v.v > vmax * 1.25) v.v = vmax * 1.25; if (v.v > vmax) v.v = Math.max(vmax, v.v - 70 * dt); v.v = Math.max(v.v, -8);
-  const sp = Math.abs(v.v), rate = steerRate * 1.35 * Math.max(.55, clamp(sp / 6, 0, 1)) * (1 - .35 * Math.min(sp / 33.5, 1)) * grip; v.h += v.steer * rate * dt * (v.v < -.5 ? -1 : 1);
+  const sp = Math.abs(v.v), rate = steerRate * 1.35 * Math.max(.55, clamp(sp / 6, 0, 1)) * (1 - .4 * Math.min(sp / 42.5, 1)) * grip; v.h += v.steer * rate * dt * (v.v < -.5 ? -1 : 1);
   if (!isFinite(v.h)) v.h = 0; if (!isFinite(v.v)) v.v = 0; if (!isFinite(v.steer)) v.steer = 0; const nx = v.x + Math.sin(v.h) * v.v * dt * WORLD_SPEED, nz = v.z + Math.cos(v.h) * v.v * dt * WORLD_SPEED; return { nx, nz };
 }
 function updateRace(dt) {
   G.t += dt; const t = G.t, st = G.storm, storming = st && t >= st.t0 && t < st.t0 + st.dur;
   if (G.penaltyT > 0) G.penaltyT -= dt; const grip = storming ? .8 : 1;
-  if (veh === truck) { const paved = onRoad(truck.x, truck.z) || onLevee(truck.x, truck.z) || onStation(truck.x, truck.z), wet = !paved && nearWater(truck.x, truck.z, 14), tmax = paved ? (storming ? 28.5 : VMAX_ROAD) : wet ? (has('tires') ? VMAX_ROAD * .95 : 23) : (storming ? 27 : has('lift') ? VMAX_ROAD : 30);
+  if (veh === truck) { const paved = onRoad(truck.x, truck.z) || onLevee(truck.x, truck.z) || onStation(truck.x, truck.z), wet = !paved && nearWater(truck.x, truck.z, 14), tmax = paved ? (storming ? 36 : VMAX_ROAD) : wet ? (has('tires') ? VMAX_ROAD * .95 : 30) : (storming ? 34 : has('lift') ? VMAX_ROAD : 38);
     if (wet && !paved && Math.abs(truck.v) > 6 && (!G.wetT || t - G.wetT > 4)) { G.wetT = t; flashMsg('Soft wet ground · the truck bogs down here', 1.4, '#9fc6ff'); }
     const { nx, nz } = drive(truck, dt, tmax, paved ? grip : grip * .85, 1.9); truck.wph = ((truck.wph || 0) + Math.sign(truck.v) * Math.min(Math.abs(truck.v) * 1.2, 26) * dt + 60) % 60; truck.brakeLight = input.brake && Math.abs(truck.v) > .5;
     if (hitObstacle(truck, nx, nz)) { } else if (truckOK(nx, nz) || (has('snorkel') && snorkelOK(nx, nz))) { truck.x = nx; truck.z = nz; } else { turnAround(truck); if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Water ahead · the truck gets stuck · switch to the airboat', 1.6, '#9fc6ff'); } } }
@@ -949,7 +949,7 @@ function cleanup() { if (!G) return; G.systems.forEach(s => { scene.remove(s.spr
 const mini = $('mini'), mx = mini.getContext('2d'), arrow = $('nav').querySelector('svg');
 function drawHUD(dt) {
 
-  { const left = Math.max(0, NIGHT - G.t), mm = Math.floor(left / 60), ss = String(Math.floor(left % 60)).padStart(2, '0'); $('score').innerHTML = G.score + `<small>${G.caught} python${G.caught === 1 ? '' : 's'} · ${mm}:${ss} left</small>`; } $('speed').innerHTML = Math.min(75, Math.round(Math.abs(veh.v) * 2.237)) + '<br><small>mph</small>';
+  { const left = Math.max(0, NIGHT - G.t), mm = Math.floor(left / 60), ss = String(Math.floor(left % 60)).padStart(2, '0'); $('score').innerHTML = G.score + `<small>${G.caught} python${G.caught === 1 ? '' : 's'} · ${mm}:${ss} left</small>`; } $('speed').innerHTML = Math.min(95, Math.round(Math.abs(veh.v) * 2.237)) + '<br><small>mph</small>';
   const al = G.alerts.slice().sort((a, b) => (a.pre > 0) - (b.pre > 0) || a.rem - b.rem);
   $('alerts').innerHTML = al.map(a => a.pre > 0 ? `<div class="al pre"><span class="t">…</span><b>System ${a.sy.n}</b> <span class="d">something near</span></div>` : `<div class="al"><span class="t">${Math.ceil(a.rem)}s</span><svg class="ar" viewBox="0 0 40 40" style="transform:rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#3ddc84" stroke="#062" stroke-width="2"/></svg><b>System ${a.sy.n}</b> <span class="d">${MI(a.dist || 0)}</span></div>`).join('');
   { const mw = $('miniWrap').getBoundingClientRect(), nv = $('nav'); if (mw.height) { nv.style.setProperty('bottom', (innerHeight - mw.top + 6) + 'px', 'important'); nv.style.setProperty('left', mw.left + 'px', 'important'); } }
@@ -1068,4 +1068,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 131'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 132'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
