@@ -91,7 +91,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
     <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your Smart Decoy Bunny python removal systems (Smart Decoy Bunny traps).</li>
     <li><b>Watch the lights.</b> Blue: waiting. Red: something is near the trap. Flashing green: the AI camera has confirmed a python, and a green Rewyld bunny signal lights up the sky above it. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
     <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. The airboat never slows down over grass or debris (up to 150 mph). Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
-    <li><b>Capture.</b> When you reach a python, choose <b>Shoot</b> (rifle head shot from 24 meters, through a full-screen scope) or <b>Grab</b> (by hand, +25 points, but the target moves faster). Either way, tap the button when the <b>red dot</b> on top of its head, over the brain, is inside the target circle. Two missed shots or two bites and the python escapes. Then pith it once the same way within 10 seconds. If the pith clock runs out you still bag it, but for half points.</li>
+    <li><b>Capture.</b> When you reach a python, choose <b>Shoot</b> (rifle head shot from 24 meters, through a full-screen scope) or <b>Grab</b> (by hand, +25 points, but the target moves faster). Either way, tap the button when the target is centered on its head. Two missed shots or two bites and the python escapes. Then pith it once the same way within 10 seconds. If the pith clock runs out you still bag it, but for half points.</li>
     <li><b>Loose pythons</b> appear on land and in the water between alerts. Stop on one to catch it.</li>
     <li><b>Wildlife</b> crosses your path: gators, bears, panthers, turtles and otters, about one every 30 seconds, with a warning when one is ahead. Hit one and you stop dead.</li>
     <li><b>Storms</b> roll in some nights. Rain slows you down, and systems in low, wet ground flood and go quiet until it passes.</li>
@@ -273,7 +273,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #tgt svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px rgba(0,0,0,.9))}
 #tgt.scopering svg *{stroke:#ff3b3b}
 #tgt.hit svg *{stroke:#3ddc84}
-#dot{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ff2020;border:2px solid #fff;box-shadow:0 0 12px #ff2020;z-index:3;pointer-events:none;animation:bpulse .35s ease-in-out infinite alternate}
+#dot{opacity:0!important;position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ff2020;border:2px solid #fff;box-shadow:0 0 12px #ff2020;z-index:3;pointer-events:none;animation:bpulse .35s ease-in-out infinite alternate}
 #missN{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));font-weight:900;font-size:18px;color:#ff5a5a;text-shadow:0 2px 6px #000;z-index:4}
 #choose{position:absolute;left:50%;bottom:max(8vh,24px);transform:translateX(-50%);display:flex;gap:16px;z-index:5}
 #choose button{width:min(190px,36vw);padding:12px 8px;border-radius:18px;background:#050507;border:3px solid #e8741e;color:#ff8a2a;font-weight:900;font-size:22px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 18px rgba(0,0,0,.6)}
@@ -299,7 +299,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
   <button id="bFire" class="hidden">FIRE</button>
   <div id="tgt" class="hidden"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="4"/><circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 5"/><path d="M50 -6V30M50 70V106M-6 50H30M70 50H106" stroke="#fff" stroke-width="3.5" fill="none"/></svg></div><div id="dot" class="hidden"></div><div id="missN"></div>
   <div id="choose" class="hidden"><button id="bShoot"><b>🎯</b>SHOOT<small>Rifle head shot</small></button><button id="bGrab"><b>🧤</b>GRAB<small>By hand · +25 points</small></button></div>
-  <div id="capInfo" class="hidden"><b>How capture works</b><span><b>Shoot</b> or <b>grab</b>. Tap the button when the <b style="color:#ff4040">red dot</b> on its head is inside the target circle.<br>2 missed shots or 2 bites and the python escapes.<br>Then pith it once the same way. Grabbing by hand earns +25, but the target moves faster.</span><button id="bInfoOk">Got it</button></div>
+  <div id="capInfo" class="hidden"><b>How capture works</b><span><b>Shoot</b> or <b>grab</b>. Tap the button when the target is centered on its head.<br>2 missed shots or 2 bites and the python escapes.<br>Then pith it once the same way. Grabbing by hand earns +25, but the target moves faster.</span><button id="bInfoOk">Got it</button></div>
   <div id="hMark" class="hidden"></div>
   <svg class="xeye hidden" viewBox="0 0 40 40"><path d="M8 8L32 32M32 8L8 32" stroke="#000" stroke-width="12" stroke-linecap="round"/><path d="M8 8L32 32M32 8L8 32" stroke="#ff3030" stroke-width="7" stroke-linecap="round"/></svg>
   <svg class="xeye hidden" viewBox="0 0 40 40"><path d="M8 8L32 32M32 8L8 32" stroke="#000" stroke-width="12" stroke-linecap="round"/><path d="M8 8L32 32M32 8L8 32" stroke="#ff3030" stroke-width="7" stroke-linecap="round"/></svg>
@@ -383,6 +383,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=78"></script>
+<script type="module" src="game.js?v=79"></script>
 </body>
 </html>
