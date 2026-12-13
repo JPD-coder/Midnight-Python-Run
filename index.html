@@ -98,7 +98,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #map .howto{display:flex;gap:12px;align-items:baseline;padding:0 max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));font-size:17px;line-height:1.3;color:#f2eee8}#map .howto b{color:#f5a623}#map #forecast{color:var(--dim);font-size:13px;white-space:nowrap}
 #map .stat{font-weight:800;color:var(--or)}
 #mapWrap{position:absolute;inset:0}#mapc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#mapLegend{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:2;display:flex;flex-direction:column;gap:5px;background:rgba(14,12,18,.88);border-radius:16px;padding:10px 14px;font-size:14px;font-weight:600;color:#e8e6ea;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}#mapLegend b{font-size:15px;font-weight:900;color:#fff;margin-bottom:2px}#mapLegend span{display:flex;align-items:center;gap:9px;white-space:nowrap}#mapLegend i{width:14px;height:14px;border-radius:50%;flex:none}
+#mapLegend{position:absolute;transform:translateX(-50%);flex-direction:row!important;align-items:center;white-space:nowrap;padding:5px 14px!important;border-radius:12px!important;z-index:2;display:flex;flex-direction:column;gap:5px;background:rgba(14,12,18,.88);border-radius:16px;padding:10px 14px;font-size:14px;font-weight:600;color:#e8e6ea;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}#mapLegend b{font-size:15px;font-weight:900;color:#fff;margin-bottom:2px}#mapLegend span{display:flex;align-items:center;gap:9px;white-space:nowrap}#mapLegend i{width:14px;height:14px;border-radius:50%;flex:none}
 #map .mcard{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:2;width:min(420px,52vw);background:rgba(18,16,22,.86);border-radius:22px;padding:12px 18px;box-shadow:0 8px 26px rgba(0,0,0,.5);pointer-events:none}
 #map .kick{font-size:12px;letter-spacing:2px;font-weight:900;color:#a9a6b0}#map .mt{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:900;margin:2px 0 4px}#map .mt i{width:12px;height:12px;border-radius:50%;background:#3ddc84;box-shadow:0 0 10px #3ddc84}#map .mt .stat{color:#f5a623;font-size:18px}
 #map .ms{font-size:14px;line-height:1.35;color:#d8d4de}#map .ms b{color:#f5a623}#map #forecast{display:block;font-size:12px;color:#9e9aa6;margin-top:3px}
@@ -114,10 +114,10 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
   <div id="mapWrap"><canvas id="mapc"></canvas></div>
   <div class="mcard"><div class="kick">EVERGLADES, FL</div><div class="mt"><i></i><span id="mapTitle">Python Predictor Map</span> <span class="stat" id="mapStat">0 / 10</span></div><div class="ms" id="mapSub">Tap the map to place your 10 Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b>. Drag to move the map.</div><span id="forecast"></span><span class="stat hidden" id="mapTimer"></span></div>
   <div class="mbtns"><button id="bAuto" class="btn-ghost mbtn">Auto-place</button><button id="bMapCancel" class="btn-ghost mbtn hidden">Cancel</button><button id="bDeploy" class="btn-or mbtn" disabled>Deploy Systems</button></div>
-  <div id="mapLegend"><b>Catch Probability</b><span><i style="background:#e0342a"></i>Top 10% (Best Spots)</span><span><i style="background:#d0712c"></i>Next 15% (High)</span><span><i style="background:#c3b84c"></i>Next 25%</span><span><i style="background:#2f7fc1"></i>Next 25% (Low)</span></div>
+  <div id="mapLegend"><b>Catch Probability</b><span><i style="background:#e0342a"></i>Top 10% (Best)</span><span><i style="background:#d0712c"></i>Next 15% (High)</span><span><i style="background:#c3b84c"></i>Next 25%</span><span><i style="background:#2f7fc1"></i>Next 25% (Low)</span></div>
 </div>
 
-<style>#map.bands .mbtns{flex-direction:column}#map.bands .mbtns .mbtn{width:100%;min-width:0}#map.bands #mapLegend{box-sizing:border-box}#map.bands .mcard{box-sizing:border-box;padding:10px 12px}#map.bands .mt{display:block;font-size:16px;line-height:1.15}#map.bands .mt i{display:inline-block;margin-right:6px;vertical-align:middle}#map.bands .mt .stat{display:block;font-size:15px;margin-top:2px}#map.bands .kick{font-size:10px;letter-spacing:1px}#map.bands .ms{font-size:12px}#map.bands #mapLegend{font-size:11px;padding:8px 10px}#map.bands #mapLegend span{white-space:normal;line-height:1.15}#map.bands #mapLegend b{font-size:12px}
+<style>#map.bands .mbtns{flex-direction:column}#map.bands .mbtns .mbtn{width:100%;min-width:0}#map.bands #mapLegend{box-sizing:border-box}#map.bands .mcard{box-sizing:border-box;padding:10px 12px}#map.bands .mt{display:block;font-size:16px;line-height:1.15}#map.bands .mt i{display:inline-block;margin-right:6px;vertical-align:middle}#map.bands .mt .stat{display:block;font-size:15px;margin-top:2px}#map.bands .kick{font-size:10px;letter-spacing:1px}#map.bands .ms{font-size:12px}#map.bands #mapLegend{font-size:11px;padding:8px 10px}#mapLegend span{white-space:nowrap!important}#mapLegend{gap:12px!important}#map.bands #mapLegend b{font-size:12px}
 @media (orientation:portrait){#map #forecast{display:none}#map .mbtns{left:max(12px,env(safe-area-inset-left))}#map .mbtns .mbtn{flex:1;min-width:0}#map .mcard{top:calc(max(12px,env(safe-area-inset-top)) + 58px);width:auto;right:max(12px,env(safe-area-inset-right))}#map .mt{font-size:19px}}</style>
 <!-- HUD -->
 <style>
@@ -143,7 +143,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #nav svg{width:34px;height:34px;transition:transform .08s linear}
 #msg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(20px,4vw,34px);text-align:center;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .25s;white-space:nowrap}
 #hint{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 104px);transform:translateX(-50%);font-weight:800;color:var(--or);text-shadow:0 2px 8px #000;opacity:0;transition:opacity .2s}
-#speed{display:none!important;position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));min-width:60px;transform:translateX(-50%);font-weight:900;font-size:22px;text-align:center;line-height:1}
+#speed{position:absolute;background:rgba(5,5,7,.78);border:2px solid #333;border-radius:14px;padding:4px 14px;left:50%;bottom:max(14px,env(safe-area-inset-bottom));min-width:60px;transform:translateX(-50%);font-weight:900;font-size:22px;text-align:center;line-height:1}
 #speed small{font-size:11px;color:var(--dim);font-weight:600}
 #hudBtns{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;pointer-events:auto;width:calc(min(40vw,400px,58vh) + 8px)}
 #hudBtns #bPause{flex:1;min-height:40px;border-radius:12px;background:#050507;border:2px solid #444;color:#fff;font-weight:900;font-size:14px}
@@ -161,17 +161,16 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
   <div id="msg"></div>
   <div id="hint">Slow down to stop</div>
   <div id="speed">0<br><small>mph</small></div>
-  <div id="hudBtns"></div>
+  <div id="hudBtns"></div><div id="droneBox" class="hidden"></div>
 </div>
 
 <!-- driving controls -->
 <style>
 #touch{position:fixed;inset:auto 0 0 0;display:none;justify-content:space-between;align-items:flex-end;padding:0 max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:11;pointer-events:none}
 #touch .grp{display:flex;gap:14px;pointer-events:auto;align-items:flex-end}
-#col{display:flex;flex-direction:column;gap:6px;width:112px}
-#col button{height:46px;min-height:46px;border-radius:13px;padding:0 6px;font-size:15px;font-weight:900;line-height:1.05;background:#050507;border:2px solid #0134ab;color:#3d72ff;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,.5)}
-#col #bDrone{color:#3ddc84;border-color:#1f8f55;font-size:13px}#col #bDrone:disabled{opacity:.45}#col #bPause{color:#fff;border-color:#444}
-#col button.sel{border:3px solid #3d72ff;color:#7ea2ff;box-shadow:0 0 14px rgba(61,114,255,.75)}
+#col{display:flex;flex-direction:column;gap:14px;align-items:center}
+#col button{width:72px;height:72px;min-height:72px;border-radius:50%;padding:4px;font-size:11px;font-weight:900;line-height:1.1;background:#050507;border:3px solid #0134ab;color:#7ea2ff;touch-action:none;box-shadow:0 4px 12px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#col button b{font-size:22px;line-height:1}
 #gears{display:contents}
 #touch button.on{filter:brightness(1.3);transform:scale(.96)}
 #joy{position:relative;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#26262c,#050507 70%);border:3px solid #e8741e;box-shadow:0 4px 14px rgba(0,0,0,.6);touch-action:none}
@@ -182,12 +181,12 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #joy .ar2{top:50%;right:6px;margin-top:-6px;border-left:9px solid #3d72ff;border-right:0}
 #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3a42,#0a0a0d);border:2px solid #e8741e;box-shadow:0 4px 12px rgba(0,0,0,.7);display:grid;place-items:center;font-weight:900;font-size:16px;color:#ff8a2a;pointer-events:none}
 #joy.on{box-shadow:0 0 18px rgba(232,116,30,.6)}
-@media (max-height:430px){#col{width:100px;gap:4px}#col button{height:40px;min-height:40px;font-size:13px}#joy{width:98px;height:98px}#joyKnob{width:46px;height:46px;margin:-23px 0 0 -23px}}
+@media (max-height:430px){#col{gap:10px}#col button{width:64px;height:64px;min-height:64px;font-size:10px}#col button b{font-size:19px}#joy{width:98px;height:98px}#joyKnob{width:46px;height:46px;margin:-23px 0 0 -23px}}
 </style>
 <div id="touch">
 <div></div>
 <div class="grp"><div id="joy" aria-label="Steering"><i class="au"></i><i class="ad"></i><i class="al2"></i><i class="ar2"></i><div id="joyKnob">GO</div></div>
-<div id="col"><button id="bDrone" disabled>🛸 Launch Drone (1)</button><button id="bSwitch" class="hidden">Switch Vehicles</button><button id="bPause" aria-label="Pause">❚❚ Pause</button><div id="gears" style="display:none"><button class="gear sel" data-g="D">D</button><button class="gear" data-g="R">R</button></div></div></div>
+<div id="col"><button id="bDrone" disabled><b>🛸</b>Drone (1)</button><button id="bSwitch" class="hidden"><b>⇄</b>Switch</button><button id="bPause" aria-label="Pause"><b>❚❚</b>Pause</button><div id="gears" style="display:none"><button class="gear sel" data-g="D">D</button><button class="gear" data-g="R">R</button></div></div></div>
 </div>
 
 <!-- capture -->
@@ -295,6 +294,15 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 
 <!-- report -->
 <style>
+#locs{background:rgba(8,1,5,.92);z-index:45;align-items:center;justify-content:center;padding:12px;overflow:auto}#locs .lwrap{width:min(900px,100%)}#locs h2{margin:0 0 2px;font-size:22px}
+#locGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.loctile{position:relative;aspect-ratio:1.3;border-radius:16px;border:3px solid rgba(255,255,255,.18);background-size:cover;background-position:center;overflow:hidden;padding:0;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.loctile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.88))}.loctile.cur{border-color:#f5a623}
+.loctile .ln,.loctile .ls{position:relative;padding:0 10px;color:#fff}.loctile .ln{font-weight:900;font-size:16px}.loctile .ls{font-size:11px;color:#ddd;padding-bottom:8px}
+.loctile .lb{position:absolute;top:8px;left:8px;background:#0134ab;color:#fff;font-size:11px;font-weight:900;padding:3px 8px;border-radius:8px}
+@media (max-width:640px) and (orientation:portrait){#locGrid{grid-template-columns:1fr 1fr}}
+#droneBox{position:absolute;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);background:rgba(5,22,12,.94);border:2px solid #3ddc84;border-radius:16px;padding:10px 18px;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:12;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#droneBox b{font-size:16px}#droneBox span{font-size:13px;color:#cfe}#droneBox em{font-style:normal;font-size:22px;font-weight:900;color:#3ddc84}
 #dq{background:rgba(8,1,5,.7);z-index:45;align-items:center;justify-content:center;padding:12px}#dq .card{background:#1d0814;border:2px solid #3ddc84;border-radius:18px;padding:18px 20px;width:min(440px,100%)}#dq h2{margin:0 0 6px;font-size:22px}
 #signup,#lb{background:rgba(8,1,5,.9);z-index:45;align-items:center;justify-content:center;overflow:auto;padding:12px}
 #signup .card,#lb .card{background:#1d0814;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px 20px;width:min(560px,100%);max-height:100%;overflow:auto}
@@ -331,12 +339,13 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
   <div id="suErr"></div><div class="btns"><button type="button" id="bSuCancel" class="btn-ghost">Cancel</button><button id="bSuGo" class="btn-or">Start the Challenge</button></div></form></div>
 <div id="lb" class="screen"><div class="card"><h2>Leaderboard</h2><p class="dim">1-Hour Challenge · best score per player</p><div id="lbList" class="lbwrap"></div><div class="btns"><button id="bLbClose" class="btn-or">Close</button></div></div></div>
 <div id="dq" class="screen"><div class="card"><h2>🛸 Launch a drone?</h2><p id="dqTxt" class="dim" style="font-size:15px;color:#ddd"></p><div class="btns"><button id="dqNo" class="btn-ghost">Not now</button><button id="dqGo" class="btn-or">Launch</button></div></div></div>
+<div id="locs" class="screen"><div class="lwrap"><h2>Choose your hunting ground</h2><p class="dim">Each spot uses its own Python Predictor Map.</p><div id="locGrid"></div><div class="btns"><button id="bLocBack" class="btn-ghost">Back</button></div></div></div>
 <div id="report" class="screen"><div class="wrap" id="repWrap"></div></div>
 
 <!-- rotate hint -->
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=40"></script>
+<script type="module" src="game.js?v=43"></script>
 </body>
 </html>
