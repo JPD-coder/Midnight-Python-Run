@@ -101,7 +101,7 @@ const loader = new THREE.TextureLoader(); const TEX = {};
 const ASSETS = ['truck-rear', 'truck-rear-turn-left', 'truck-rear-turn-right', 'truck-rear-three-quarter', 'truck-side-driver', 'truck-side-passenger', 'truck-front', 'truck-front-three-quarter',
   'py-crossing', 'py-crossing-diagonal', 'py-warming-coiled', 'drone-carrying-side', 'drone-carrying-from-below', 'system',
   'wl-alligator', 'wl-black-bear', 'wl-florida-panther', 'wl-snapping-turtle', 'wl-river-otter', 'wl-tree-frog', 'sc-cabbage-palm', 'sc-cypress', 'sc-sawgrass', 'sc-processing-station',
-  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-full', 'py-at-system', 'drone-empty', 'drone-bag', 'bb-law', 'bb-gators', 'bb-uf', 'bb-bball', 'bb-hire', 'bb-sfwmd', 'trap-py-a', 'trap-py-b'];
+  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-full', 'py-at-system', 'drone-empty', 'drone-bag', 'bb-law', 'bb-gators', 'bb-uf', 'bb-bball', 'bb-hire', 'bb-sfwmd', 'bb-btb', 'trap-py-a', 'trap-py-b'];
 const PRELOAD_IMG = ['cap-ready', 'cap-neck', 'cap-grab', 'py-bagged', 'py-bagged-boat'];
 const MAPIMG = new Image();
 function canvasTex(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -220,8 +220,8 @@ function buildBillboards() {
     g.fillStyle = '#111'; g.font = '900 72px Impact,"Arial Black",Arial'; g.fillText('GET PAID TODAY!', X, 185, M);
     g.font = '800 30px Arial'; g.fillText('CALL US AT', X, 250, M); g.fillStyle = '#c40000'; g.font = '900 92px Impact,"Arial Black",Arial'; g.fillText('867-5309', X, 335, M);
     g.fillStyle = '#111'; g.font = 'italic 700 36px Georgia,serif'; g.fillText('Law Offices of', X, 400, M); g.font = '900 56px Georgia,serif'; g.fillText('Dumb & Dumber', X, 460, M); });
-  const FACES = { sfwmd: TEX['bb-sfwmd'], hire: TEX['bb-hire'], bball: TEX['bb-bball'], uf: TEX['bb-uf'], r: face, gators: TEX['bb-gators'] || gators, law: TEX['bb-law'] || law, a: ad };
-  const SPOTS = [[520, 'sfwmd'], [950, 'law'], [1480, 'uf'], [1900, 'gators'], [2360, 'bball'], [2750, 'a'], [3150, 'hire'], [3500, 'a'], [3820, 'r']];
+  const FACES = { btb: TEX['bb-btb'], sfwmd: TEX['bb-sfwmd'], hire: TEX['bb-hire'], bball: TEX['bb-bball'], uf: TEX['bb-uf'], r: face, gators: TEX['bb-gators'] || gators, law: TEX['bb-law'] || law, a: ad };
+  const SPOTS = [[520, 'sfwmd'], [950, 'law'], [1480, 'uf'], [1900, 'gators'], [2360, 'bball'], [2750, 'a'], [3150, 'hire'], [3500, 'a'], [3820, 'btb']];
   (LOC.road ? SPOTS : []).forEach(([x, kind], i) => { const side = i % 2 ? 1 : -1, z = roadZ(x) + side * 15, grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = -Math.PI / 2 + side * .35; grp.scale.setScalar(1.45);
     const fm = new THREE.MeshBasicMaterial({ map: FACES[kind], toneMapped: false, color: kind === 'a' || kind === 'law' || kind === 'fsu' ? 0xb8b8b8 : 0xd8d8d8 });
     const p1 = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), fm); p1.position.y = 9; const p2 = p1.clone(); p2.rotation.y = Math.PI; p2.position.z = -.15;
@@ -233,7 +233,7 @@ function buildBillboards() {
 }
 (() => { const rc = new THREE.Raycaster(), v = new THREE.Vector2();
   canvas.addEventListener('pointerdown', e => { if (state !== 'race' && state !== 'liftoff') return; const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); rc.setFromCamera(v, camera);
-    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && (b.kind === 'a' || b.kind === 'fsu')) location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else if (b && (b.kind === 'r' || b.kind === 'hire' || b.kind === 'sfwmd' || b.kind === 'partners')) window.open('https://www.rewyld.ai', '_blank', 'noopener'); } }); })();
+    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && (b.kind === 'a' || b.kind === 'fsu')) location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else if (b && (b.kind === 'r' || b.kind === 'hire' || b.kind === 'sfwmd' || b.kind === 'btb' || b.kind === 'partners')) window.open('https://www.rewyld.ai', '_blank', 'noopener'); } }); })();
 const ITEMS = [];
 function buildItems() {
   const logo = TEX['mascot'].image, mk = (bg, edge) => canvasTex(256, 256, (g, w) => { g.fillStyle = bg; g.fillRect(0, 0, w, w); g.strokeStyle = edge; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, w - 16); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, w / 2, 92, 0, 7); g.fill(); try { g.drawImage(logo, 40, 40, 176, 176); } catch (e) { } });
