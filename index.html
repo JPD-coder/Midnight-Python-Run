@@ -105,7 +105,7 @@ body.portrait #mapLegend b{width:100%;text-align:center;margin:0}
 #nav svg{width:24px!important;height:24px!important}
 @media (max-height:430px){#nav{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 80px + min(30vw,300px,34.5vh) / 1.3125 + 8px)!important;}}
 </style>
-<style id="narrow-portrait">@media (orientation:portrait) and (max-width:385px){
+<style id="narrow-portrait">@media (orientation:portrait){
 body.portrait #map .mbtns{gap:6px!important}body.portrait #map .mbtn{flex:1 1 auto!important;font-size:12.5px!important;white-space:nowrap!important;padding:0 6px!important;min-width:0!important;min-height:40px!important}
 body.portrait #map .mt{font-size:18px!important;white-space:nowrap!important;display:flex!important}body.portrait #map .mt .stat{font-size:16px!important;display:inline!important;margin:0!important}
 body.portrait #map .kick{font-size:10px!important}body.portrait #map .ms{font-size:12.5px!important}body.portrait #map .mcard{padding:9px 13px!important}
@@ -114,6 +114,10 @@ body.portrait #mapLegend{font-size:10.5px!important;column-gap:8px!important;pad
 <style id="signup-tidy">#signup label.ck,#signup .intr label.ck{display:flex!important;width:100%!important;align-items:center!important;gap:12px!important;margin:10px 0 0!important;line-height:1.3}
 #signup input[type=checkbox]{flex:0 0 22px!important;width:22px!important;height:22px!important;margin:0!important}
 #signup .intr b{display:inline}</style>
+<style id="fit-ui">html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+#map .mt{white-space:nowrap!important;flex-wrap:nowrap!important;overflow:hidden}#map .mt span{white-space:nowrap!important;flex:none!important;font-size:1em!important}#map .mt .stat{font-size:.85em!important}
+#map .mbtn{white-space:nowrap!important;overflow:hidden}
+#map .mt,#map.bands .mt{display:flex!important;align-items:center!important}#map .mt .stat,#map.bands .mt .stat{display:inline!important;margin:0 0 0 6px!important}#map.bands .mt i{flex:none;width:9px!important;height:9px!important;margin-right:0!important}#map.bands .mt{gap:5px!important}#map.bands .ms{font-size:11px!important;line-height:1.35!important}#map.bands .mt .stat{margin-left:2px!important}</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -467,6 +471,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=120g"></script>
+<script type="module" src="game.js?v=121g"></script>
 </body>
 </html>

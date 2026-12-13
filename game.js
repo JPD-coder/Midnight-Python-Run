@@ -597,6 +597,16 @@ function beginNight(seed) {
 $('bPractice').onclick = () => openGarage('practice'); $('bChallenge').onclick = () => openGarage('challenge'); $('bLocBack').onclick = () => show('locs', false); $('bMapBack').onclick = () => { if (state !== 'pick') return; show('map', false); try { cleanup(); } catch (e) { } state = 'title'; show('title'); pickLocation(MODE === 'challenge' ? 'challenge' : 'practice'); }; $('bBoard').onclick = () => { show('lb'); renderBoard($('lbList')); }; $('bLbClose').onclick = () => show('lb', false); $('bHow').onclick = () => show('how'); $('bHowClose').onclick = () => show('how', false);
 $('bMute').onclick = () => { audioInit(); setMute(!AU.on); };
 const SPOTIFY_URL = 'https://open.spotify.com/'; // TODO: set to the Midnight Python Run playlist link
+
+// Shrink text until it fits on one line, so the layout holds at any phone width or text zoom.
+function fitOne(el, max, min) { if (!el || !el.offsetParent) return; el.style.fontSize = max + 'px'; let f = max; while (f > min && el.scrollWidth > el.clientWidth + 1) { f -= .5; el.style.fontSize = f + 'px'; } }
+function fitUI() { if (!$('map').classList.contains('on')) return; const port = document.body.classList.contains('portrait');
+  const mt = document.querySelector('#map .mt'); if (mt) { fitOne(mt, port ? 22 : (innerHeight < 520 ? 16 : 22), 9.5); }
+  const bs = [...document.querySelectorAll('#map .mbtn')].filter(b => b.offsetParent); let f = port ? 15 : (innerHeight < 520 ? 13 : 15); bs.forEach(b => b.style.fontSize = '');
+  const over = () => bs.some(b => b.scrollWidth > b.clientWidth + 1); bs.forEach(b => b.style.fontSize = f + 'px'); while (f > 10 && over()) { f -= .5; bs.forEach(b => b.style.fontSize = f + 'px'); } }
+addEventListener('resize', () => setTimeout(fitUI, 60)); addEventListener('orientationchange', () => setTimeout(fitUI, 300));
+new MutationObserver(() => requestAnimationFrame(fitUI)).observe($('map'), { attributes: true, attributeFilter: ['class'] });
+new MutationObserver(() => requestAnimationFrame(fitUI)).observe($('mapStat'), { childList: true, characterData: true, subtree: true });
 function openSpotify() { const m = SPOTIFY_URL.match(/(playlist|album|track)\/([A-Za-z0-9]+)/), app = m ? 'spotify:' + m[1] + ':' + m[2] : 'spotify:';
   if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) { let left = false; const off = () => { left = true; }; document.addEventListener('visibilitychange', off, { once: true }); addEventListener('blur', off, { once: true });
     try { const w = window.open(app, '_blank'); if (!w) location.href = app; } catch (e) { location.href = app; }
