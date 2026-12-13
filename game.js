@@ -41,7 +41,7 @@ const inCanal = (x, z) => { if (!LOC.levee) return false; const d = z - roadZ(x)
 const onStation = (x, z) => !LOC.boatOnly && x < 430 && x > 250 && z < roadZ(x) - 6 && z > roadZ(x) - 80;
 const truckOK = (x, z) => !LOC.boatOnly && x > 8 && x < W - 8 && z > 8 && z < H - 8 && (onRoad(x, z) || onLevee(x, z) || onStation(x, z) || (!isWater(x, z) && !inCanal(x, z)));
 const boatOK = (x, z) => x > 15 && x < W - 15 && z > 15 && z < H - 15;
-function validSpot(x, z) { if (x < 60 || x > W - 60 || z < 60 || z > H - 60) return 'Too close to the edge of the map'; if (isWater(x, z)) return 'Open water is too deep for a system'; if (Math.abs(z - roadZ(x)) < 28 || Math.abs(x - LEV_X) < 14 && z < LEV_TOP + 10) return 'Too close to the road or canal'; if (onStation(x, z)) return 'That is the field station'; return null; }
+function validSpot(x, z) { if (x < 60 || x > W - 60 || z < 60 || z > H - 60) return 'Too close to the Edge of Assigned Territory'; if (isWater(x, z)) return 'Open water is too deep for a system'; if (Math.abs(z - roadZ(x)) < 28 || Math.abs(x - LEV_X) < 14 && z < LEV_TOP + 10) return 'Too close to the road or canal'; if (onStation(x, z)) return 'That is the field station'; return null; }
 function zoneName(x, z) { const c = cell(x, z); return c >= 250 ? 'top 10% zone' : c >= 170 ? 'next 15% zone' : c >= 100 ? 'next 25% zone' : 'lower 25% zone'; }
 function nearWater(x, z, r) { for (let a = 0; a < 8; a++) { const ang = a / 8 * Math.PI * 2; if (isWater(x + Math.cos(ang) * r, z + Math.sin(ang) * r)) return true; } return false; }
 const nearestLandmark = (x, z) => LANDMARKS.reduce((b, l) => Math.hypot(l.x - x, l.z - z) < Math.hypot(b.x - x, b.z - z) ? l : b).name;
@@ -228,7 +228,7 @@ function buildBillboards() {
     const back = new THREE.Mesh(new THREE.BoxGeometry(16.6, 8.6, .12), post); back.position.set(0, 9, -.08);
     const im = new THREE.MeshBasicMaterial({ map: info, transparent: true, toneMapped: false }); const i1 = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.7), im); i1.position.set(0, 3.9, .05); const i2 = i1.clone(); i2.rotation.y = Math.PI; i2.position.z = -.2;
     [-5, 5].forEach(px => { const pp = new THREE.Mesh(new THREE.BoxGeometry(.5, 9, .5), post); pp.position.set(px, 4.5, -.3); grp.add(pp); });
-    const lamp = glow(0xfff1d0, 2.2); lamp.position.set(0, 13.4, 1.6); grp.add(p1, p2, back, i1, i2, lamp); scene.add(grp); if (kind !== 'r' && kind !== 'a' && kind !== 'partners') { i1.visible = i2.visible = false; } grp.updateMatrixWorld(true); [p1, p2].forEach(pp => { const wp = new THREE.Vector3(); pp.getWorldPosition(wp); OBST.push({ x: wp.x, z: wp.z, r: 1.6, what: 'a billboard' }); }); BILLS.push({ grp, kind, hit: [p1, p2, i1, i2], info: [i1, i2], im }); });
+    const lamp = glow(0xfff1d0, 2.2); lamp.position.set(0, 13.4, 1.6); grp.add(p1, p2, back, i1, i2, lamp); scene.add(grp); if (kind !== 'r' && kind !== 'a' && kind !== 'partners') { i1.visible = i2.visible = false; } grp.updateMatrixWorld(true); BILLS.push({ grp, kind, hit: [p1, p2, i1, i2], info: [i1, i2], im }); });
   window.__billScreen = i => { const v = new THREE.Vector3(); BILLS[i].hit[0].getWorldPosition(v); v.project(camera); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
 }
 (() => { const rc = new THREE.Raycaster(), v = new THREE.Vector2();
@@ -300,7 +300,7 @@ function buildWorld() {
   const ok = grassOK;
   for (let i = 0; i < 9000; i++) { const x = R() * W, z = R() * H; if (ok(x, z)) grass.push({ x, z, r: R() * 3, k: .7 + R() * .9 }); }
   for (let i = 0; i < (LOC.road ? 2500 : 0); i++) { const x = R() * W, z = roadZ(x) + (R() < .5 ? -1 : 1) * (9 + R() * 60); if (ok(x, z)) grass.push({ x, z, r: R() * 3, k: .7 + R() * .8 }); }
-  for (let i = 0; i < 260; i++) { const x = 60 + R() * (W - 120), z = 60 + R() * (H - 120); if (!ok(x, z)) continue; const n = 3 + R() * 7 | 0; for (let j = 0; j < n; j++) { const px = x + (R() - .5) * 40, pz = z + (R() - .5) * 40; if (ok(px, pz)) { const isPalm = R() < .5, it = { x: px, z: pz, r: R() * 3, k: .75 + R() * .6 }; (isPalm ? palms : cyp).push(it); OBST.push({ x: px, z: pz, r: (isPalm ? .9 : 1.4) * it.k, what: isPalm ? 'a cabbage palm' : 'a cypress tree' }); } } }
+  for (let i = 0; i < 260; i++) { const x = 60 + R() * (W - 120), z = 60 + R() * (H - 120); if (!ok(x, z)) continue; const n = 3 + R() * 7 | 0; for (let j = 0; j < n; j++) { const px = x + (R() - .5) * 40, pz = z + (R() - .5) * 40; if (ok(px, pz)) { const isPalm = R() < .5, it = { x: px, z: pz, r: R() * 3, k: .75 + R() * .6 }; (isPalm ? palms : cyp).push(it); if (!isPalm && it.k >= .95) OBST.push({ x: px, z: pz, r: 1.4 * it.k, what: 'a cypress tree' }); } } }
   crossed(TEX['sc-sawgrass'], 2.6, 1.7, grass); crossed(TEX['sc-cabbage-palm'], 5.2, 8.4, palms); crossed(TEX['sc-cypress'], 8, 10.5, cyp);
   // station
   const st = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['sc-processing-station'], color: 0xb8b0c0 })); st.position.set(340, 0, roadZ(340) - 45); if (LOC.boatOnly) st.visible = false; st.center.set(.5, .05); st.scale.set(19, 12.4, 1); scene.add(st);
@@ -576,7 +576,7 @@ function updateRace(dt) {
     const { nx, nz } = drive(truck, dt, tmax, paved ? grip : grip * .85, 1.9); truck.wph = ((truck.wph || 0) + Math.sign(truck.v) * Math.min(Math.abs(truck.v) * 1.2, 26) * dt + 60) % 60; truck.brakeLight = input.brake && Math.abs(truck.v) > .5;
     if (hitObstacle(truck, nx, nz)) { } else if (truckOK(nx, nz)) { truck.x = nx; truck.z = nz; } else { truck.v *= .3; if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Water ahead · the truck gets stuck · switch to the airboat', 1.6, '#9fc6ff'); } } }
   else { const water = isWater(boat.x, boat.z) || inCanal(boat.x, boat.z); const hard = onRoad(boat.x, boat.z) || onLevee(boat.x, boat.z) || onStation(boat.x, boat.z); const { nx, nz } = drive(boat, dt, VMAX_BOAT_WATER, grip * .9, 1.6);
-    if (hitObstacle(boat, nx, nz)) { } else if (boatOK(nx, nz)) { boat.x = nx; boat.z = nz; } else { boat.v *= .2; if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Edge of the map', 1.3, '#9fc6ff'); } } }
+    if (hitObstacle(boat, nx, nz)) { } else if (boatOK(nx, nz)) { boat.x = nx; boat.z = nz; } else { boat.v *= .2; if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Edge of Assigned Territory', 1.3, '#9fc6ff'); } } }
   if (switchCool > 0) switchCool -= dt; $('bSwitch').classList.toggle('hidden', !!LOC.boatOnly);
   // alerts
   if (t - G.lastAlertT > 14) for (const sy of G.systems) { if (G.alerts.some(a => a.sy === sy)) continue; if (G.R() < sysRate(sy, t) * dt) { newAlert(sy); break; } }
@@ -598,12 +598,12 @@ function updateRace(dt) {
   // wildlife and cars
   G.nextWild -= dt; if (G.nextWild <= 0) { const fx = Math.sin(veh.h), fz = Math.cos(veh.h), x = veh.x + fx * (130 + G.R() * 80), z = veh.z + fz * (130 + G.R() * 80); if (veh === truck && x > 40 && x < W - 40) { if (truckOK(x, z)) spawnWild(x, z, false); } else if (veh === boat && boatOK(x, z)) spawnWild(x, z, true); G.nextWild = 30; }
   for (const w of G.wild) { w.x += w.dx * dt; w.z += w.dz * dt; if (!w.warned && Math.hypot(veh.x - w.x, veh.z - w.z) < 150) { w.warned = true; flashMsg((WILD_ICON[w.kind] || '') + ' ' + w.name[0].toUpperCase() + w.name.slice(1) + ' ahead!', 1.3, '#ffcf8a'); } w.spr.position.set(w.x, w.water ? .05 : 0, w.z); w.t -= dt;
-    if (Math.hypot(veh.x - w.x, veh.z - w.z) < w.r && Math.abs(veh.v) > 4) { hitPenalty(0, w.name); w.dead = true; } if (w.t <= 0) w.dead = true; }
+    if (BIGWILD.includes(w.kind) && Math.hypot(veh.x - w.x, veh.z - w.z) < w.r && Math.abs(veh.v) > 4) { hitPenalty(0, w.name); w.dead = true; } if (w.t <= 0) w.dead = true; }
   G.wild = G.wild.filter(w => { if (w.dead) scene.remove(w.spr); return !w.dead; });
   if (false) { const dir = Math.sin(truck.h) >= 0 ? 1 : -1, x = truck.x + dir * (420 + G.R() * 150); if (x > 30 && x < W - 30) spawnCar(x, -dir); G.nextCar = 20 + G.R() * 24; }
   for (const c of G.cars) { c.x += c.dir * 18 * dt; const z = roadZ(c.x) + (c.dir > 0 ? -2.4 : 2.4), hd = Math.atan2(c.dir, c.dir * roadDZ(c.x)); c.z = z; c.body.position.set(c.x, .8, z); c.body.rotation.y = hd;
     const fx = Math.sin(hd), fz = Math.cos(hd); c.g1.position.set(c.x + fx * 2.3 + fz * .8, .8, z + fz * 2.3 - fx * .8); c.g2.position.set(c.x + fx * 2.3 - fz * .8, .8, z + fz * 2.3 + fx * .8);
-    if (veh === truck && Math.hypot(truck.x - c.x, truck.z - z) < 3.2) { hitPenalty(5, 'an oncoming car'); c.dead = true; } if (c.x < -60 || c.x > W + 60 || Math.abs(c.x - truck.x) > 800) c.dead = true; }
+    if (veh === truck && Math.hypot(truck.x - c.x, truck.z - z) < 3.2) { c.dead = true; } if (c.x < -60 || c.x > W + 60 || Math.abs(c.x - truck.x) > 800) c.dead = true; }
   G.cars = G.cars.filter(c => { if (c.dead) scene.remove(c.body, c.g1, c.g2); return !c.dead; });
   if (veh === truck && G.frogs.length < 10 && G.R() < dt * 2) { const dir = Math.sin(truck.h) >= 0 ? 1 : -1, x = truck.x + dir * (40 + G.R() * 110), f = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['wl-tree-frog'], color: 0xa8b0a0 })); f.center.set(.5, 0); f.scale.set(.32, .25, 1); f.position.set(x, .06, roadZ(x) + (G.R() - .5) * 8); scene.add(f); G.frogs.push(f); }
   G.frogs = G.frogs.filter(f => { if (Math.hypot(veh.x - f.position.x, veh.z - f.position.z) > 220 || Math.hypot(veh.x - f.position.x, veh.z - f.position.z) < 1.8) { scene.remove(f); return false; } return true; });
@@ -612,14 +612,15 @@ function updateRace(dt) {
 }
 function forceBestAlert() { const free = G.systems.filter(s => s.online && !s.flooded && !G.alerts.some(a => a.sy === s)); if (!free.length) return; let tot = 0; free.forEach(s => tot += trueA(s.x, s.z)); let r = G.R() * tot; for (const s of free) { r -= trueA(s.x, s.z); if (r <= 0) return newAlert(s); } newAlert(free[0]); }
 function hitObstacle(v, nx, nz) { for (const o of OBST) { const dx = nx - o.x, dz = nz - o.z; if (Math.abs(dx) > o.r + 1.5 || Math.abs(dz) > o.r + 1.5) continue; const d = Math.hypot(dx, dz); if (d < o.r + 1.2) { const d0 = Math.hypot(v.x - o.x, v.z - o.z); if (d0 > d || d0 < .01) { if (Math.abs(v.v) > 4 && (!G.treeT || G.t - G.treeT > 1)) { G.treeT = G.t; hitPenalty(0, o.what); } else v.v = 0; const ux = (v.x - o.x) / (d0 || 1), uz = (v.z - o.z) / (d0 || 1); v.x = o.x + ux * (o.r + 2.4); v.z = o.z + uz * (o.r + 2.4); return true; } } } return false; }
-function hitPenalty(sec, what) { G.penaltyT = .8; veh.v = 0; setGear('D'); sfx.thud(); flashMsg('Hit ' + what + '! You lost your momentum', 2, '#ff8a8a'); if (what === 'a Florida panther') setTimeout(() => flashMsg('Only about 200 Florida panthers remain. Slow down.', 3.2, '#f2c200'), 1600); }
+function hitPenalty(sec, what) { G.penaltyT = .6; veh.v = 0; setGear('D'); sfx.thud(); }
+const BIGWILD = ['alligator', 'black-bear', 'florida-panther'];
 const WILD = [['alligator', 'an alligator', 4.2, .9, 3], ['black-bear', 'a black bear', 2.6, 2.2, 2.6], ['florida-panther', 'a Florida panther', 2.6, 3.2, 2.5], ['snapping-turtle', 'a snapping turtle', .9, .45, 1.6], ['river-otter', 'a river otter', 1.4, 1.8, 1.8]];
 const WILD_ICON = { 'alligator': '🐊', 'black-bear': '🐻', 'florida-panther': '🐆', 'snapping-turtle': '🐢', 'river-otter': '🦦' };
 function spawnWild(x, z, water) {
-  const k = water ? WILD[[0, 0, 4, 3][G.R() * 4 | 0]] : WILD[[0, 1, 2, 3, 4][G.R() * 5 | 0]]; const tex = TEX['wl-' + k[0]], img = tex.image, w = k[2] * 2.7;
+  const k = water ? WILD[[0, 0, 4, 3][G.R() * 4 | 0]] : WILD[[0, 1, 2, 3, 4][G.R() * 5 | 0]]; const tex = TEX['wl-' + k[0]], img = tex.image, w = k[2] * 4.3;
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffffff })); spr.center.set(.5, water ? .3 : 0); spr.scale.set(w, w * img.height / img.width, 1); scene.add(spr);
   const dir = G.R() < .5 ? 1 : -1, px = Math.cos(veh.h) * dir, pz = -Math.sin(veh.h) * dir, sp = Math.max(k[3], 1.4) * (water ? .8 : 1), sx = x - px * 14, sz = z - pz * 14;
-  G.wild.push({ kind: k[0], name: k[1], x: sx, z: sz, dx: px * sp, dz: pz * sp, r: k[4] * 1.6, spr, water, t: 28 / sp + 3, warned: false });
+  G.wild.push({ kind: k[0], name: k[1], x: sx, z: sz, dx: px * sp, dz: pz * sp, r: k[4] * 2.4, spr, water, t: 28 / sp + 3, warned: false });
 }
 function spawnLoose(x, z, opening) {
   const kind = G.R() < .65 || opening ? (G.R() < .5 ? 'py-crossing' : 'py-crossing-diagonal') : 'py-warming-coiled', tex = TEX[kind], img = tex.image, len = kind === 'py-warming-coiled' ? 3.8 : 5.4;
@@ -651,11 +652,11 @@ function bestNewSpot() { let best = null; for (let k = 0; k < 400; k++) { const 
 function updRepBtn() { const b = $('bRep'); if (!b || !G) return; const broken = G.systems.some(s => s.broken), txt = '<b>🔧</b>' + (broken ? 'Replace' : 'Add') + ' (' + G.reps + ')'; if (b.innerHTML !== txt) b.innerHTML = txt; b.disabled = !(G.reps > 0 && !REP); b.classList.toggle('alert', broken && G.reps > 0); }
 $('bRep').onclick = () => { if (!G || G.reps <= 0 || REP || state !== 'race') return; const broken = G.systems.find(s => s.broken); let tgt;
   if (broken) tgt = { x: broken.x, z: broken.z, sy: broken }; else { const p = bestNewSpot(); if (!p) return flashMsg('No good spot for another system', 1.4); tgt = { x: p.x, z: p.z, sy: null }; }
-  G.reps--; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['drone-carrying-side'], color: 0xe8e4f0, fog: false })); sp.scale.set(6, 5.5, 1); sp.center.set(.5, .3); scene.add(sp);
+  G.reps--; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['drone-carrying-side'], color: 0xe8e4f0, fog: false })); sp.scale.set(9, 8.25, 1); sp.center.set(.5, .3); scene.add(sp);
   REP = { sp, x: veh.x, z: veh.z, y: 2.4, tgt, phase: 'up', lamp: glow(0x3a7bff, 3) }; flashMsg(broken ? '🔧 Replacement drone lifting off with a new system for System ' + broken.n : '🔧 Drone lifting off with a new system', 2, '#7ea2ff'); sfx.tick(); updRepBtn(); };
 function updateRep(dt) { const d = REP; if (!d) return; const t = d.tgt;
-  if (d.phase === 'up') { d.hov = (d.hov || 0) + dt; d.y += (d.hov < 1.8 ? 4 : 15) * dt; if (d.y > 40) d.phase = 'fly'; }
-  else if (d.phase === 'fly') { const dx = t.x - d.x, dz = t.z - d.z, L = Math.hypot(dx, dz), st = Math.min(L, 140 * dt); if (L > 1) { d.x += dx / L * st; d.z += dz / L * st; } else d.phase = 'down'; }
+  if (d.phase === 'up') { d.hov = (d.hov || 0) + dt; const fx = Math.sin(veh.h), fz = Math.cos(veh.h), hx = veh.x + fx * 12 + fz * 11, hz = veh.z + fz * 12 - fx * 11; d.x += (hx - d.x) * Math.min(1, dt * 2); d.z += (hz - d.z) * Math.min(1, dt * 2); d.y += (7.5 - d.y) * Math.min(1, dt * 2); if (d.hov > 3) { d.phase = 'fly'; d.ft = 0; flashMsg('🔧 Replacement drone heading out', 1.2, '#7ea2ff'); } }
+  else if (d.phase === 'fly') { d.ft += dt; d.y += (Math.min(40, 7.5 + d.ft * d.ft * 1.2) - d.y) * Math.min(1, dt * 2); const dx = t.x - d.x, dz = t.z - d.z, L = Math.hypot(dx, dz), st = Math.min(L, Math.min(140, 8 + d.ft * d.ft * 9) * dt); if (L > 1) { d.x += dx / L * st; d.z += dz / L * st; } else d.phase = 'down'; }
   else if (d.phase === 'down') { d.y -= 16 * dt; if (d.y <= 2.6) {
       if (t.sy) { t.sy.online = true; t.sy.broken = false; t.sy.spr.material.color.setHex(0xb0aab8); flashMsg('🔧 System ' + t.sy.n + ' is back online!', 2, '#7ea2ff'); }
       else { const n = G.systems.length + 1, sy = makeSystem(t.x, t.z, n); G.systems.push(sy); flashMsg('🔧 New System ' + n + ' deployed!', 2, '#7ea2ff'); }
@@ -923,7 +924,7 @@ function ready() {
   truck.x = 300; truck.z = roadZ(300); veh = truck; if (LOC.boatOnly) { const p = nearestBoatPoint(340, roadZ(340) - 45); boat.x = p.x; boat.z = p.z; veh = boat; truck.x = truck.z = -9999; } updateCamera(0, true); show('load', false); show('title'); state = 'title'; requestAnimationFrame(loop); { const st = new URLSearchParams(location.search).get('start'); if (st === 'practice') setTimeout(startPractice, 50); else if (st === 'challenge') setTimeout(startChallenge, 50); }
 }
 addEventListener('resize', () => { if (state === 'pick' || state === 'relocmap') drawMap(); });
-window.__pc = { BILLS, roadZ, OBST, wheelFrames, get CAP() { return CAP; }, aimHead() { CAP.rifle.freeze = true; }, act, chooseMode, get G() { return G; }, get state() { return state; }, get veh() { return veh; }, truck, boat, input, startPractice, autoPlace, beginDeploy, doSwitch,
+window.__pc = { get REP() { return REP; }, BILLS, roadZ, OBST, wheelFrames, get CAP() { return CAP; }, aimHead() { CAP.rifle.freeze = true; }, act, chooseMode, get G() { return G; }, get state() { return state; }, get veh() { return veh; }, truck, boat, input, startPractice, autoPlace, beginDeploy, doSwitch,
   forceAlert(i = 0) { newAlert(G.systems[i]); }, setGear, shift, teleport(x, z, h, which) { const v = which === 'boat' ? boat : truck; veh = v; v.x = x; v.z = z; v.h = h ?? v.h; v.v = 0; updateCamera(0, true); }, roadZ,
   capTap, capEnd, setCapStep: n => setCapStep(n), spawnWild, spawnLoose, endNight };
 load();
