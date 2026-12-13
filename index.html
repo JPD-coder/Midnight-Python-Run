@@ -58,6 +58,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 body.portrait #mapLegend{flex-wrap:wrap!important;white-space:normal!important;justify-content:center;width:calc(100vw - 16px);max-width:calc(100vw - 16px);row-gap:4px!important;column-gap:12px!important;font-size:12px}
 body.portrait #mapLegend b{width:100%;text-align:center;margin:0}
 </style>
+<style>#bFire.hidden{display:none!important}</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -109,7 +110,7 @@ body.portrait #mapLegend b{width:100%;text-align:center;margin:0}
     <li><b>Two modes.</b> <b>Practice</b> is an 8-minute night with no leaderboard. The <b>1-Hour Challenge</b> is the real game: everyone gets the same night each day, and your best score goes on the online leaderboard under your handle. You sign up once (name, email, phone, ZIP, handle); only the handle is shown.</li>
     <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your Smart Decoy Bunny python removal systems (Smart Decoy Bunny traps).</li>
     <li><b>Watch the lights.</b> Blue: waiting. Red: something is near the trap. Flashing green: the AI camera has confirmed a python, and a green Rewyld bunny signal lights up the sky above it. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
-    <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. The airboat never slows down over grass or debris (up to 120 mph). Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
+    <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. The airboat never slows down over grass or debris (up to 100 mph). Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
     <li><b>Capture.</b> When you reach a python, choose <b>Shoot</b> (rifle head shot from 24 meters, through a full-screen scope) or <b>Grab</b> (by hand, +25 points, but the target moves faster). Either way, tap the button when the target is centered on its head. Two missed shots or two bites and the python escapes. Then pith it once the same way within 10 seconds. If the pith clock runs out you still bag it, but for half points.</li>
     <li><b>Loose pythons</b> appear on land and in the water between alerts. Stop on one to catch it.</li>
     <li><b>Wildlife</b> crosses your path: gators, bears, panthers, turtles and otters, about one every 30 seconds, with a warning when one is ahead. Hit one and you stop dead.</li>
@@ -408,6 +409,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=100g"></script>
+<script type="module" src="game.js?v=102g"></script>
 </body>
 </html>
