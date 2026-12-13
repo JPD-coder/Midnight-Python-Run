@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.MPR_GARAGE = false;</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Midnight Python Run</title>
@@ -40,14 +42,29 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 </style>
 <style id="v77">#title .panel .mode{align-items:center!important;text-align:center!important;justify-content:center!important}</style>
 <style id="v81">#col #bMusic2{border-color:#1DB954}@media (max-height:430px){#col{gap:5px!important}#col button{width:50px!important;height:50px!important;min-height:50px!important;font-size:10px!important}}</style>
-<style id="hunter-css">
+<style id="garage-css">
 #garage{background:radial-gradient(ellipse at 50% 70%,#1a1028,#06040c 70%);z-index:46;align-items:center;justify-content:center;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-#garage .gwrap{display:flex;flex-direction:column;gap:6px;width:min(1000px,100%);height:100%;color:#fff}#garage h2{margin:0;font-size:20px}
+#garage .gwrap{display:flex;flex-direction:column;gap:6px;width:min(1000px,100%);height:100%;color:#fff}
+#garage .ghead{display:flex;align-items:baseline;gap:10px}#garStep{font-size:11px;font-weight:800;color:#3ddc84;letter-spacing:.06em;text-transform:uppercase}#garage h2{margin:0;font-size:20px}
 #garHunt{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;touch-action:none;user-select:none}#garCar{position:relative;flex:1;min-height:0;overflow:hidden}
 #garCar img{position:absolute;left:50%;bottom:0;height:100%;width:auto;transform-origin:50% 100%;transition:transform .35s ease,opacity .35s ease,filter .35s;pointer-events:none}
-#garHL,#garHR{position:absolute;top:45%;transform:translateY(-50%);min-height:0;width:38px;height:38px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:15px;z-index:40}#garHL{left:4px}#garHR{right:4px}
+#garHL,#garHR,#garL,#garR{position:absolute;top:45%;transform:translateY(-50%);min-height:0;width:38px;height:38px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:15px;z-index:40}#garHL,#garL{left:4px}#garHR,#garR{right:4px}
 #garage .ghn{text-align:center;padding-top:2px}#garage .ghn b{display:block;font-size:19px;color:#f5a623}#garage .ghn small{display:block;font-size:12px;color:#ddd}
+#garVeh{flex:1;min-height:0;display:grid;grid-template-columns:1.05fr 1fr;gap:10px}
+#garage .gl,#garage .gr{background:#120a18;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;min-height:0}
+#garage .gprev{position:relative;flex:1;min-height:60px;display:flex}#garPrev{flex:1;width:100%;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 80%,rgba(61,220,132,.18),transparent 65%)}#garage .ghint{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:11px;color:#aaa}
+#garage .gpaint{display:flex;gap:12px;align-items:center}#garWheel{width:min(100px,21vh);height:min(100px,21vh);border-radius:50%;touch-action:none;cursor:crosshair;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+#garage .gpr{flex:1;display:flex;flex-direction:column;gap:8px}#garSw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#garSw button{min-height:0;height:24px;padding:0;border-radius:8px;border:2px solid rgba(255,255,255,.35)}
+#garage label{font-size:12px;font-weight:700;color:#ccc;display:flex;align-items:center;gap:8px}#garLight{flex:1}
+#garage .gt{font-size:15px}#garage .gs{color:#aaa;font-size:11px;margin:2px 0 4px}#garSel{font-size:12px;font-weight:800;color:#3ddc84;margin:0 0 6px}
+#garUp{flex:1;overflow:auto;display:grid;grid-template-columns:1fr;gap:6px;align-content:start}
+#garUp .gup{min-height:0;height:auto;padding:6px 8px;display:grid;grid-template-columns:28px 1fr;column-gap:8px;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;font-weight:700}
+#garUp .gup i{grid-row:span 2;font-style:normal;font-size:20px;align-self:center}#garUp .gup b{font-size:13px}#garUp .gup small{font-size:11px;color:#aaa;font-weight:600;line-height:1.2}
+#garUp .gup.on{border-color:#3ddc84;background:rgba(61,220,132,.15);box-shadow:0 0 0 2px #3ddc84 inset}
 #garage .gbtns{display:flex;gap:8px}#garage .gbtns button{flex:1;min-height:40px}#garSkip{flex:.7!important}
+#garage .hidden{display:none!important}#garPT{display:flex;gap:6px}#garPT button{flex:1;min-height:0;height:26px;padding:0 8px;font-size:12px;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff}#garPT button.on{background:#3ddc84;color:#06140c;border-color:#3ddc84}
+@media (max-height:430px){#garage h2{font-size:16px}#garUp .gup{padding:3px 6px}#garUp .gup small{font-size:10px}#garage .gbtns button{min-height:36px}}
+@media (orientation:portrait){#garVeh{grid-template-columns:1fr;overflow:auto}#garage .gprev{min-height:150px}}
 </style>
 <style id="portrait-css">
 #rot{display:none!important}
@@ -73,7 +90,7 @@ body.portrait #mapLegend b{width:100%;text-align:center;margin:0}
 <style id="choose-right">
 #choose{left:auto!important;right:max(18px,env(safe-area-inset-right))!important;top:auto!important;bottom:max(14px,env(safe-area-inset-bottom))!important;transform:none!important;flex-direction:column!important;gap:12px!important}
 #choose button{width:min(230px,28vw)!important;padding:6px 8px!important;gap:0!important}#choose button b{font-size:20px!important}#choose{gap:8px!important}
-#capInfo{right:auto!important;left:max(12px,env(safe-area-inset-left))!important;top:max(78px,calc(env(safe-area-inset-top) + 70px))!important;bottom:auto!important;width:min(200px,24vw)!important;font-size:10.5px!important;padding:8px 10px!important;gap:4px!important}#capInfo b{font-size:12px}
+#capInfo{left:auto!important;right:max(18px,env(safe-area-inset-right))!important;top:max(28px,calc(env(safe-area-inset-top) + 22px))!important;bottom:auto!important;width:min(230px,28vw)!important;line-height:1.25!important;font-size:10.5px!important;padding:8px 10px!important;gap:4px!important}#capInfo b{font-size:12px}
 </style>
 <style id="cap-hunter">
 #capHWrap{position:absolute;left:51%;bottom:0;height:86%;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
@@ -81,6 +98,12 @@ body.portrait #mapLegend b{width:100%;text-align:center;margin:0}
 #capHunter{height:calc(100% - 22px);width:auto;transform:translateX(40vw);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6)) brightness(.92)}
 #capHunter.in{transform:none;opacity:1}
 #capHName{font-size:15px;font-weight:900;color:#f5a623;text-shadow:0 2px 6px #000;margin-bottom:4px}
+</style>
+<style id="left-hud">
+#miniWrap,#alerts{left:calc(env(safe-area-inset-left) * .3 + 8px)!important}
+#nav{left:calc(env(safe-area-inset-left) * .3 + 8px)!important;transform:none!important;top:auto!important;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 100px + min(30vw,300px,43.5vh) / 1.3125 + 10px)!important;font-size:12px!important;padding:4px 10px!important;white-space:nowrap!important;gap:6px!important}
+#nav svg{width:24px!important;height:24px!important}
+@media (max-height:430px){#nav{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 80px + min(30vw,300px,34.5vh) / 1.3125 + 8px)!important;}}
 </style>
 </head>
 <body>
@@ -134,6 +157,7 @@ body.portrait #mapLegend b{width:100%;text-align:center;margin:0}
     <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your Smart Decoy Bunny python removal systems (Smart Decoy Bunny traps).</li>
     <li><b>Watch the lights.</b> Blue: waiting. Red: something is near the trap. Flashing green: the AI camera has confirmed a python, and a green Rewyld bunny signal lights up the sky above it. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
     <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. The airboat never slows down over grass or debris (up to 100 mph). Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
+    <li><b>Build your ride.</b> Before each night, pick your python hunter, paint your truck and airboat with the color wheel and pick 1 starting upgrade: engine, nitro, mud tires, lift kit, LED light bar, snorkel, big prop or sport steering. Black Rewyld bunny cubes in the field unlock another upgrade each, on the spot. They sit in the same places for every player.</li>
     <li><b>Capture.</b> When you reach a python, choose <b>Shoot</b> (rifle head shot from 24 meters, through a full-screen scope) or <b>Grab</b> (by hand, +25 points, but the target moves faster). Either way, tap the button when the target is centered on its head. Two missed shots or two bites and the python escapes. Then pith it once the same way within 10 seconds. If the pith clock runs out you still bag it, but for half points.</li>
     <li><b>Loose pythons</b> appear on land and in the water between alerts. Stop on one to catch it.</li>
     <li><b>Wildlife</b> crosses your path: gators, bears, panthers, turtles and otters, about one every 30 seconds, with a warning when one is ahead. Hit one and you stop dead.</li>
@@ -420,8 +444,11 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 <div id="lb" class="screen"><div class="card"><h2>Leaderboard</h2><p class="dim">1-Hour Challenge · best score per player</p><div id="lbList" class="lbwrap"></div><div class="btns"><button id="bLbClose" class="btn-or">Close</button></div></div></div>
 <div id="dq" class="screen"><div class="card"><h2>🛸 Launch a drone?</h2><p id="dqTxt" class="dim" style="font-size:15px;color:#ddd"></p><div class="btns"><button id="dqNo" class="btn-ghost">Not now</button><button id="dqGo" class="btn-or">Launch</button></div></div></div>
 <div id="garage" class="screen"><div class="gwrap">
-  <div class="ghead"><h2>Pick Your Python Hunter</h2></div>
+  <div class="ghead"><span id="garStep">Step 1 of 3</span><h2 id="garTitle">Pick Your Python Hunter</h2></div>
   <div id="garHunt"><div id="garCar"></div><button id="garHL" aria-label="Previous hunter">◀</button><button id="garHR" aria-label="Next hunter">▶</button><div class="ghn"><b id="garHName"></b><small id="garHDesc"></small></div></div>
+  <div id="garVeh"><div class="gl"><div class="gprev"><canvas id="garPrev"></canvas><button id="garL" aria-label="Turn left">◀</button><button id="garR" aria-label="Turn right">▶</button><span class="ghint">Swipe to turn</span></div>
+      <div class="gpaint"><canvas id="garWheel" width="220" height="220"></canvas><div class="gpr"><div id="garPT"><button data-t="color" class="on">Body</button><button data-t="accent">Accessories</button></div><div id="garSw"></div><label>Shade<input id="garLight" type="range" min="25" max="130" value="85"></label></div></div></div>
+    <div class="gr"><b class="gt">Your 1 starting upgrade</b><small class="gs">Pick it here or on the other vehicle. Black Rewyld bunny cubes in the field unlock more.</small><div id="garSel"></div><div id="garUp"></div></div></div>
   <div class="gbtns"><button id="garBack" class="btn-ghost">Back</button><button id="garGo" class="btn-or">Next</button></div>
 </div></div>
 <div id="locs" class="screen"><div class="lwrap"><h2>Choose your hunting ground</h2><p class="dim">Each spot uses its own Python Predictor Map.</p><div id="locGrid"></div><div class="btns"><button id="bLocBack" class="btn-ghost">Back</button></div></div></div>
@@ -432,6 +459,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=113g"></script>
+<script type="module" src="game.js?v=116g"></script>
 </body>
 </html>
