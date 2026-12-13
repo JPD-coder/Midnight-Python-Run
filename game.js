@@ -418,7 +418,8 @@ function buildTerrainMap() { const S = 8, w = GW * S, h = GH * S, c = document.c
   MAPBASE = document.createElement('canvas'); MAPBASE.width = w; MAPBASE.height = h; MAPBASE.getContext('2d').drawImage(c, 0, 0);
   // probability pockets (top tiers only)
   const land = []; for (let i = 0; i < GW * GH; i++) if (RISK[i] > 0) land.push(RISK[i]); land.sort((a, b) => b - a); const q = f => land[Math.min(land.length - 1, Math.floor(land.length * f))] || 255, t1 = q(.10), t2 = q(.25), t3 = q(.50), t4 = q(.75);
-  const hm = small(v => v === 0 ? [0, 0, 0, 0] : v >= t1 ? [232, 52, 42, 255] : v >= t2 ? [236, 128, 40, 215] : v >= t3 ? [226, 206, 70, 140] : v >= t4 ? [52, 132, 210, 120] : [0, 0, 0, 0]);
+  const idx = []; for (let i = 0; i < GW * GH; i++) if (RISK[i] > 0) idx.push(i); idx.sort((a, b) => RISK[b] - RISK[a] || ((a * 7919) % 101) - ((b * 7919) % 101)); const TIER = new Uint8Array(GW * GH); idx.forEach((ci, r) => { const f = r / idx.length; TIER[ci] = f < .10 ? 1 : f < .25 ? 2 : f < .50 ? 3 : f < .75 ? 4 : 0; });
+  const hm = small((v, i) => [[0, 0, 0, 0], [232, 52, 42, 255], [236, 128, 40, 215], [226, 206, 70, 140], [150, 70, 210, 115]][TIER[i]]);
   const hl = document.createElement('canvas'); hl.width = w; hl.height = h; const hg = hl.getContext('2d'); hg.filter = 'blur(6px)'; hg.drawImage(hm, 0, 0, w, h); hg.filter = 'none';
   g.globalAlpha = .82; g.drawImage(hl, 0, 0); g.globalAlpha = 1;
   return c; }
