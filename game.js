@@ -17,7 +17,7 @@ const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window
 const W = 4200, H = 3200;                 // world size in meters (x east, z north)
 const GW = 105, GH = 80;                  // predictor grid (40 m cells)
 let NIGHT = 480, MODE = 'practice'; const ALERT_T = 60, NSYS = 10;
-const VMAX_ROAD = 67.1, VMAX_BOAT_GRASS = 55, VMAX_BOAT_WATER = 67.1;
+const WORLD_SPEED = 1.9, VMAX_ROAD = 67.1, VMAX_BOAT_GRASS = 55, VMAX_BOAT_WATER = 67.1;
 const LEV_X = 2125, LEV_TOP = 2300;
 const RAMPS = [360, LEV_X - 60, 3700];
 const roadZ = x => 700 + 28 * Math.sin(x / 520 + .4) + 14 * Math.sin(x / 190);
@@ -101,7 +101,7 @@ const loader = new THREE.TextureLoader(); const TEX = {};
 const ASSETS = ['truck-rear', 'truck-rear-turn-left', 'truck-rear-turn-right', 'truck-rear-three-quarter', 'truck-side-driver', 'truck-side-passenger', 'truck-front', 'truck-front-three-quarter',
   'py-crossing', 'py-crossing-diagonal', 'py-warming-coiled', 'drone-carrying-side', 'drone-carrying-from-below', 'system',
   'wl-alligator', 'wl-black-bear', 'wl-florida-panther', 'wl-snapping-turtle', 'wl-river-otter', 'wl-tree-frog', 'sc-cabbage-palm', 'sc-cypress', 'sc-sawgrass', 'sc-processing-station',
-  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-full', 'py-at-system', 'drone-empty', 'drone-bag', 'bb-law'];
+  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-full', 'py-at-system', 'drone-empty', 'drone-bag', 'bb-law', 'bb-gators', 'bb-uf'];
 const PRELOAD_IMG = ['cap-ready', 'cap-neck', 'cap-grab', 'py-bagged', 'py-bagged-boat'];
 const MAPIMG = new Image();
 function canvasTex(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -220,8 +220,8 @@ function buildBillboards() {
     g.fillStyle = '#111'; g.font = '900 72px Impact,"Arial Black",Arial'; g.fillText('GET PAID TODAY!', X, 185, M);
     g.font = '800 30px Arial'; g.fillText('CALL US AT', X, 250, M); g.fillStyle = '#c40000'; g.font = '900 92px Impact,"Arial Black",Arial'; g.fillText('867-5309', X, 335, M);
     g.fillStyle = '#111'; g.font = 'italic 700 36px Georgia,serif'; g.fillText('Law Offices of', X, 400, M); g.font = '900 56px Georgia,serif'; g.fillText('Dumb & Dumber', X, 460, M); });
-  const FACES = { r: face, gators, law: TEX['bb-law'] || law, a: ad };
-  const SPOTS = [[520, 'r'], [950, 'law'], [1480, 'a'], [1900, 'gators'], [2360, 'r'], [2750, 'a'], [3150, 'r'], [3500, 'law'], [3820, 'r']];
+  const FACES = { uf: TEX['bb-uf'], r: face, gators: TEX['bb-gators'] || gators, law: TEX['bb-law'] || law, a: ad };
+  const SPOTS = [[520, 'r'], [950, 'law'], [1480, 'uf'], [1900, 'gators'], [2360, 'r'], [2750, 'a'], [3150, 'r'], [3500, 'law'], [3820, 'r']];
   (LOC.road ? SPOTS : []).forEach(([x, kind], i) => { const side = i % 2 ? 1 : -1, z = roadZ(x) + side * 15, grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = -Math.PI / 2 + side * .35; grp.scale.setScalar(1.45);
     const fm = new THREE.MeshBasicMaterial({ map: FACES[kind], toneMapped: false, color: kind === 'a' || kind === 'law' || kind === 'fsu' ? 0xb8b8b8 : 0xd8d8d8 });
     const p1 = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), fm); p1.position.y = 9; const p2 = p1.clone(); p2.rotation.y = Math.PI; p2.position.z = -.15;
@@ -245,7 +245,7 @@ function buildItems() {
   spots.forEach(([x, z], i) => { const kind = i % 2 ? 'pts' : 'turbo', m = new THREE.Mesh(geo, kind === 'pts' ? matO : mat); m.position.set(x, 3.4, z); const g = glow(kind === 'pts' ? 0xff9a3a : 0x3d72ff, 7); g.position.set(x, 3.4, z); scene.add(m, g); ITEMS.push({ m, g, x, z, off: 0, kind }); });
 }
 function updateItems(dt, now) { if (!G) return; if (G.boostT > 0) { G.boostT -= dt; } const t = now * .001, fl = Math.sin(t * 9) > 0; if (ITEMS.mats) ITEMS.mats.forEach(m => m.color.setHex(fl ? 0xffffff : 0xaaaaaa));
-  const fovT = (G.boostT > 0 ? 70 : 60) + Math.min(14, Math.abs(veh.v) * .22); if (state === 'race' && Math.abs(camera.fov - fovT) > .1) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
+  const fovT = (G.boostT > 0 ? 72 : 60) + Math.min(22, Math.abs(veh.v) * .33); if (state === 'race' && Math.abs(camera.fov - fovT) > .1) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
   for (const it of ITEMS) { if (it.off > 0) { it.off -= dt; it.m.visible = it.g.visible = it.off <= 0; continue; }
     it.m.rotation.set(t * .7, t * 1.3, 0); it.m.position.y = 3.4 + Math.sin(t * 2 + it.x) * .4; it.g.position.y = it.m.position.y;
     if (state === 'race' && Math.hypot(veh.x - it.x, veh.z - it.z) < 6.5) { it.off = 25; it.m.visible = it.g.visible = false; sfx.good();
@@ -563,10 +563,10 @@ const pyLen = R => +(6 + Math.pow(R(), 1.6) * 12).toFixed(1);
 function drive(v, dt, vmax, grip, steerRate) {
   if (G.boostT > 0) { vmax *= 1.3; if (input.go && input.gear === 'D') v.v += 22 * dt; }
   const locked = G.penaltyT > 0, steerIn = locked ? 0 : clamp(input.l - input.r + (isFinite(input.axis) ? input.axis : 0), -1, 1); v.steer = lerp(v.steer, steerIn, clamp(dt * 8, 0, 1));
-  if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 30 : v.v < 30 ? 28 : 18) * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (input.go ? 3 : 24) * dt);
+  if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 30 : v.v < 30 ? 42 : 30) * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (input.go ? 3 : 24) * dt);
   if (v.v > vmax) v.v = Math.max(vmax, v.v - 22 * dt); v.v = Math.max(v.v, -8);
   const rate = steerRate * clamp(Math.abs(v.v) / 9, 0, 1) * (1 - .45 * Math.abs(v.v) / 42) * grip; v.h += v.steer * rate * dt * Math.sign(v.v || 1);
-  if (!isFinite(v.h)) v.h = 0; if (!isFinite(v.v)) v.v = 0; if (!isFinite(v.steer)) v.steer = 0; const nx = v.x + Math.sin(v.h) * v.v * dt, nz = v.z + Math.cos(v.h) * v.v * dt; return { nx, nz };
+  if (!isFinite(v.h)) v.h = 0; if (!isFinite(v.v)) v.v = 0; if (!isFinite(v.steer)) v.steer = 0; const nx = v.x + Math.sin(v.h) * v.v * dt * WORLD_SPEED, nz = v.z + Math.cos(v.h) * v.v * dt * WORLD_SPEED; return { nx, nz };
 }
 function updateRace(dt) {
   G.t += dt; const t = G.t, st = G.storm, storming = st && t >= st.t0 && t < st.t0 + st.dur;
@@ -583,7 +583,7 @@ function updateRace(dt) {
   if (!G.firstForced && t > 16) { G.firstForced = true; if (!G.alerts.length) forceBestAlert(); }
   if (t - G.lastAlertT > 40 && G.alerts.length === 0) forceBestAlert();
   const lockedNow = G.penaltyT > 0;
-  { let near = null; for (const a of G.alerts) { if (a.drone || a.pre > 0) continue; const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (d < 26 + veh.v * veh.v / 110 && (!near || d < near.d)) near = { a, d }; }
+  { let near = null; for (const a of G.alerts) { if (a.drone || a.pre > 0) continue; const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (d < 26 + veh.v * veh.v / 60 && (!near || d < near.d)) near = { a, d }; }
     if (near && !lockedNow) { veh.v -= Math.sign(veh.v) * Math.min(Math.abs(veh.v), 60 * dt); if (!G.autoT || G.t - G.autoT > 3) { G.autoT = G.t; flashMsg('Python confirmed · stopping at System ' + near.a.sy.n, 1.2, '#3ddc84'); } } }
   for (const a of G.alerts) { if (a.pre > 0) { a.pre -= dt; if (a.pre <= 0) { sfx.alert(); flashMsg('Python confirmed at System ' + a.sy.n + '!', 1.4, '#3ddc84'); } a.dist = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); continue; } a.rem -= dt; a.dist = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (!a.drone && a.dist < 32 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'sys', a }); return; } }
   G.alerts = G.alerts.filter(a => { if (a.rem <= 0) { a.sy.lostN++; G.lost++; flashMsg('System ' + a.sy.n + ': python got away', 1.6, '#ff8a8a'); sfx.bad(); return false; } return true; });
@@ -877,7 +877,7 @@ function shift(d) { setGear(GEARS[clamp(GEARS.indexOf(input.gear) + d, 0, 1)]); 
 document.querySelectorAll('#gears .gear').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); setGear(b.dataset.g); sfx.tick(); }));
 /* thumbstick: the circle follows your thumb; left/right steers */
 (() => { const pad = $('joy'), kn = $('joyKnob'); let id = null, kx = 0, ky = 0;
-  const set = (x, y) => { kx = x; ky = y; kn.style.transform = `translate(${x}px,${y}px)`; const R = pad.clientWidth * .34; const a = R > 1 ? -x / R : 0; input.axis = isFinite(a) ? clamp(a, -1, 1) : 0; if (id !== null && R > 1) setGear(y > R * .5 ? 'R' : 'D'); };
+  const set = (x, y) => { kx = x; ky = y; kn.style.transform = `translate(${x}px,${y}px)`; const R = pad.clientWidth * .34; let a = R > 1 ? -x / R : 0; const dz = .3; a = Math.abs(a) < dz ? 0 : Math.sign(a) * Math.pow((Math.abs(a) - dz) / (1 - dz), 1.5); input.axis = isFinite(a) ? clamp(a, -1, 1) : 0; if (id !== null && R > 1) setGear(y > R * .5 ? 'R' : 'D'); };
   const move = e => { if (e.pointerId !== id) return; const r = pad.getBoundingClientRect(), R = r.width * .34; let x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2); const L = Math.hypot(x, y); if (L > R) { x *= R / L; y *= R / L; } set(x, y); };
   pad.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); id = e.pointerId; pad.setPointerCapture(id); pad.classList.add('on'); input.go = 1; move(e); });
   pad.addEventListener('pointermove', move);
@@ -892,7 +892,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sta
 /* main loop */
 let last = performance.now();
 function loop(now) {
-  requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now;
+  requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now;
   if (MAP.toastT > 0) { MAP.toastT -= dt; if (state === 'pick' || state === 'relocmap') drawMap(); }
   if (state === 'pick') return;
   if (state === 'deploying') { let done = true; MAP.anim.forEach(d => { d.k += dt / 2.2; if (d.k < 1) done = false; }); drawMap(); if (done) finishDeploy(); return; }
