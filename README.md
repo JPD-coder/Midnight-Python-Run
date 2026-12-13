@@ -2,7 +2,7 @@
 
 A 3D night-time racing game set in the Florida Everglades, built for **Rewyld** (rewyld.ai) to show how HPRS Smart Decoy Bunny systems find invasive Burmese pythons.
 
-Place 10 HPRS systems on the python predictor map, drones drop them off, and then you race a truck or airboat to each AI-confirmed python before it gets away. Grab it on green, get bit on red, pith it and move on. Learn more at [rewyld.com](https://www.rewyld.com).
+Place 10 HPRS systems on the python predictor map, drones drop them off, and then you race a truck or airboat to each AI-confirmed python before it gets away. Grab it on green, get bit on red, pith it and move on. Learn more at [rewyld.ai](https://www.rewyld.ai).
 
 ## Play
 

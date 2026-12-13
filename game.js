@@ -176,7 +176,7 @@ function buildBillboards() {
   const m = TEX['mascot'].image, wm = TEX['wordmark'].image;
   const face = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#050505'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f5a623'; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
     g.fillStyle = '#f4f1ea'; g.beginPath(); g.roundRect ? g.roundRect(112, 70, 800, 270, 30) : g.rect(112, 70, 800, 270); g.fill(); try { g.drawImage(wm, 132, 92, 760, 225); } catch (e) { }
-    g.fillStyle = '#ffffff'; g.font = '900 64px Inter,Arial'; g.textAlign = 'center'; g.fillText('www.rewyld.com', w / 2, 436); });
+    g.fillStyle = '#ffffff'; g.font = '900 64px Inter,Arial'; g.textAlign = 'center'; g.fillText('www.rewyld.ai', w / 2, 436); });
   const info = canvasTex(512, 96, (g, w, h) => { g.fillStyle = '#3ddc84'; g.beginPath(); g.roundRect ? g.roundRect(4, 4, w - 8, h - 8, 40) : g.rect(4, 4, w - 8, h - 8); g.fill(); g.fillStyle = '#062'; g.font = '900 44px Inter,Arial'; g.textAlign = 'center'; g.fillText('👆 TAP FOR MORE INFO', w / 2, 64); });
   const post = new THREE.MeshStandardMaterial({ color: 0x222226, roughness: .6, metalness: .5 });
   const ad = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#13020c'; g.lineWidth = 14; g.strokeRect(12, 12, w - 24, h - 24); g.textAlign = 'center';
@@ -193,7 +193,7 @@ function buildBillboards() {
 }
 (() => { const rc = new THREE.Raycaster(), v = new THREE.Vector2();
   canvas.addEventListener('pointerdown', e => { if (state !== 'race' && state !== 'liftoff') return; const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); rc.setFromCamera(v, camera);
-    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && b.kind === 'a') location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else window.open('https://www.rewyld.com', '_blank', 'noopener'); } }); })();
+    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && b.kind === 'a') location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else window.open('https://www.rewyld.ai', '_blank', 'noopener'); } }); })();
 const ITEMS = [];
 function buildItems() {
   const logo = TEX['mascot'].image, mk = (bg, edge) => canvasTex(256, 256, (g, w) => { g.fillStyle = bg; g.fillRect(0, 0, w, w); g.strokeStyle = edge; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, w - 16); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, w / 2, 92, 0, 7); g.fill(); try { g.drawImage(logo, 40, 40, 176, 176); } catch (e) { } });
