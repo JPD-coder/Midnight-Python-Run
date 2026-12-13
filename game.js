@@ -686,7 +686,7 @@ function drive(v, dt, vmax, grip, steerRate) {
   if (G.boostT > 0) { if (input.go && input.gear === 'D') v.v += (has('nitro') ? 38 : 24) * dt; }
   const locked = G.penaltyT > 0, steerIn = locked ? 0 : clamp(input.l - input.r + (isFinite(input.axis) ? input.axis : 0), -1, 1); v.steer = lerp(v.steer, steerIn, clamp(dt * (Math.abs(steerIn) < Math.abs(v.steer) ? 22 : 16), 0, 1));
   if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 30 : 30) * acc * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (input.go ? 3 : 30) * dt);
-  if (v.v > vmax) v.v = Math.max(vmax, v.v - 22 * dt); v.v = Math.max(v.v, -8);
+  if (v.v > vmax * 1.25) v.v = vmax * 1.25; if (v.v > vmax) v.v = Math.max(vmax, v.v - 70 * dt); v.v = Math.max(v.v, -8);
   const sp = Math.abs(v.v), rate = steerRate * 1.35 * Math.max(.55, clamp(sp / 6, 0, 1)) * (1 - .35 * Math.min(sp / 33.5, 1)) * grip; v.h += v.steer * rate * dt * (v.v < -.5 ? -1 : 1);
   if (!isFinite(v.h)) v.h = 0; if (!isFinite(v.v)) v.v = 0; if (!isFinite(v.steer)) v.steer = 0; const nx = v.x + Math.sin(v.h) * v.v * dt * WORLD_SPEED, nz = v.z + Math.cos(v.h) * v.v * dt * WORLD_SPEED; return { nx, nz };
 }
