@@ -101,7 +101,7 @@ const loader = new THREE.TextureLoader(); const TEX = {};
 const ASSETS = ['truck-rear', 'truck-rear-turn-left', 'truck-rear-turn-right', 'truck-rear-three-quarter', 'truck-side-driver', 'truck-side-passenger', 'truck-front', 'truck-front-three-quarter',
   'py-crossing', 'py-crossing-diagonal', 'py-warming-coiled', 'drone-carrying-side', 'drone-carrying-from-below', 'system',
   'wl-alligator', 'wl-black-bear', 'wl-florida-panther', 'wl-snapping-turtle', 'wl-river-otter', 'wl-tree-frog', 'sc-cabbage-palm', 'sc-cypress', 'sc-sawgrass', 'sc-processing-station',
-  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-full', 'py-at-system', 'drone-empty', 'drone-bag', 'bb-law', 'bb-gators', 'bb-uf', 'bb-bball', 'bb-hire', 'bb-sfwmd'];
+  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-full', 'py-at-system', 'drone-empty', 'drone-bag', 'bb-law', 'bb-gators', 'bb-uf', 'bb-bball', 'bb-hire', 'bb-sfwmd', 'trap-py-a', 'trap-py-b'];
 const PRELOAD_IMG = ['cap-ready', 'cap-neck', 'cap-grab', 'py-bagged', 'py-bagged-boat'];
 const MAPIMG = new Image();
 function canvasTex(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -239,10 +239,10 @@ function buildItems() {
   const logo = TEX['mascot'].image, mk = (bg, edge) => canvasTex(256, 256, (g, w) => { g.fillStyle = bg; g.fillRect(0, 0, w, w); g.strokeStyle = edge; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, w - 16); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, w / 2, 92, 0, 7); g.fill(); try { g.drawImage(logo, 40, 40, 176, 176); } catch (e) { } });
   const texB = mk('#0134ab', '#4f7cff'), texO = mk('#e8741e', '#ffb35c');
   const mat = new THREE.MeshBasicMaterial({ map: texB, transparent: true, opacity: .95, toneMapped: false }), matO = new THREE.MeshBasicMaterial({ map: texO, transparent: true, opacity: .95, toneMapped: false }); ITEMS.mats = [mat, matO]; const geo = new THREE.BoxGeometry(3.4, 3.4, 3.4);
-  const spots = []; for (let x = 640; LOC.road && x < W - 100; x += 520) spots.push([x, roadZ(x) + ((x / 240 | 0) % 3 - 1) * 3]);
-  for (let z = roadZ(LEV_X) + 450; LOC.levee && z < LEV_TOP; z += 700) spots.push([LEV_X, z]);
-  const R = rng(77); let n = 0; while (n < (LOC.road ? 5 : 10)) { const x = 200 + R() * (W - 400), z = 200 + R() * (H - 400); if (isWater(x, z)) { spots.push([x, z]); n++; } }
-  spots.forEach(([x, z], i) => { const kind = i % 2 ? 'pts' : 'turbo', m = new THREE.Mesh(geo, kind === 'pts' ? matO : mat); m.position.set(x, 3.4, z); const g = glow(kind === 'pts' ? 0xff9a3a : 0x3d72ff, 7); g.position.set(x, 3.4, z); scene.add(m, g); ITEMS.push({ m, g, x, z, off: 0, kind }); });
+  const spots = []; for (let x = 520; LOC.road && x < W - 100; x += 260) spots.push([x, roadZ(x) + ((x / 240 | 0) % 3 - 1) * 3]);
+  for (let z = roadZ(LEV_X) + 450; LOC.levee && z < LEV_TOP; z += 350) spots.push([LEV_X, z]);
+  const R = rng(77); let n = 0, tries = 0; while (n < (LOC.road ? 12 : 24) && tries++ < 20000) { const x = 200 + R() * (W - 400), z = 200 + R() * (H - 400); if (isWater(x, z)) { spots.push([x, z]); n++; } }
+  spots.forEach(([x, z], i) => { const kind = i % 3 === 0 ? 'turbo' : 'pts', m = new THREE.Mesh(geo, kind === 'pts' ? matO : mat); m.position.set(x, 3.4, z); const g = glow(kind === 'pts' ? 0xff9a3a : 0x3d72ff, 7); g.position.set(x, 3.4, z); scene.add(m, g); ITEMS.push({ m, g, x, z, off: 0, kind }); });
 }
 function updateItems(dt, now) { if (!G) return; if (G.boostT > 0) { G.boostT -= dt; } const t = now * .001, fl = Math.sin(t * 9) > 0; if (ITEMS.mats) ITEMS.mats.forEach(m => m.color.setHex(fl ? 0xffffff : 0xaaaaaa));
   const fovT = (G.boostT > 0 ? 72 : 60) + Math.min(22, Math.abs(veh.v) * .33); if (state === 'race' && Math.abs(camera.fov - fovT) > .1) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
@@ -495,7 +495,7 @@ function pickLocation(mode) { PENDING = mode; const box = $('locGrid'); box.inne
 function startPractice() { MODE = 'practice'; NIGHT = 480; beginNight((Math.random() * 1e9) | 0); }
 function startChallenge() { if (!getProfile()) return openSignup(); MODE = 'challenge'; NIGHT = 3600; const d = new Date(); beginNight(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); }
 function beginNight(seed) {
-  audioInit(); if (DRONE) { scene.remove(DRONE.sp, DRONE.lamp); DRONE = null; } if (REP) { scene.remove(REP.sp, REP.lamp); REP = null; } G = newNight(seed); G.drones = MODE === 'challenge' ? 4 : 2; G.reps = MODE === 'challenge' ? 4 : 2; G.failAt = NIGHT * (.25 + Math.random() * .4); G.failed = false; MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
+  audioInit(); if (DRONE) { scene.remove(DRONE.sp, DRONE.lamp); DRONE = null; } if (REP) { scene.remove(REP.sp, REP.lamp); REP = null; } G = newNight(seed); G.drones = MODE === 'challenge' ? 4 : 2; G.reps = MODE === 'challenge' ? 4 : 2; G.failAt = NIGHT * (.25 + G.R() * .4); G.failed = false; MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
   $('mapTitle').textContent = 'Python Predictor Map'; document.querySelector('#map .kick').textContent = LOC.name.toUpperCase() + ', FL'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b>. Drones launch from Rewyld Home Base.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
   $('forecast').textContent = G.storm ? 'Forecast: storm around ' + clockStr(G.storm.t0) : 'Forecast: clear night';
   show('title', false); show('map'); state = 'pick'; requestAnimationFrame(() => { drawMap(); updMapUI(); });
@@ -841,7 +841,7 @@ function drawHUD(dt) {
 /* system visuals */
 function updateSystems(now) {
   const blink = Math.sin(now * .012) > 0;
-  for (const sy of G.systems) { const a0 = G.alerts.find(q => q.sy === sy), pre = a0 && a0.pre > 0, a = pre ? null : a0, p = sy.spr.position; const capHere = state === 'capture' && CAP && CAP.sy === sy; const want = !!a && state !== 'capture'; if (sy.look !== want) { sy.look = want; sy.pyS.visible = want; sy.tufts.forEach(t => { if (Math.hypot(t.position.x - sy.pyS.position.x, t.position.z - sy.pyS.position.z) < 3.2) t.visible = !want; }); } sy.led.position.set(p.x, .78, p.z); sy.lab.position.set(p.x, 3.1, p.z);
+  for (const sy of G.systems) { const a0 = G.alerts.find(q => q.sy === sy), pre = a0 && a0.pre > 0, a = pre ? null : a0, p = sy.spr.position; const capHere = state === 'capture' && CAP && CAP.sy === sy; const want = !!a && state !== 'capture'; if (sy.look !== want) { sy.look = want; sy.pyS.visible = false; const alt = sy.n % 2 ? 'a' : 'b'; if (want) { sy.spr.material.map = TEX['trap-py-' + alt]; sy.spr.material.color.setHex(0xd8d2dc); if (alt === 'a') { sy.spr.scale.set(1.89, 2.38, 1); sy.spr.center.set(.587, 0); } else { sy.spr.scale.set(1.9, 2.39, 1); sy.spr.center.set(.598, .01); } } else { sy.spr.material.map = TEX['system']; sy.spr.material.color.setHex(sy.broken ? 0x553333 : 0xb0aab8); sy.spr.scale.set(1.25, 2.3, 1); sy.spr.center.set(.5, 0); } sy.tufts.forEach(t => { if (Math.hypot(t.position.x - sy.x, t.position.z - sy.z) < 3.4) t.visible = !want; }); } sy.led.position.set(p.x, .78, p.z); sy.lab.position.set(p.x, 3.1, p.z);
     const dist = Math.hypot(veh.x - p.x, veh.z - p.z);
     sy.bat.visible = !!a && state !== 'capture'; if (a) { sy.bat.material.opacity = .75 + Math.sin(now * .006) * .2; sy.led.material.color.setHex(0x3ddc84); sy.led.visible = blink; sy.led.scale.setScalar(2.4); sy.beam.visible = true; sy.beam.material.color.setHex(0x3ddc84); sy.beam.material.opacity = blink ? 1 : .55; sy.beam.scale.set(9, 140, 1); sy.beam.position.set(p.x, 0, p.z); }
     else if (capHere) { sy.led.visible = true; sy.led.material.color.setHex(0x3ddc84); sy.led.scale.setScalar(1.6); sy.beam.visible = false; }
@@ -930,7 +930,7 @@ function ready() {
   truck.x = 300; truck.z = roadZ(300); veh = truck; if (LOC.boatOnly) { const p = nearestBoatPoint(340, roadZ(340) - 45); boat.x = p.x; boat.z = p.z; veh = boat; truck.x = truck.z = -9999; } updateCamera(0, true); show('load', false); show('title'); state = 'title'; requestAnimationFrame(loop); { const st = new URLSearchParams(location.search).get('start'); if (st === 'practice') setTimeout(startPractice, 50); else if (st === 'challenge') setTimeout(startChallenge, 50); }
 }
 addEventListener('resize', () => { if (state === 'pick' || state === 'relocmap') drawMap(); });
-window.__pc = { get REP() { return REP; }, BILLS, roadZ, OBST, wheelFrames, get CAP() { return CAP; }, aimHead() { CAP.rifle.freeze = true; }, act, chooseMode, get G() { return G; }, get state() { return state; }, get veh() { return veh; }, truck, boat, input, startPractice, autoPlace, beginDeploy, doSwitch,
+window.__pc = { ITEMS, get REP() { return REP; }, BILLS, roadZ, OBST, wheelFrames, get CAP() { return CAP; }, aimHead() { CAP.rifle.freeze = true; }, act, chooseMode, get G() { return G; }, get state() { return state; }, get veh() { return veh; }, truck, boat, input, startPractice, autoPlace, beginDeploy, doSwitch,
   forceAlert(i = 0) { newAlert(G.systems[i]); }, setGear, shift, teleport(x, z, h, which) { const v = which === 'boat' ? boat : truck; veh = v; v.x = x; v.z = z; v.h = h ?? v.h; v.v = 0; updateCamera(0, true); }, roadZ,
   capTap, capEnd, setCapStep: n => setCapStep(n), spawnWild, spawnLoose, endNight };
 load();
