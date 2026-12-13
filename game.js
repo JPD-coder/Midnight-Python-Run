@@ -440,7 +440,7 @@ const ACC = {
   lights: { 'stk-side-driver': [300, 113, 195], 'stk-side-passenger': [270, 119, 200], 'stk-rear': [85, 71, 210], 'stk-rear-turn-left': [95, 38, 215], 'stk-rear-turn-right': [110, 86, 175], 'stk-rear-three-quarter': [165, 91, 175], 'stk-front': [110, 54, 190], 'stk-front-three-quarter': [170, 112, 270], 'stk-front-three-quarter-bb': [215, 83, 190] },
   snorkel: { 'stk-side-driver': [[226, 268], [238, 205], [262, 146], [276, 128]], 'stk-side-passenger': [[560, 262], [548, 202], [515, 146], [498, 132]], 'stk-front': [[338, 195], [342, 150], [336, 88]], 'stk-front-three-quarter': [[452, 250], [466, 196], [468, 128]], 'stk-front-three-quarter-bb': [[400, 205], [392, 160], [378, 104]] },
   rack: { 'stk-side-driver': [522, 745, 205, 158], 'stk-side-passenger': [25, 250, 210, 163], 'stk-rear': [58, 322, 176, 122], 'stk-rear-turn-left': [110, 370, 150, 98], 'stk-rear-turn-right': [95, 330, 190, 140], 'stk-rear-three-quarter': [30, 300, 205, 150] } };
-const TAILLOGO = { 'stk-rear': [190, 247, 36], 'stk-rear-turn-left': [236, 230, 34], 'stk-rear-turn-right': [206, 257, 32], 'stk-rear-three-quarter': [131, 262, 30] };
+const TAILLOGO = { 'stk-rear': [190, 255, 36], 'stk-rear-turn-left': [239, 234, 34], 'stk-rear-turn-right': [190, 261, 32], 'stk-rear-three-quarter': [128, 263, 30] };
 const DRIVER = { 'stk-rear': [124, 134, 13, 166, .93], 'stk-rear-turn-left': [168, 106, 13, 134, .93], 'stk-rear-turn-right': [170, 150, 11, 176, .93], 'stk-rear-three-quarter': [196, 150, 12, 186, .93],
   'truck-rear': [142, 88, 11, 110, .93], 'truck-rear-turn-left': [178, 88, 11, 110, .93], 'truck-rear-turn-right': [152, 92, 11, 112, .93], 'truck-rear-three-quarter': [246, 98, 11, 126, .93],
   'boat-rear': [182, 84, 16, 112, .95], 'boat-rear-spray': [205, 84, 16, 112, .95], 'boat-rear-turn-left': [182, 98, 15, 150, .95], 'boat-rear-turn-right': [258, 94, 15, 148, .95], 'boat-rear-three-quarter-left': [350, 92, 14, 178, .95] };
@@ -1068,4 +1068,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 134'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 135'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
