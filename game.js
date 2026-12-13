@@ -380,7 +380,7 @@ mapc.addEventListener('pointerdown', e => {
   updMapUI(); drawMap(); sfx.tick();
 });
 function updMapUI() {
-  if (MAP.mode === 'pick') { $('mapStat').textContent = MAP.spots.length + ' / ' + NSYS; $('bDeploy').disabled = MAP.spots.length < NSYS || !!MAP.anim; $('bDeploy').textContent = 'Drone Deploy to Smart Bunny Systems'; }
+  if (MAP.mode === 'pick') { $('mapStat').textContent = MAP.spots.length + ' / ' + NSYS; $('bDeploy').disabled = MAP.spots.length < NSYS || !!MAP.anim; $('bDeploy').textContent = 'Deploy Systems'; }
   else { $('mapStat').textContent = G.reloc + ' left'; $('bDeploy').disabled = !(MAP.sel && MAP.target); $('bDeploy').textContent = 'Send drone'; $('mapSub').textContent = MAP.sel ? (MAP.target ? 'Send the drone, or tap somewhere else.' : 'Now tap the new spot for System ' + MAP.sel.n + '.') : 'Tap the system you want to move.'; }
 }
 function autoPlace() {

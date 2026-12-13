@@ -94,15 +94,15 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #map .stat{font-weight:800;color:var(--or)}
 #mapc{flex:1 1 0;height:0;min-height:0;width:100%;touch-action:none}
 @media (max-height:520px){#map .top{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:4px}#map .sub{display:none!important}#map h2{font-size:16px}#map .bot{padding-top:4px}#map .legend{display:none!important}}
-#map .bot{display:flex;gap:10px;padding:8px 16px max(10px,env(safe-area-inset-bottom));align-items:center;flex-wrap:nowrap}
-#map .bot .legend,#map .bot #forecast{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#map .bot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#map .bot button{min-height:46px;padding:0 22px;font-size:16px;white-space:nowrap}
 #map .legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);flex:1 1 200px}
 #map .legend i{display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1b2a6b,#2e86c1,#f5a623,#ff6a00)}
 </style>
 <div id="map" class="screen">
   <div class="top"><h2 id="mapTitle">The Python Predictor Map</h2><span class="sub" id="mapSub">Tap 10 spots anywhere in the marsh. Tap a marker to remove it.</span><span class="stat" id="mapStat">0 / 10</span><span class="stat" id="mapTimer">1:30</span></div>
   <canvas id="mapc"></canvas>
-  <div class="bot"><button id="bAuto" class="btn-ghost">Auto-place</button><span class="legend"><b style="color:#9d2117">■</b> Top 10% <b style="color:#91501e">■</b> Next 15% <b style="color:#9a9343">■</b> Next 25% <b style="color:#224e73">■</b> Next 25%</span><span id="forecast" style="font-size:13px;color:var(--dim)"></span><span style="flex:1"></span><button id="bMapCancel" class="btn-ghost hidden">Cancel</button><button id="bDeploy" class="btn-or" disabled>Drone Deploy to Smart Bunny Systems</button></div>
+  <div class="bot"><button id="bAuto" class="btn-ghost">Auto</button><span id="forecast" class="hidden"></span><button id="bMapCancel" class="btn-ghost hidden">Cancel</button><button id="bDeploy" class="btn-or" disabled>Deploy Systems</button></div>
 </div>
 
 <!-- HUD -->
@@ -285,6 +285,6 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=24"></script>
+<script type="module" src="game.js?v=25"></script>
 </body>
 </html>
