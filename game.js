@@ -17,12 +17,12 @@ const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window
 const W = 4200, H = 3200;                 // world size in meters (x east, z north)
 const GW = 105, GH = 80;                  // predictor grid (40 m cells)
 let NIGHT = 480, MODE = 'practice'; const ALERT_T = 60, NSYS = 10;
-const VMAX_ROAD = 44.8, VMAX_BOAT_GRASS = 40, VMAX_BOAT_WATER = 44.8;
+const VMAX_ROAD = 44.8, VMAX_BOAT_GRASS = 55, VMAX_BOAT_WATER = 67.1;
 const LEV_X = 2125, LEV_TOP = 2300;
 const RAMPS = [360, LEV_X - 60, 3700];
 const roadZ = x => 700 + 28 * Math.sin(x / 520 + .4) + 14 * Math.sin(x / 190);
 const roadDZ = x => 28 / 520 * Math.cos(x / 520 + .4) + 14 / 190 * Math.cos(x / 190);
-const LANDMARKS = [{ x: 360, z: roadZ(360) - 40, name: 'Rewyld Field Station' }, { x: 1250, z: roadZ(1250) - 30, name: 'Shark Valley' }, { x: LEV_X, z: 1700, name: 'Levee road' }, { x: 3300, z: roadZ(3300) - 30, name: 'Fifty Mile Bend' }];
+const LANDMARKS = [{ x: 360, z: roadZ(360) - 40, name: 'Rewyld Home Base' }, { x: 1250, z: roadZ(1250) - 30, name: 'Shark Valley' }, { x: LEV_X, z: 1700, name: 'Levee road' }, { x: 3300, z: roadZ(3300) - 30, name: 'Fifty Mile Bend' }];
 let RISK = null; // Uint8 grid
 
 /* ============ terrain queries ============ */
@@ -274,7 +274,7 @@ function buildWorld() {
   function sign(x, z, text, rot, col = '#0d6b3a') { const tex = canvasTex(512, 160, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#fff'; g.font = '800 50px Inter,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 1.7), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })); m.position.set(x, 3.4, z); m.rotation.y = rot; scene.add(m);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 2.8), new THREE.MeshLambertMaterial({ color: 0x777777 })); post.position.set(x, 1.4, z); scene.add(post); }
-  if (LOC.road) { sign(200, roadZ(200) - 9, 'Rewyld Station', Math.PI / 2); sign(1120, roadZ(1120) - 9, 'Shark Valley', Math.PI / 2); sign(3180, roadZ(3180) - 9, 'Fifty Mile Bend', Math.PI / 2); if (LOC.levee) sign(LEV_X + 9, roadZ(LEV_X) + 30, 'Levee road', 0); }
+  if (LOC.road) { sign(200, roadZ(200) - 9, 'Rewyld Home Base', Math.PI / 2); sign(1120, roadZ(1120) - 9, 'Shark Valley', Math.PI / 2); sign(3180, roadZ(3180) - 9, 'Fifty Mile Bend', Math.PI / 2); if (LOC.levee) sign(LEV_X + 9, roadZ(LEV_X) + 30, 'Levee road', 0); }
   // sky
   const sg = new THREE.BufferGeometry(), sp = []; for (let i = 0; i < 900; i++) { const th = R() * Math.PI * 2, ph = R() * Math.PI * .45; sp.push(Math.cos(th) * Math.cos(ph) * 2000, Math.sin(ph) * 2000 + 40, Math.sin(th) * Math.cos(ph) * 2000); }
   sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); SKY.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xcfd8ff, size: 2.2, sizeAttenuation: false, fog: false })); scene.add(SKY.stars);
@@ -354,7 +354,7 @@ function makeSystem(x, z, n) {
 }
 function computeSpacing() { for (const a of G.systems) { a.near = 0; for (const b of G.systems) if (a !== b && Math.hypot(a.x - b.x, a.z - b.z) < 200) a.near++; } }
 function sysRate(sy, t) { if (!sy.online) return 0; const st = G.storm; let sf = 1; if (st) { if (t > st.t0 - NIGHT * .1 && t < st.t0) sf = 1.35; if (t >= st.t0 && t < st.t0 + st.dur) sf = sy.low ? 0 : .8; }
-  const ph = t / NIGHT, pace = ph < .3 ? .9 : ph < .75 ? 1.35 : .9; return .0068 * trueA(sy.x, sy.z) / (1 + .6 * sy.near) * pace * sf; }
+  const ph = t / NIGHT, pace = ph < .3 ? .9 : ph < .75 ? 1.35 : .9; return .0036 * trueA(sy.x, sy.z) / (1 + .6 * sy.near) * pace * sf; }
 function newAlert(sy) { if (G.alerts.length >= 3) return; G.alerts.push({ sy, rem: ALERT_T, len: pyLen(G.R) }); sy.alerts++; G.lastAlertT = G.t; sfx.alert(); }
 
 /* ============ map screen ============ */
@@ -372,8 +372,8 @@ function drawMap() {
   g.font = '800 11px Inter'; g.textAlign = 'center';
   const tag = (t, x, y, c = '#fff') => { const tw = g.measureText(t).width + 10; g.fillStyle = 'rgba(10,2,8,.75)'; g.fillRect(x - tw / 2, y - 9, tw, 16); g.fillStyle = c; g.fillText(t, x, y + 3); };
   if (LOC.road) tag(LOC.id === 1 ? 'Dirt road' : LOC.id === 2 ? 'Alligator Alley' : 'Loop road', M.X(1500), M.Y(roadZ(1500)) + 18, '#e8cf9a'); if (LOC.levee) tag('Levee road', M.X(LEV_X), M.Y(1900), '#e8cf9a');
-  { const sx = M.X(360), sy = M.Y(roadZ(360) - 45); g.fillStyle = '#e8741e'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx - 11, sy + 8); g.lineTo(sx - 11, sy - 3); g.lineTo(sx, sy - 12); g.lineTo(sx + 11, sy - 3); g.lineTo(sx + 11, sy + 8); g.closePath(); g.fill(); g.stroke(); }
-  g.font = '800 11px Inter'; tag(LOC.boatOnly ? 'Rewyld boat launch' : 'Rewyld Station', M.X(360) - 20, M.Y(roadZ(360) - 45) - 22, '#f5a623'); tag('Open water · airboat only', M.X(2500), M.Y(2700), '#9fc6ff'); 
+  { const sx = M.X(360), sy = M.Y(roadZ(360) - 45), r = 15; g.fillStyle = '#fff'; g.strokeStyle = '#e8741e'; g.lineWidth = 3; g.beginPath(); g.arc(sx, sy, r, 0, 7); g.fill(); g.stroke(); try { g.save(); g.beginPath(); g.arc(sx, sy, r - 1.5, 0, 7); g.clip(); g.drawImage(TEX['mascot'].image, sx - r, sy - r, r * 2, r * 2); g.restore(); } catch (e) { } }
+  g.font = '800 11px Inter'; tag('Rewyld Home Base', M.X(360) - 24, M.Y(roadZ(360) - 45) - 26, '#f5a623'); tag('Open water · airboat only', M.X(2500), M.Y(2700), '#9fc6ff'); 
   
   { const L = $('mapLegend'); L.style.left = (M.ox + M.mw / 2) + 'px'; L.style.top = (M.oy + M.mh + 5) + 'px'; }
   { const band = M.ox, side = band >= 150, mc = document.querySelector('#map .mcard'), mb = document.querySelector('#map .mbtns'), lg = $('mapLegend'); document.getElementById('map').classList.toggle('bands', side);
@@ -386,7 +386,16 @@ function drawMap() {
   if (MAP.toastT > 0) { g.font = '800 13px Inter'; tag(MAP.toast, w / 2, 22, '#ffb4a8'); }
   g.textAlign = 'start';
 }
-function drawVeh(g, x, y, h, s) { g.save(); g.translate(x, y); g.rotate(-h); g.fillStyle = veh === boat ? '#6fb4ff' : '#f5a623'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -8 * s); g.lineTo(5.5 * s, 6 * s); g.lineTo(-5.5 * s, 6 * s); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+function drawVeh(g, x, y, h, s) { g.save(); g.translate(x, y); g.rotate(-h); g.scale(s, s); g.lineWidth = 1.4; g.strokeStyle = '#000';
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill();
+  if (veh === boat) { // top-down airboat: pointed hull, orange stripe, fan cage at the back
+    g.fillStyle = '#9aa3ad'; g.beginPath(); g.moveTo(0, -11); g.quadraticCurveTo(6, -6, 5.5, 8); g.lineTo(-5.5, 8); g.quadraticCurveTo(-6, -6, 0, -11); g.fill(); g.stroke();
+    g.fillStyle = '#e8741e'; g.fillRect(-5, -1, 10, 2.2); g.fillStyle = '#1a1a1e'; g.fillRect(-2.5, -6, 5, 4);
+    g.strokeStyle = '#0134ab'; g.lineWidth = 1.8; g.beginPath(); g.arc(0, 8, 5.8, 0, 7); g.stroke(); g.strokeStyle = '#ddd'; g.lineWidth = 1; g.beginPath(); g.moveTo(-5, 8); g.lineTo(5, 8); g.moveTo(0, 3); g.lineTo(0, 13); g.stroke(); }
+  else { // top-down truck: orange body, dark cab glass, bed
+    g.fillStyle = '#f08a1e'; g.beginPath(); g.roundRect ? g.roundRect(-5.5, -11, 11, 22, 3) : g.rect(-5.5, -11, 11, 22); g.fill(); g.stroke();
+    g.fillStyle = '#16161a'; g.fillRect(-4.2, -7, 8.4, 4); g.fillStyle = '#2a2a30'; g.fillRect(-4.2, 1, 8.4, 8); g.fillStyle = '#fff6c0'; g.fillRect(-4.5, -11.2, 2.4, 1.4); g.fillRect(2.1, -11.2, 2.4, 1.4); }
+  g.restore(); }
 (() => { let d = null; mapc.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, px: MAP.px || 0, py: MAP.py || 0, moved: false, id: e.pointerId }; try { mapc.setPointerCapture(e.pointerId); } catch (_) { } });
   mapc.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) d.moved = true; });
   mapc.addEventListener('pointerup', e => { if (!d || e.pointerId !== d.id) return; const t = d; d = null; if (!t.moved) mapTap(e); }); mapc.addEventListener('pointercancel', () => d = null); })();
@@ -420,11 +429,11 @@ function startPractice() { MODE = 'practice'; NIGHT = 480; beginNight((Math.rand
 function startChallenge() { if (!getProfile()) return openSignup(); MODE = 'challenge'; NIGHT = 3600; const d = new Date(); beginNight(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); }
 function beginNight(seed) {
   audioInit(); if (DRONE) { scene.remove(DRONE.sp, DRONE.lamp); DRONE = null; } G = newNight(seed); G.drones = MODE === 'challenge' ? 4 : 1; MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
-  $('mapTitle').textContent = 'Python Predictor Map'; document.querySelector('#map .kick').textContent = LOC.name.toUpperCase() + ', FL'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b>. Drones launch from Rewyld Station.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
+  $('mapTitle').textContent = 'Python Predictor Map'; document.querySelector('#map .kick').textContent = LOC.name.toUpperCase() + ', FL'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b>. Drones launch from Rewyld Home Base.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
   $('forecast').textContent = G.storm ? 'Forecast: storm around ' + clockStr(G.storm.t0) : 'Forecast: clear night';
   show('title', false); show('map'); state = 'pick'; requestAnimationFrame(() => { drawMap(); updMapUI(); });
 }
-$('bPractice').onclick = () => pickLocation('practice'); $('bChallenge').onclick = () => pickLocation('challenge'); $('bLocBack').onclick = () => show('locs', false); $('bBoard').onclick = () => { show('lb'); renderBoard($('lbList')); }; $('bLbClose').onclick = () => show('lb', false); $('bHow').onclick = () => show('how'); $('bHowClose').onclick = () => show('how', false);
+$('bPractice').onclick = () => pickLocation('practice'); $('bChallenge').onclick = () => pickLocation('challenge'); $('bLocBack').onclick = () => show('locs', false); $('bMapBack').onclick = () => { if (state !== 'pick') return; show('map', false); try { cleanup(); } catch (e) { } state = 'title'; show('title'); pickLocation(MODE === 'challenge' ? 'challenge' : 'practice'); }; $('bBoard').onclick = () => { show('lb'); renderBoard($('lbList')); }; $('bLbClose').onclick = () => show('lb', false); $('bHow').onclick = () => show('how'); $('bHowClose').onclick = () => show('how', false);
 $('bMute').onclick = () => { audioInit(); setMute(!AU.on); };
 $('bDeploy').onclick = () => { if (MAP.mode === 'pick') beginDeploy(); else confirmReloc(); };
 $('bMapCancel').onclick = () => { show('map', false); state = 'race'; };
@@ -489,7 +498,7 @@ const pyLen = R => +(6 + Math.pow(R(), 1.6) * 12).toFixed(1);
 function drive(v, dt, vmax, grip, steerRate) {
   if (G.boostT > 0) { vmax *= 1.3; if (input.go && input.gear === 'D') v.v += 22 * dt; }
   const locked = G.penaltyT > 0, steerIn = locked ? 0 : clamp(input.l - input.r + (isFinite(input.axis) ? input.axis : 0), -1, 1); v.steer = lerp(v.steer, steerIn, clamp(dt * 8, 0, 1));
-  if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 30 : v.v < 30 ? 26 : 15) * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (input.go ? 3 : 24) * dt);
+  if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 30 : v.v < 30 ? 26 : v === boat ? 20 : 15) * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (input.go ? 3 : 24) * dt);
   if (v.v > vmax) v.v = Math.max(vmax, v.v - 22 * dt); v.v = Math.max(v.v, -8);
   const rate = steerRate * clamp(Math.abs(v.v) / 9, 0, 1) * (1 - .45 * Math.abs(v.v) / 42) * grip; v.h += v.steer * rate * dt * Math.sign(v.v || 1);
   if (!isFinite(v.h)) v.h = 0; if (!isFinite(v.v)) v.v = 0; if (!isFinite(v.steer)) v.steer = 0; const nx = v.x + Math.sin(v.h) * v.v * dt, nz = v.z + Math.cos(v.h) * v.v * dt; return { nx, nz };
@@ -505,9 +514,9 @@ function updateRace(dt) {
     if (boatOK(nx, nz)) { boat.x = nx; boat.z = nz; } else { boat.v *= .2; if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Edge of the map', 1.3, '#9fc6ff'); } } }
   if (switchCool > 0) switchCool -= dt; $('bSwitch').classList.toggle('hidden', !!LOC.boatOnly);
   // alerts
-  for (const sy of G.systems) { if (G.alerts.some(a => a.sy === sy)) continue; if (G.R() < sysRate(sy, t) * dt) newAlert(sy); }
+  if (t - G.lastAlertT > 14) for (const sy of G.systems) { if (G.alerts.some(a => a.sy === sy)) continue; if (G.R() < sysRate(sy, t) * dt) { newAlert(sy); break; } }
   if (!G.firstForced && t > 16) { G.firstForced = true; if (!G.alerts.length) forceBestAlert(); }
-  if (t - G.lastAlertT > 30 && G.alerts.length === 0) forceBestAlert();
+  if (t - G.lastAlertT > 40 && G.alerts.length === 0) forceBestAlert();
   const lockedNow = G.penaltyT > 0;
   { let near = null; for (const a of G.alerts) { if (a.drone) continue; const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (d < 26 + veh.v * veh.v / 110 && (!near || d < near.d)) near = { a, d }; }
     if (near && !lockedNow) { veh.v -= Math.sign(veh.v) * Math.min(Math.abs(veh.v), 60 * dt); if (!G.autoT || G.t - G.autoT > 3) { G.autoT = G.t; flashMsg('Python confirmed · stopping at System ' + near.a.sy.n, 1.2, '#3ddc84'); } } }
@@ -584,7 +593,8 @@ function updateDrone(dt) { const d = DRONE; if (!d) return; d.t += dt; const a =
     if (d.phase === 'lift' && d.t > 1) { d.phase = 'hover'; d.ht = 0; } if (d.phase === 'hover' && (d.ht += dt) > 2.4) { if (!G.alerts.includes(a)) { d.phase = 'back'; } else { const L = Math.hypot(a.sy.x - d.x, a.sy.z - d.z); d.spd = clamp(L / Math.max(4, a.rem - 3), 110, 500); d.phase = 'fly'; flashMsg('🛸 Drone launched!', 1.2, '#3ddc84'); } } }
   else if (d.phase === 'fly') { d.y += (45 - d.y) * Math.min(1, dt * 1.5); if (!G.alerts.includes(a)) { d.phase = 'back'; } else { const dx = a.sy.x - d.x, dz = a.sy.z - d.z, L = Math.hypot(dx, dz), st = Math.min(L, d.spd * dt); if (L > 1) { d.x += dx / L * st; d.z += dz / L * st; } else d.phase = 'down'; } }
   else if (d.phase === 'down') { d.y -= 22 * dt; if (d.y <= 4) { d.pts = 100 + Math.round(ALERT_T * 2) + 25 + 25; d.sys = a.sy.n; d.ok = true; G.caught++; a.sy.caps++; G.alerts = G.alerts.filter(q => q !== a); sfx.good(); flashMsg('🛸 Python captured at System ' + a.sy.n + '! Drone returning', 2, '#3ddc84'); d.phase = 'back'; d.spd = 160; } }
-  else if (d.phase === 'back') { d.y += (30 - d.y) * Math.min(1, dt); const dx = veh.x - d.x, dz = veh.z - d.z, L = Math.hypot(dx, dz), st = Math.min(L, d.spd * dt); if (L > 12) { d.x += dx / L * st; d.z += dz / L * st; } else {
+  else if (d.phase === 'back') { const hx = veh.x + fx * 12 + fz * 5, hz = veh.z + fz * 12 - fx * 5; d.y += (8 - d.y) * Math.min(1, dt * .8); const dx = hx - d.x, dz = hz - d.z, L = Math.hypot(dx, dz), st = Math.min(L, Math.max(d.spd, Math.abs(veh.v) + 40) * dt); if (L > 6) { d.x += dx / L * st; d.z += dz / L * st; if (L < 260 && !d.seen) { d.seen = true; flashMsg('🛸 Drone returning', 1.4, '#3ddc84'); } } else { d.phase = 'land'; d.lt = 0; } }
+  else if (d.phase === 'land') { d.lt += dt; const bx = veh.x - fx * 2, bz = veh.z - fz * 2, k = Math.min(1, dt * (d.lt < 1.6 ? 1.2 : 3)); const tx = d.lt < 1.6 ? veh.x + fx * 12 + fz * 5 : bx, tz = d.lt < 1.6 ? veh.z + fz * 12 - fx * 5 : bz, ty = d.lt < 1.6 ? 7 + Math.sin(d.t * 3) * .4 : (veh === truck ? 3.5 : 2.5); d.x += (tx - d.x) * k; d.z += (tz - d.z) * k; d.y += (ty - d.y) * k; if (d.lt < 2.6) { d.sp.position.set(d.x, d.y, d.z); d.lamp.position.set(d.x, d.y - 1.5, d.z); return; } else {
       scene.remove(d.sp, d.lamp); DRONE = null; if (d.ok) { G.score += d.pts; droneBox('<b>🛸 Drone mission complete</b><span>Python captured at System ' + d.sys + '</span><em>+' + d.pts + ' points</em>'); sfx.good(); } else droneBox('<b>🛸 Drone returned</b><span>That python was already handled.</span>'); updDroneBtn(); return; } }
   d.sp.position.set(d.x, d.y, d.z); d.lamp.position.set(d.x, d.y - 1.5, d.z); d.sp.material.rotation = Math.sin(d.t * 3) * .05; }
 const MI = m => { const mi = m / 1609.34; return mi < .1 ? Math.round(m * 3.281 / 10) * 10 + ' ft' : mi.toFixed(1) + ' mi'; };
@@ -718,7 +728,7 @@ function cleanup() { if (!G) return; G.systems.forEach(s => { scene.remove(s.spr
 const mini = $('mini'), mx = mini.getContext('2d'), arrow = $('nav').querySelector('svg');
 function drawHUD(dt) {
 
-  { const left = Math.max(0, NIGHT - G.t), mm = Math.floor(left / 60), ss = String(Math.floor(left % 60)).padStart(2, '0'); $('score').innerHTML = G.score + `<small>${G.caught} python${G.caught === 1 ? '' : 's'} · ${mm}:${ss} left</small>`; } $('speed').innerHTML = Math.min(G.boostT > 0 ? 130 : 100, Math.round(Math.abs(veh.v) * 2.237)) + '<br><small>mph</small>';
+  { const left = Math.max(0, NIGHT - G.t), mm = Math.floor(left / 60), ss = String(Math.floor(left % 60)).padStart(2, '0'); $('score').innerHTML = G.score + `<small>${G.caught} python${G.caught === 1 ? '' : 's'} · ${mm}:${ss} left</small>`; } $('speed').innerHTML = Math.min(G.boostT > 0 ? 190 : veh === boat ? 150 : 100, Math.round(Math.abs(veh.v) * 2.237)) + '<br><small>mph</small>';
   const al = G.alerts.slice().sort((a, b) => a.rem - b.rem);
   $('alerts').innerHTML = al.map(a => `<div class="al"><span class="t">${Math.ceil(a.rem)}s</span><svg class="ar" viewBox="0 0 40 40" style="transform:rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#3ddc84" stroke="#062" stroke-width="2"/></svg><b>System ${a.sy.n}</b> <span class="d">${MI(a.dist || 0)}</span></div>`).join('');
   if (false) { const a = al[0]; arrow.style.transform = `rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)`; $('navTxt').textContent = 'System ' + a.sy.n + ' · ' + Math.round(a.dist || 0) + ' m'; $('nav').classList.remove('hidden'); }
@@ -735,7 +745,7 @@ function drawHUD(dt) {
   if (DRONE) { mx.fillStyle = '#3ddc84'; mx.beginPath(); mx.arc(X(DRONE.x), Y(DRONE.z), 4, 0, 7); mx.fill(); }
   if (G.loose) { mx.fillStyle = '#f5a623'; mx.fillRect(X(G.loose.x) - 2, Y(G.loose.z) - 2, 4, 4); }
   const other = veh === truck ? boat : truck; mx.fillStyle = '#888'; mx.fillRect(X(other.x) - 2, Y(other.z) - 2, 4, 4);
-  drawVeh(mx, X(veh.x), Y(veh.z), veh.h, .8);
+  drawVeh(mx, X(veh.x), Y(veh.z), veh.h, .95);
 }
 
 /* system visuals */
