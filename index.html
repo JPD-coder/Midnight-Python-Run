@@ -75,6 +75,13 @@ body.portrait #mapLegend b{width:100%;text-align:center;margin:0}
 #choose button{width:min(230px,28vw)!important;padding:6px 8px!important;gap:0!important}#choose button b{font-size:20px!important}#choose{gap:8px!important}
 #capInfo{right:auto!important;left:max(12px,env(safe-area-inset-left))!important;top:max(78px,calc(env(safe-area-inset-top) + 70px))!important;bottom:auto!important;width:min(200px,24vw)!important;font-size:10.5px!important;padding:8px 10px!important;gap:4px!important}#capInfo b{font-size:12px}
 </style>
+<style id="cap-hunter">
+#capHWrap{position:absolute;left:51%;bottom:0;height:86%;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+#capHWrap.hidden{display:none}
+#capHunter{height:calc(100% - 22px);width:auto;transform:translateX(40vw);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6)) brightness(.92)}
+#capHunter.in{transform:none;opacity:1}
+#capHName{font-size:15px;font-weight:900;color:#f5a623;text-shadow:0 2px 6px #000;margin-bottom:4px}
+</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -334,7 +341,7 @@ body.portrait #mapLegend b{width:100%;text-align:center;margin:0}
   <div id="scope" class="hidden"><svg><line x1="0" y1="50%" x2="46%" y2="50%" stroke="#000" stroke-width="4"/><line x1="54%" y1="50%" x2="100%" y2="50%" stroke="#000" stroke-width="4"/><line x1="50%" y1="0" x2="50%" y2="42%" stroke="#000" stroke-width="4"/><line x1="50%" y1="58%" x2="50%" y2="100%" stroke="#000" stroke-width="4"/><line x1="30%" y1="50%" x2="48.5%" y2="50%" stroke="#ff3b3b" stroke-width="1.5"/><line x1="51.5%" y1="50%" x2="70%" y2="50%" stroke="#ff3b3b" stroke-width="1.5"/><line x1="50%" y1="22%" x2="50%" y2="47.5%" stroke="#ff3b3b" stroke-width="1.5"/><line x1="50%" y1="52.5%" x2="50%" y2="78%" stroke="#ff3b3b" stroke-width="1.5"/><circle cx="50%" cy="50%" r="4" fill="#ff3b3b"/><line x1="38%" y1="49.2%" x2="38%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="30.799999999999997%" x2="50.6%" y2="30.799999999999997%" stroke="#000" stroke-width="2"/><line x1="42%" y1="49.2%" x2="42%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="37.2%" x2="50.6%" y2="37.2%" stroke="#000" stroke-width="2"/><line x1="46%" y1="49.2%" x2="46%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="43.6%" x2="50.6%" y2="43.6%" stroke="#000" stroke-width="2"/><line x1="54%" y1="49.2%" x2="54%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="56.4%" x2="50.6%" y2="56.4%" stroke="#000" stroke-width="2"/><line x1="58%" y1="49.2%" x2="58%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="62.8%" x2="50.6%" y2="62.8%" stroke="#000" stroke-width="2"/><line x1="62%" y1="49.2%" x2="62%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="69.2%" x2="50.6%" y2="69.2%" stroke="#000" stroke-width="2"/></svg><div id="ammo"></div></div>
   <button id="bFire" class="hidden">FIRE</button>
   <div id="tgt" class="hidden"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="4"/><circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 5"/><path d="M50 -6V30M50 70V106M-6 50H30M70 50H106" stroke="#fff" stroke-width="3.5" fill="none"/></svg></div><div id="dot" class="hidden"></div><div id="missN"></div>
-  <div id="choose" class="hidden"><button id="bShoot"><b>🎯</b>SHOOT<small>Rifle head shot</small></button><button id="bGrab"><b>🧤</b>GRAB<small>By hand · +25 points</small></button></div>
+  <div id="capHWrap" class="hidden"><img id="capHunter" alt=""><b id="capHName"></b></div><div id="choose" class="hidden"><button id="bShoot"><b>🎯</b>SHOOT<small>Rifle head shot</small></button><button id="bGrab"><b>🧤</b>GRAB<small>By hand · +25 points</small></button></div>
   <div id="capInfo" class="hidden"><b>How capture works</b><span><b>Shoot</b> or <b>grab</b>. Tap the button when the target is centered on its head.<br>2 missed shots or 2 bites and the python escapes.<br>Then pith it once the same way. Grabbing by hand earns +25, but the target moves faster.</span><button id="bInfoOk">Got it</button></div>
   <div id="hMark" class="hidden"></div>
   <svg class="xeye hidden" viewBox="0 0 40 40"><path d="M8 8L32 32M32 8L8 32" stroke="#000" stroke-width="12" stroke-linecap="round"/><path d="M8 8L32 32M32 8L8 32" stroke="#ff3030" stroke-width="7" stroke-linecap="round"/></svg>
@@ -425,6 +432,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=111g"></script>
+<script type="module" src="game.js?v=113g"></script>
 </body>
 </html>
