@@ -111,6 +111,9 @@ body.portrait #map .mt{font-size:18px!important;white-space:nowrap!important;dis
 body.portrait #map .kick{font-size:10px!important}body.portrait #map .ms{font-size:12.5px!important}body.portrait #map .mcard{padding:9px 13px!important}
 body.portrait #mapLegend{font-size:10.5px!important;column-gap:8px!important;padding:6px 8px!important}body.portrait #mapLegend b{font-size:13px!important}body.portrait #mapLegend i{width:10px!important;height:10px!important}
 .btn-or,.btn-ghost{font-size:min(15px,4.2vw)}}</style>
+<style id="signup-tidy">#signup label.ck,#signup .intr label.ck{display:flex!important;width:100%!important;align-items:center!important;gap:12px!important;margin:10px 0 0!important;line-height:1.3}
+#signup input[type=checkbox]{flex:0 0 22px!important;width:22px!important;height:22px!important;margin:0!important}
+#signup .intr b{display:inline}</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -435,8 +438,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
   <h2>Join the 1-Hour Challenge</h2><p class="dim">Sign up once to post your score on the leaderboard. Only your handle is shown publicly.</p>
   <div class="grid"><label>First name<input id="su_first" autocomplete="given-name" maxlength="80"></label><label>Last name<input id="su_last" autocomplete="family-name" maxlength="80"></label>
   <label>Leaderboard handle<input id="su_handle" maxlength="30" placeholder="GladesHunter"></label><label>Email<input id="su_email" type="email" autocomplete="email" maxlength="254"></label>
-  <label>Phone<input id="su_phone" type="tel" autocomplete="tel" maxlength="25"></label><label>Street address (optional)<input id="su_addr" autocomplete="street-address" maxlength="150"></label>
-  <label>City<input id="su_city" autocomplete="address-level2" maxlength="80"></label><label>State<input id="su_state" autocomplete="address-level1" maxlength="40" placeholder="FL"></label>
+  <label>Phone<input id="su_phone" type="tel" autocomplete="tel" maxlength="25"></label>
   <label>ZIP code<input id="su_zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"></label>
   <label>Age range<select id="su_agebr"><option value="">Choose…</option><option>13–17</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45–54</option><option>55–64</option><option>65+</option></select></label>
   <label>How did you hear about us?<select id="su_src"><option value="">Choose…</option><option>Friend or family</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>YouTube</option><option>News or article</option><option>University of Florida</option><option>Event</option><option>Search engine</option><option>Other</option></select></label>
@@ -465,6 +467,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=118g"></script>
+<script type="module" src="game.js?v=120g"></script>
 </body>
 </html>

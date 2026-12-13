@@ -597,7 +597,12 @@ function beginNight(seed) {
 $('bPractice').onclick = () => openGarage('practice'); $('bChallenge').onclick = () => openGarage('challenge'); $('bLocBack').onclick = () => show('locs', false); $('bMapBack').onclick = () => { if (state !== 'pick') return; show('map', false); try { cleanup(); } catch (e) { } state = 'title'; show('title'); pickLocation(MODE === 'challenge' ? 'challenge' : 'practice'); }; $('bBoard').onclick = () => { show('lb'); renderBoard($('lbList')); }; $('bLbClose').onclick = () => show('lb', false); $('bHow').onclick = () => show('how'); $('bHowClose').onclick = () => show('how', false);
 $('bMute').onclick = () => { audioInit(); setMute(!AU.on); };
 const SPOTIFY_URL = 'https://open.spotify.com/'; // TODO: set to the Midnight Python Run playlist link
-$('bMusic').onclick = () => window.open(SPOTIFY_URL, '_blank', 'noopener'); $('bMusic2').onclick = () => window.open(SPOTIFY_URL, '_blank', 'noopener'); $('bMute2').onclick = () => { audioInit(); setMute(!AU.on); };
+function openSpotify() { const m = SPOTIFY_URL.match(/(playlist|album|track)\/([A-Za-z0-9]+)/), app = m ? 'spotify:' + m[1] + ':' + m[2] : 'spotify:';
+  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) { let left = false; const off = () => { left = true; }; document.addEventListener('visibilitychange', off, { once: true }); addEventListener('blur', off, { once: true });
+    try { const w = window.open(app, '_blank'); if (!w) location.href = app; } catch (e) { location.href = app; }
+    setTimeout(() => { if (!left && !document.hidden) window.open(SPOTIFY_URL, '_blank', 'noopener'); }, 1600); }
+  else window.open(SPOTIFY_URL, '_blank', 'noopener'); }
+$('bMusic').onclick = openSpotify; $('bMusic2').onclick = openSpotify; $('bMute2').onclick = () => { audioInit(); setMute(!AU.on); };
 $('bDeploy').onclick = () => { if (MAP.mode === 'pick') beginDeploy(); else confirmReloc(); };
 $('bMapCancel').onclick = () => { show('map', false); state = 'race'; };
 
@@ -895,9 +900,9 @@ const LB = { db: null, uid: null, ready: null };
 LB.ready = (async () => { try { if (!window.claude || !window.claude.use) return; LB.db = await window.claude.use('db'); const u = await window.claude.use('user'); if (u) LB.uid = await u.id(); } catch (e) { } })();
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function getProfile() { try { return JSON.parse(localStorage.getItem('mpr-profile') || 'null'); } catch (e) { return null; } }
-function openSignup() { show('signup'); const p = getProfile() || {}; ['first', 'last', 'email', 'phone', 'addr', 'city', 'state', 'zip', 'handle', 'agebr', 'src', 'out'].forEach(k => { $('su_' + k).value = p[k] || (k === 'first' && p.name ? p.name.split(' ')[0] : k === 'last' && p.name ? p.name.split(' ').slice(1).join(' ') : ''); }); document.querySelectorAll('#signup .intr input').forEach(c => c.checked = (p.interests || []).includes(c.value)); $('suErr').textContent = ''; }
+function openSignup() { show('signup'); const p = getProfile() || {}; ['first', 'last', 'email', 'phone', 'zip', 'handle', 'agebr', 'src', 'out'].forEach(k => { $('su_' + k).value = p[k] || (k === 'first' && p.name ? p.name.split(' ')[0] : k === 'last' && p.name ? p.name.split(' ').slice(1).join(' ') : ''); }); document.querySelectorAll('#signup .intr input').forEach(c => c.checked = (p.interests || []).includes(c.value)); $('suErr').textContent = ''; }
 $('bSuCancel').onclick = () => show('signup', false);
-$('suForm').onsubmit = async e => { e.preventDefault(); const v = k => $('su_' + k).value.trim(), p = { first: v('first'), last: v('last'), name: (v('first') + ' ' + v('last')).trim(), email: v('email'), phone: v('phone').replace(/\D/g, ''), addr: v('addr'), city: v('city'), state: v('state'), zip: v('zip'), handle: v('handle'), agebr: v('agebr'), src: v('src'), out: v('out'), interests: [...document.querySelectorAll('#signup .intr input:checked')].map(c => c.value) };
+$('suForm').onsubmit = async e => { e.preventDefault(); const v = k => $('su_' + k).value.trim(), p = { first: v('first'), last: v('last'), name: (v('first') + ' ' + v('last')).trim(), email: v('email'), phone: v('phone').replace(/\D/g, ''), zip: v('zip'), handle: v('handle'), agebr: v('agebr'), src: v('src'), out: v('out'), interests: [...document.querySelectorAll('#signup .intr input:checked')].map(c => c.value) };
   const err = !p.first ? 'Enter your first name.' : !p.last ? 'Enter your last name.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email) ? 'Enter a valid email.' : p.phone.length < 10 ? 'Enter a 10-digit phone number.' : !/^\d{5}(-?\d{4})?$/.test(p.zip) ? 'Enter a 5-digit ZIP code.' : !/^[A-Za-z0-9_ .-]{3,30}$/.test(p.handle) ? 'Handle: 3–30 letters, numbers, spaces or _ . -' : !$('su_age').checked ? 'Please confirm you are 13 or older.' : !$('su_ok').checked ? 'Please agree to the terms to play.' : '';
   if (err) { $('suErr').textContent = err; return; }
   try { localStorage.setItem('mpr-profile', JSON.stringify(p)); } catch (e) { }
