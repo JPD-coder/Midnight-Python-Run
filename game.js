@@ -340,7 +340,7 @@ let truckSprite, tGlows, boatObj;
 const TV = { 'rear': [[.16, .56, 0xff2a2a, .75], [.84, .56, 0xff2a2a, .75]], 'rear-turn-left': [[.22, .56, 0xff2a2a, .75], [.86, .52, 0xff2a2a, .75]], 'rear-turn-right': [[.14, .52, 0xff2a2a, .75], [.78, .56, 0xff2a2a, .75]],
   'front': [[.2, .52, 0xfff4d8, 1.6], [.8, .52, 0xfff4d8, 1.6]], 'front-three-quarter': [[.07, .58, 0xfff4d8, 1.4], [.48, .58, 0xfff4d8, 1.4]], 'rear-three-quarter': [[.05, .58, 0xff2a2a, .7], [.46, .55, 0xff2a2a, .7]],
   'side-driver': [[.1, .55, 0xfff4d8, 1], [.98, .55, 0xff2a2a, .6]], 'side-passenger': [[.9, .55, 0xfff4d8, 1], [.02, .55, 0xff2a2a, .6]] };
-const TRUCK_H = 10;
+const TRUCK_H = 12;
 function buildVehicles() {
   truckSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['truck-rear'], color: 0xc8c4d0 })); truckSprite.center.set(.5, .03); scene.add(truckSprite);
   tGlows = [glow(0xff2a2a, 1), glow(0xff2a2a, 1), glow(0xdfe9ff, 2.2)]; tGlows.forEach(g => g.material.opacity = .8);
@@ -369,7 +369,7 @@ function updateTruckSprite() {
   tGlows[2].visible = on; tGlows[2].position.set(truck.x + toCam.x * .5, TRUCK_H * .95, truck.z + toCam.z * .5);
   truck.shadow.position.set(truck.x, .08, truck.z); truck.shadow.rotation.z = -truck.h;
 }
-const BOAT_H = 10.25;
+const BOAT_H = 12.3;
 function updateBoat(dt) {
   const fx = Math.sin(boat.h), fz = Math.cos(boat.h), rx = -fz, rz = fx, vx = camera.position.x - boat.x, vz = camera.position.z - boat.z;
   const th = Math.atan2(vx * rx + vz * rz, -(vx * fx + vz * fz)) * 180 / Math.PI, a = Math.abs(th), on = veh === boat; let view, mir = 1;
