@@ -150,26 +150,25 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 <style>
 #touch{position:fixed;inset:auto 0 0 0;display:none;justify-content:space-between;align-items:flex-end;padding:0 max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:11;pointer-events:none}
 #touch .grp{display:flex;gap:14px;pointer-events:auto;align-items:flex-end}
-#col{display:flex;flex-direction:column;gap:7px;width:118px}
-#col #bPause{min-height:34px;font-size:12px;padding:0;background:#0134ab;border:2px solid #4f7cff;color:#fff}
-#col #bSwitch{min-height:46px;font-size:13px;padding:0 6px;line-height:1.1;background:#0134ab;border:2px solid #4f7cff;color:#fff}
-#gears{display:flex;flex-direction:column;gap:6px}
-#gears button{height:50px;min-height:50px;border-radius:14px;padding:0;font-size:17px;font-weight:900;touch-action:none}
-#gears .gear{background:#0134ab;border:2px solid #3a63d6;color:rgba(255,255,255,.55)}
-#gears .gear.sel{background:#1a52e0;border:3px solid #fff;color:#fff;box-shadow:0 0 16px rgba(79,124,255,.85)}
-#tBrake{color:#fff;background:#0134ab;border:2px solid #3a63d6}
-#tGo{color:#06210f;background:linear-gradient(#5ff09a,#22b45e);border:2px solid #9dffc4;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#col{display:flex;flex-direction:column;gap:6px;width:112px}
+#col button{height:46px;min-height:46px;border-radius:13px;padding:0 6px;font-size:15px;font-weight:900;line-height:1.05;background:#050507;border:2px solid #0134ab;color:#3d72ff;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+#col button.sel{border:3px solid #3d72ff;color:#7ea2ff;box-shadow:0 0 14px rgba(61,114,255,.75)}
+#gears{display:contents}
 #touch button.on{filter:brightness(1.3);transform:scale(.96)}
-#joy{position:relative;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffb54a,#e8741e 60%,#b5520c);border:3px solid #ffd08a;box-shadow:0 4px 14px rgba(0,0,0,.5);touch-action:none}
-#joy:before{content:"";position:absolute;inset:30%;border-radius:50%;background:rgba(0,0,0,.18)}
-#joyKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7dffb0,#1fae58);display:grid;place-items:center;font-weight:900;font-size:15px;color:#05240f;box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 -3px 6px rgba(0,0,0,.25);pointer-events:none}
-#joy.on{border-color:rgba(61,220,132,.9);box-shadow:0 0 18px rgba(61,220,132,.5)}
-@media (max-height:430px){#col{width:104px;gap:5px}#col #bPause{min-height:28px}#col #bSwitch{min-height:38px;font-size:12px}#gears{gap:4px}#gears button{height:42px;min-height:42px;font-size:15px}#joy{width:96px;height:96px}#joyKnob{width:42px;height:42px;margin:-21px 0 0 -21px}}
+#joy{position:relative;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#26262c,#050507 70%);border:3px solid #e8741e;box-shadow:0 4px 14px rgba(0,0,0,.6);touch-action:none}
+#joy i{position:absolute;width:0;height:0;border:6px solid transparent}
+#joy .au{left:50%;top:6px;margin-left:-6px;border-bottom:9px solid #e8741e;border-top:0}
+#joy .ad{left:50%;bottom:6px;margin-left:-6px;border-top:9px solid #e8741e;border-bottom:0}
+#joy .al2{top:50%;left:6px;margin-top:-6px;border-right:9px solid #e8741e;border-left:0}
+#joy .ar2{top:50%;right:6px;margin-top:-6px;border-left:9px solid #e8741e;border-right:0}
+#joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3a42,#0a0a0d);border:2px solid #e8741e;box-shadow:0 4px 12px rgba(0,0,0,.7);display:grid;place-items:center;font-weight:900;font-size:16px;color:#ff8a2a;pointer-events:none}
+#joy.on{box-shadow:0 0 18px rgba(232,116,30,.6)}
+@media (max-height:430px){#col{width:100px;gap:4px}#col button{height:40px;min-height:40px;font-size:13px}#joy{width:98px;height:98px}#joyKnob{width:46px;height:46px;margin:-23px 0 0 -23px}}
 </style>
 <div id="touch">
 <div></div>
-<div class="grp"><div id="joy" aria-label="Steering"><div id="joyKnob">GO</div></div>
-<div id="col"><button id="bPause" class="btn-ghost" aria-label="Pause">❚❚ Pause</button><button id="bSwitch" class="btn-or hidden">Switch to airboat</button>
+<div class="grp"><div id="joy" aria-label="Steering"><i class="au"></i><i class="ad"></i><i class="al2"></i><i class="ar2"></i><div id="joyKnob">GO</div></div>
+<div id="col"><button id="bPause" aria-label="Pause">❚❚ Pause</button><button id="bSwitch" class="hidden">Switch to airboat</button>
 <div id="gears"><button class="gear sel" data-g="D" aria-label="Drive">D</button><button class="gear" data-g="R" aria-label="Reverse">R</button><button id="tBrake" aria-label="Brake">BRAKE</button></div></div></div>
 </div>
 
@@ -267,6 +266,6 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=15"></script>
+<script type="module" src="game.js?v=16"></script>
 </body>
 </html>
