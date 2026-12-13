@@ -403,7 +403,7 @@ function newAlert(sy) { if (G.alerts.length >= 3 || !sy.online) return; G.alerts
 /* ============ pick your python hunter ============ */
 const HUNTERS = [['rose', 'Rosie', 'Herpetologist. Loves Long Walks in the Swamp.'], ['keisha', 'Keisha', 'Veterinarian by Day. Swamp Girl by Night.'], ['jackie', 'Jackie', 'SoFla Born & Bred. Prom Queen of the Glades.'], ['jeanpaul', 'Jean Paul', 'CEO by Day. Python Hunter by Night.'], ['rashad', 'Rashad', 'MMA Legend. Python Hunting Champion.'], ['chase', 'Chase', 'Surfer by Day. Conservationist for Life.'], ['chris', 'Professor Chris', 'Ecologist. Robotics Engineer.'], ['bob', 'Professor Bob', 'Ecologist. Godfather of the Everglades.']];
 let HSEL = 0, HMODE = 'practice';
-function buildHunters() { const box = $('garCar'); if (box.childElementCount) return; HUNTERS.forEach(([k, n]) => { const im = document.createElement('img'); im.src = 'img/hunter-' + k + '.webp?v=17'; im.alt = n; im.draggable = false; box.appendChild(im); }); }
+function buildHunters() { const box = $('garCar'); if (box.childElementCount) return; HUNTERS.forEach(([k, n]) => { const im = document.createElement('img'); im.src = 'img/hunter-' + k + '.webp?v=18'; im.alt = n; im.draggable = false; box.appendChild(im); }); }
 function layoutHunters() { const box = $('garCar'), N = HUNTERS.length, R = Math.min(box.clientWidth * .36, 220); [...box.children].forEach((im, i) => { let d = ((i - HSEL) % N + N) % N; if (d > N / 2) d -= N; const a = d * 2 * Math.PI / N, x = Math.sin(a) * R, z = Math.cos(a), sc = .45 + .55 * (z + 1) / 2; im.style.transform = `translate(-50%,0) translateX(${x}px) scale(${sc})`; im.style.zIndex = Math.round(z * 10) + 20; im.style.opacity = z < -.2 ? .25 : .45 + .55 * (z + 1) / 2; im.style.filter = d === 0 ? 'none' : 'brightness(.55)'; });
   const h = HUNTERS[(HSEL % N + N) % N]; $('garHName').textContent = h[1]; $('garHDesc').textContent = h[2]; try { localStorage.setItem('mpr-hunter', h[0]); } catch (e) { } }
 function openHunters(mode) { HMODE = mode; HSEL = 0; show('garage'); buildHunters(); requestAnimationFrame(layoutHunters); }
@@ -501,7 +501,7 @@ $('bAuto').onclick = () => { audioInit(); autoPlace(); };
 /* ============ flow ============ */
 function clockStr(t) { const m = 20 * 60 + t / NIGHT * 9 * 60, hh = Math.floor(m / 60) % 24, mm = Math.floor(m % 60), h12 = ((hh + 11) % 12) + 1; return h12 + ':' + String(mm).padStart(2, '0') + (hh >= 12 ? ' PM' : ' AM'); }
 let PENDING = null;
-function pickLocation(mode) { PENDING = mode; const box = $('locGrid'); box.innerHTML = ''; LOCS.forEach(l => { const b = document.createElement('button'); b.className = 'loctile' + (l.id === LOC.id ? ' cur' : ''); b.style.backgroundImage = `url(img/${l.map}.webp?v=17)`;
+function pickLocation(mode) { PENDING = mode; const box = $('locGrid'); box.innerHTML = ''; LOCS.forEach(l => { const b = document.createElement('button'); b.className = 'loctile' + (l.id === LOC.id ? ' cur' : ''); b.style.backgroundImage = `url(img/${l.map}.webp?v=18)`;
     b.innerHTML = `<span class="ln"></span><span class="ls"></span>${l.boatOnly ? '<span class="lb">Airboat only</span>' : ''}`; b.querySelector('.ln').textContent = l.name; b.querySelector('.ls').textContent = l.sub;
     b.onclick = () => { try { localStorage.setItem('mpr-loc', l.id); } catch (e) { } show('locs', false); if (l.id === LOC.id) return mode === 'challenge' ? startChallenge() : startPractice(); location.href = location.pathname + '?loc=' + l.id + '&start=' + mode; }; box.appendChild(b); }); show('locs'); }
 function startPractice() { MODE = 'practice'; NIGHT = 480; beginNight((Math.random() * 1e9) | 0); }
@@ -722,8 +722,8 @@ function setCapStep(n) {
   if (n === 0) { $('choose').classList.remove('hidden'); $('capStep').innerHTML = 'Python confirmed!<small>Shoot it, or grab it by hand for +25</small>'; $('capBar').style.width = '100%'; if (!G.capInfo) { G.capInfo = true; $('capInfo').classList.remove('hidden'); } }
   if (n === 1) { tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); updMiss();
     if (CAP.mode === 'shoot') { bAct.textContent = 'FIRE'; tgt.className = 'scopering'; $('capStep').innerHTML = 'Line up the shot<small>Tap FIRE when the target is centered on its head</small>'; }
-    else { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = ''; fpBg.style.objectPosition = '50% 55%'; fpBg.src = 'img/cap-ready.webp?v=17'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; bAct.textContent = 'GRAB'; tgt.className = ''; $('capStep').innerHTML = 'Grab it<small>Tap GRAB when the target is centered on its head</small>'; } }
-  if (n === 3) { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = 'grabbed'; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-grab.webp?v=17'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; tgt.className = ''; tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); bAct.textContent = 'PITH'; $('capStep').innerHTML = 'Pith it<small>Tap PITH when the target is centered on its head · 10 s</small>'; }
+    else { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = ''; fpBg.style.objectPosition = '50% 55%'; fpBg.src = 'img/cap-ready.webp?v=18'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; bAct.textContent = 'GRAB'; tgt.className = ''; $('capStep').innerHTML = 'Grab it<small>Tap GRAB when the target is centered on its head</small>'; } }
+  if (n === 3) { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = 'grabbed'; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-grab.webp?v=18'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; tgt.className = ''; tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); bAct.textContent = 'PITH'; $('capStep').innerHTML = 'Pith it<small>Tap PITH when the target is centered on its head · 10 s</small>'; }
 }
 function updMiss() { $('ammo').textContent = ''; $('missN').textContent = CAP.misses ? '✕'.repeat(CAP.misses) + ' (2 = it escapes)' : ''; }
 function showX(on) { document.querySelectorAll('.xeye').forEach(x => x.classList.toggle('hidden', !on)); }
@@ -740,7 +740,7 @@ function act() {
     if (hit) { CAP.busy = true; CAP.rifle.dead = true; $('capStep').innerHTML = 'Head shot!'; sfx.good(); showX(true); placeEyes(); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; showX(false); setCapStep(3); } }, 1100); }
     else miss('Missed the shot!'); return; }
   if (CAP.step === 1) { CAP.busy = true; fpBg.className = 'reach';
-    if (hit) { sfx.thud(); setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = ''; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-neck.webp?v=17'; CAP.step = 2; setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; setCapStep(3); } }, 650); }, 280); }
+    if (hit) { sfx.thud(); setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = ''; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-neck.webp?v=18'; CAP.step = 2; setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; setCapStep(3); } }, 650); }, 280); }
     else setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = 'bite'; flashRed(); sfx.bad(); miss('Bitten!'); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; fpBg.className = ''; } }, 700); }, 200); return; }
   if (CAP.step === 3) { if (hit) { CAP.busy = true; sfx.thud(); flashWhite(.35); tgt.classList.add('hit'); setTimeout(() => CAP && !CAP.done && capEnd(true), 300); } else { sfx.bad(); flashCap('Not lined up · wait for the dot'); } }
 }
@@ -779,7 +779,7 @@ function rifleCamera(now) { const r = CAP.rifle, t = now * .001, st = CAP.step =
 function capEnd(ok, why, half) {
   CAP.done = true; CAP.endT = ok ? 2 : 1.6; [swipe, bull, $('pithN'), $('hMark'), $('scope'), bAct, tgt, dot, $('choose'), $('capInfo')].forEach(e => e.classList.add('hidden')); showX(false); fp.classList.add('hidden'); camera.fov = 62; camera.updateProjectionMatrix(); if (CAP.rifle && CAP.rifle.spr) scene.remove(CAP.rifle.spr); capImg.style.display = ''; const tg = CAP.target, sys = tg.kind === 'sys';
   if (ok) { const speed = sys ? Math.round(tg.a.rem * 2) : 0, clean = CAP.misses === 0 ? 25 : 0, hand = CAP.mode === 'grab' ? 25 : 0, pts = Math.round((100 + speed + clean + hand) * (half ? .5 : 1)); G.score += pts; G.caught++; if (sys) tg.a.sy.caps++; else G.looseCaught++;
-    capImg.src = veh === boat ? 'img/py-bagged-boat.webp?v=17' : 'img/py-bagged.webp?v=17'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Congrats! You Ethically and Humanely Removed an Invasive Burmese Python from the Everglades.'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${hand ? ' · by hand +25' : ''}${clean ? ' · clean capture +25' : ''}${half ? ' · half points (pith ran out of time)' : ''}</small>`; sfx.good(); }
+    capImg.src = veh === boat ? 'img/py-bagged-boat.webp?v=18' : 'img/py-bagged.webp?v=18'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Congrats! You Ethically and Humanely Removed an Invasive Burmese Python from the Everglades.'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${hand ? ' · by hand +25' : ''}${clean ? ' · clean capture +25' : ''}${half ? ' · half points (pith ran out of time)' : ''}</small>`; sfx.good(); }
   else { if (sys) tg.a.sy.lostN++; G.lost++; $('capStep').innerHTML = why; $('capRes').innerHTML = '<small>No points this time</small>'; sfx.bad(); }
 }
 $('cap').addEventListener('pointerdown', e => { if (!CAP) return; capTap(e); });
@@ -931,9 +931,9 @@ function loop(now) {
 /* load */
 function load() {
   let done = 0; const total = ASSETS.length + PRELOAD_IMG.length + 3, tick = () => { done++; $('loadbar').style.width = (done / total * 100) + '%'; if (done === total) ready(); };
-  ASSETS.forEach(n => { TEX[n] = loader.load('img/' + n + '.webp?v=17', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; tick(); }, undefined, tick); });
-  PRELOAD_IMG.forEach(n => { const i = new Image(); i.onload = i.onerror = tick; i.src = 'img/' + n + '.webp?v=17'; });
-  MAPIMG.onload = MAPIMG.onerror = tick; MAPIMG.src = 'img/' + LOC.map + '.webp?v=17';
+  ASSETS.forEach(n => { TEX[n] = loader.load('img/' + n + '.webp?v=18', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; tick(); }, undefined, tick); });
+  PRELOAD_IMG.forEach(n => { const i = new Image(); i.onload = i.onerror = tick; i.src = 'img/' + n + '.webp?v=18'; });
+  MAPIMG.onload = MAPIMG.onerror = tick; MAPIMG.src = 'img/' + LOC.map + '.webp?v=18';
   const ri = new Image(); ri.onload = () => { const c = document.createElement('canvas'); c.width = GW; c.height = GH; const g = c.getContext('2d'); g.drawImage(ri, 0, 0); const d = g.getImageData(0, 0, GW, GH).data; RISK = new Uint8Array(GW * GH); for (let i = 0; i < GW * GH; i++) RISK[i] = d[i * 4]; try { MAPSRC = buildTerrainMap(); } catch (e) { MAPSRC = null; } tick(); }; ri.onerror = tick; ri.src = 'img/' + LOC.risk + '.png?v=14';
   const ti = new Image(); ti.onload = ti.onerror = tick; ti.src = 'img/title-wide.jpg';
 }
