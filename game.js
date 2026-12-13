@@ -301,7 +301,7 @@ let truckSprite, tGlows, boatObj;
 const TV = { 'rear': [[.16, .56, 0xff2a2a, .75], [.84, .56, 0xff2a2a, .75]], 'rear-turn-left': [[.22, .56, 0xff2a2a, .75], [.86, .52, 0xff2a2a, .75]], 'rear-turn-right': [[.14, .52, 0xff2a2a, .75], [.78, .56, 0xff2a2a, .75]],
   'front': [[.2, .52, 0xfff4d8, 1.6], [.8, .52, 0xfff4d8, 1.6]], 'front-three-quarter': [[.07, .58, 0xfff4d8, 1.4], [.48, .58, 0xfff4d8, 1.4]], 'rear-three-quarter': [[.05, .58, 0xff2a2a, .7], [.46, .55, 0xff2a2a, .7]],
   'side-driver': [[.1, .55, 0xfff4d8, 1], [.98, .55, 0xff2a2a, .6]], 'side-passenger': [[.9, .55, 0xfff4d8, 1], [.02, .55, 0xff2a2a, .6]] };
-const TRUCK_H = 8;
+const TRUCK_H = 10;
 function buildVehicles() {
   truckSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['truck-rear'], color: 0xc8c4d0 })); truckSprite.center.set(.5, .03); scene.add(truckSprite);
   tGlows = [glow(0xff2a2a, 1), glow(0xff2a2a, 1), glow(0xdfe9ff, 2.2)]; tGlows.forEach(g => g.material.opacity = .8);
@@ -323,7 +323,7 @@ function updateTruckSprite() {
   tGlows[2].visible = on; tGlows[2].position.set(truck.x + toCam.x * .5, TRUCK_H * .95, truck.z + toCam.z * .5);
   truck.shadow.position.set(truck.x, .08, truck.z); truck.shadow.rotation.z = -truck.h;
 }
-const BOAT_H = 8.2;
+const BOAT_H = 10.25;
 function updateBoat(dt) {
   const fx = Math.sin(boat.h), fz = Math.cos(boat.h), rx = -fz, rz = fx, vx = camera.position.x - boat.x, vz = camera.position.z - boat.z;
   const th = Math.atan2(vx * rx + vz * rz, -(vx * fx + vz * fz)) * 180 / Math.PI, a = Math.abs(th), on = veh === boat; let view, mir = 1;
@@ -719,7 +719,7 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 function captureCamera(now) { const c = CAP.cam, t = now * .001; camera.position.set(c.p.x + Math.sin(t * 1.3) * .05, c.p.y + Math.sin(t * 1.9) * .04, c.p.z + Math.cos(t * 1.1) * .05); camera.lookAt(c.l);
   head.position.copy(camera.position); head.target.position.copy(c.l); if (CAP.sy) { CAP.sy.beam.visible = false; CAP.sy.lab.visible = false; CAP.sy.led.visible = true; CAP.sy.led.material.color.setHex(0x3ddc84); } }
 function updateCamera(dt, snap) {
-  const fx = Math.sin(veh.h), fz = Math.cos(veh.h), isT = veh === truck, back = (isT ? 13 : 14.5) + Math.abs(veh.v) * .06, hgt = (isT ? 8.2 : 7.2) + Math.abs(veh.v) * .025;
+  const fx = Math.sin(veh.h), fz = Math.cos(veh.h), isT = veh === truck, back = (isT ? 15 : 16.5) + Math.abs(veh.v) * .06, hgt = (isT ? 9.6 : 8.6) + Math.abs(veh.v) * .025;
   const tp = new THREE.Vector3(veh.x - fx * back, hgt, veh.z - fz * back), tl = new THREE.Vector3(veh.x + fx * 12, isT ? 3.4 : 2.4, veh.z + fz * 12);
   if (snap) { camPos.copy(tp); camLook.copy(tl); } else { camPos.lerp(tp, clamp(dt * 4.5, 0, 1)); camLook.lerp(tl, clamp(dt * 6, 0, 1)); } camera.position.copy(camPos); camera.lookAt(camLook);
 }
