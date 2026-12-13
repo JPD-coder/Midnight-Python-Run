@@ -95,7 +95,7 @@ const ASSETS = ['truck-rear', 'truck-rear-turn-left', 'truck-rear-turn-right', '
   'py-crossing', 'py-crossing-diagonal', 'py-warming-coiled', 'drone-carrying-side', 'drone-carrying-from-below', 'system',
   'wl-alligator', 'wl-black-bear', 'wl-florida-panther', 'wl-snapping-turtle', 'wl-river-otter', 'wl-tree-frog', 'sc-cabbage-palm', 'sc-cypress', 'sc-sawgrass', 'sc-processing-station',
   'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark'];
-const PRELOAD_IMG = ['cap-ready', 'cap-grab', 'py-bagged', 'py-bagged-boat'];
+const PRELOAD_IMG = ['cap-ready', 'cap-neck', 'cap-grab', 'py-bagged', 'py-bagged-boat'];
 const MAPIMG = new Image();
 function canvasTex(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
 
@@ -533,37 +533,42 @@ function startCapture(target) {
   if (target.kind === 'sys') G.alerts = G.alerts.filter(a => a !== target.a); else { scene.remove(target.p.mesh); G.loose = null; }
   if (CAP.sy) CAP.sy.tufts.forEach(t => { if (t.position.distanceTo(CAP.cam.p) < 3 || t.position.distanceTo(CAP.cam.l) < 1.6) t.visible = false; }); show('hud', false); $('touch').style.display = 'none'; $('msg').style.opacity = 0; head.intensity = 2.6; show('cap'); $('capRes').innerHTML = ''; setCapStep(0);
 }
+const IMGXY = (fx, fy) => { const W = innerWidth, H = innerHeight, iw = 1671, ih = 941, k = Math.max(W / iw, H / ih), ox = (W - iw * k) * .5, oy = (H - ih * k) * (CAP && CAP.step >= 2 ? .12 : .55), sc = (CAP && CAP.sc) || 1; const x = ox + fx * iw * k, y = oy + fy * ih * k; return [W * .5 + (x - W * .5) * sc, H * .4 + (y - H * .4) * sc, k * sc]; };
+const EYES = { ready: [[.454, .361], [.556, .361]], neck: [[.403, .228], [.490, .234]] }, HEAD = [.476, .19];
+const STAGE_T = { 1: 5, 2: 5, 3: 10 };
 function setCapStep(n) {
-  CAP.step = n; CAP.phase = 0; swipe.classList.add('hidden'); bull.classList.add('hidden'); $('pithN').classList.add('hidden'); capImg.style.display = 'none'; fp.classList.add('hidden');
-  fp.classList.remove('hidden'); fpBg.className = ''; fpBg.src = n === 2 ? 'img/cap-grab.webp?v=13' : 'img/cap-ready.webp?v=13';
-  if (n === 0) { $('capStep').innerHTML = 'Look out!'; meter.classList.add('hidden'); sfx.bad(); }
-  if (n === 1) { meter.classList.remove('hidden'); CAP.m = 0; newZone(); $('capStep').innerHTML = 'Grab it<small>Tap when the power bar hits GREEN</small>'; }
-  if (n === 2) { meter.classList.add('hidden'); fpBg.className = 'grabbed'; bull.classList.remove('hidden'); CAP.hits = 0; $('pithN').classList.remove('hidden'); $('pithN').textContent = 'Pith: 0 / 2'; $('capStep').innerHTML = 'Got it! Pith the head<small>Tap the bullseye twice</small>'; }
+  CAP.step = n; CAP.phase = 0; CAP.st = STAGE_T[n] || 0; swipe.classList.add('hidden'); bull.classList.add('hidden'); $('pithN').classList.add('hidden'); meter.classList.add('hidden'); capImg.style.display = 'none'; fp.classList.remove('hidden'); fpBg.className = ''; showX(false);
+  fpBg.style.objectPosition = n >= 2 ? '50% 12%' : '50% 55%'; fpBg.src = n <= 1 ? 'img/cap-ready.webp?v=13' : n === 2 ? 'img/cap-neck.webp?v=13' : 'img/cap-grab.webp?v=13';
+  if (n === 0) { $('capStep').innerHTML = 'Look out!'; sfx.bad(); }
+  if (n === 1 || n === 2) { CAP.xOn = false; CAP.xT = .6 + Math.random() * .8; $('capStep').innerHTML = (n === 1 ? 'Grab the neck' : 'Now grab the body') + '<small>Tap when its eyes go <b style="color:#ff5a5a">X X</b></small>'; }
+  if (n === 3) { CAP.sc = 1.02; fpBg.className = 'grabbed'; bull.classList.remove('hidden'); CAP.hits = 0; $('pithN').classList.remove('hidden'); $('pithN').textContent = 'Pith: 0 / 2'; $('capStep').innerHTML = 'Got it! Pith the head<small>Tap the bullseye twice · 10 seconds</small>'; }
 }
-function newZone() { CAP.gw = Math.max(.16, .24 - CAP.bites * .03); CAP.g = .62 + Math.random() * .14; const lo = CAP.g - CAP.gw / 2, hi = CAP.g + CAP.gw / 2; $('mGreen').style.left = lo * 100 + '%'; $('mGreen').style.width = CAP.gw * 100 + '%'; $('mRed2').style.left = Math.min(1, hi) * 100 + '%'; }
-function headXY() { const W = innerWidth, H = innerHeight, iw = 1671, ih = 941, k = Math.max(W / iw, H / ih) * 1.02, ox = (W - iw * k) * .5, oy = (H - ih * k) * .55; return [ox + .475 * iw * k, oy + .215 * ih * k]; }
+function showX(on) { document.querySelectorAll('.xeye').forEach(x => x.classList.toggle('hidden', !on)); $('xNow').classList.toggle('hidden', !on); }
+function placeX() { const set = CAP.step === 2 ? EYES.neck : EYES.ready; document.querySelectorAll('.xeye').forEach((x, i) => { const [px, py, k] = IMGXY(set[i][0], set[i][1]), sz = 70 * k; x.style.left = px + 'px'; x.style.top = py + 'px'; x.style.width = x.style.height = Math.max(22, sz) + 'px'; }); }
 function capTap(e) {
-  if (CAP && !CAP.done && CAP.step === 2) { const r = bull.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, ok = !e || e.clientX == null || Math.hypot(e.clientX - cx, e.clientY - cy) < r.width * .75;
-    if (ok) { CAP.hits++; bull.classList.remove('hit'); void bull.offsetWidth; bull.classList.add('hit'); sfx.thud(); const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .3; setTimeout(() => { fl.style.transition = 'opacity .3s'; fl.style.opacity = 0; }, 60); $('pithN').textContent = 'Pith: ' + CAP.hits + ' / 2'; if (CAP.hits >= 2) setTimeout(() => CAP && !CAP.done && capEnd(true), 250); } else { CAP.misses++; sfx.bad(); flashCap('Missed · tap the bullseye'); } return; }
-  if (!CAP || CAP.done || CAP.step !== 1 || CAP.busy) return;
-  if (Math.abs(CAP.m - CAP.g) <= CAP.gw / 2) { CAP.busy = true; fpBg.className = 'reach'; sfx.thud(); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; setCapStep(2); } }, 320); }
-  else { CAP.busy = true; CAP.bites++; CAP.misses++; CAP.t -= 2; fpBg.className = 'reach'; setTimeout(() => { if (!CAP) return; fpBg.className = 'bite'; const fl = $('flash'); fl.style.background = '#c00'; fl.style.transition = 'none'; fl.style.opacity = .5; setTimeout(() => { fl.style.transition = 'opacity .4s'; fl.style.opacity = 0; setTimeout(() => fl.style.background = '', 400); }, 80); sfx.bad(); flashCap('Bit! −2 s · wait for green'); }, 160);
-    setTimeout(() => { if (!CAP || CAP.done) return; CAP.busy = false; fpBg.className = ''; newZone(); if (CAP.bites >= 3) capEnd(false, 'Bit three times · it got away'); }, 900); }
+  if (!CAP || CAP.done) return;
+  if (CAP.step === 3) { const r = bull.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, ok = !e || e.clientX == null || Math.hypot(e.clientX - cx, e.clientY - cy) < r.width * .8;
+    if (ok) { CAP.hits++; bull.classList.remove('hit'); void bull.offsetWidth; bull.classList.add('hit'); sfx.thud(); const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .3; setTimeout(() => { fl.style.transition = 'opacity .3s'; fl.style.opacity = 0; }, 60); $('pithN').textContent = 'Pith: ' + CAP.hits + ' / 2'; if (CAP.hits >= 2) setTimeout(() => CAP && !CAP.done && capEnd(true), 250); } else { sfx.bad(); flashCap('Missed · tap the bullseye'); } return; }
+  if ((CAP.step !== 1 && CAP.step !== 2) || CAP.busy) return;
+  if (CAP.xOn) { CAP.busy = true; showX(false); fpBg.className = 'reach'; sfx.thud(); const nx = CAP.step + 1; setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; setCapStep(nx); } }, 300); }
+  else { CAP.busy = true; CAP.bites++; CAP.st -= 1; fpBg.className = 'bite'; const fl = $('flash'); fl.style.background = '#c00'; fl.style.transition = 'none'; fl.style.opacity = .5; setTimeout(() => { fl.style.transition = 'opacity .4s'; fl.style.opacity = 0; setTimeout(() => fl.style.background = '', 400); }, 80); sfx.bad(); flashCap('Bit! Wait for the X X eyes');
+    setTimeout(() => { if (!CAP || CAP.done) return; CAP.busy = false; fpBg.className = ''; if (CAP.bites >= 3) capEnd(false, 'Bit three times · it got away'); }, 800); }
 }
 function flashCap(t) { $('capRes').innerHTML = '<small>' + t + '</small>'; clearTimeout(CAP.fT); CAP.fT = setTimeout(() => { if (CAP && !CAP.done) $('capRes').innerHTML = ''; }, 1000); }
 function updateCapture(dt) {
   if (CAP.done) { CAP.endT -= dt; if (CAP.endT <= 0) { if (CAP.sy) CAP.sy.tufts.forEach(t => t.visible = true); show('cap', false); show('hud'); $('touch').style.display = 'flex'; setGear('D'); head.intensity = 5.5; state = 'race'; CAP = null; G.penaltyT = 0; } return; }
   CAP.phase += dt; const p = CAP.phase;
   if (CAP.step === 0) { if (p > .5 && !CAP.struck) { CAP.struck = true; fpBg.className = 'bite'; sfx.thud(); } if (p > 1.3) setCapStep(1); return; }
-  CAP.t -= dt; $('capBar').style.width = clamp(CAP.t / 12 * 100, 0, 100) + '%'; if (CAP.t <= 0) return capEnd(false, 'Out of time, it escaped');
-  if (CAP.step === 1) { if (!CAP.busy) { const sp = .55 + CAP.bites * .12; CAP.m += sp * dt; if (CAP.m > 1.08) CAP.m = 0; }
-    const mm = Math.min(CAP.m, 1); $('mNeedle').style.left = mm * 100 + '%'; $('mNeedle').style.height = mm * 100 + '%'; $('mFill').style.width = (1 - mm) * 100 + '%'; if (!fpBg.className) fpBg.style.transform = `scale(${1.03 + Math.sin(p * 1.1) * .015}) translate(${Math.sin(p * .8) * .6}%, ${Math.sin(p * 1.9) * .4}%)`; }
-  if (CAP.step === 2) { const [hx, hy] = headXY(); bull.style.left = hx + Math.sin(p * 1.3) * 40 + 'px'; bull.style.top = Math.max(hy, 118) + Math.sin(p * 1.9) * 18 + 'px'; }
+  CAP.st -= dt; $('capBar').style.width = clamp(CAP.st / STAGE_T[CAP.step] * 100, 0, 100) + '%';
+  if (CAP.st <= 0) return CAP.step === 3 ? capEnd(true, null, true) : capEnd(false, 'Too slow · it got away');
+  if (CAP.step === 1 || CAP.step === 2) { if (!CAP.busy) { CAP.xT -= dt; if (CAP.xT <= 0) { CAP.xOn = !CAP.xOn; CAP.xT = CAP.xOn ? .8 : .7 + Math.random() * .9; showX(CAP.xOn); if (CAP.xOn) sfx.tick(); } } placeX();
+    if (!fpBg.className) { CAP.sc = 1.03 + Math.sin(p * 1.1) * .012; fpBg.style.transform = `scale(${CAP.sc})`; } }
+  if (CAP.step === 3) { const [hx, hy] = IMGXY(HEAD[0], HEAD[1]); bull.style.left = hx + Math.sin(p * 2.2) * 6 + 'px'; bull.style.top = hy + Math.sin(p * 2.9) * 5 + 'px'; }
 }
-function capEnd(ok, why) {
+function capEnd(ok, why, half) {
   CAP.done = true; CAP.endT = ok ? 2 : 1.6; swipe.classList.add('hidden'); bull.classList.add('hidden'); $('pithN').classList.add('hidden'); fp.classList.add('hidden'); capImg.style.display = ''; const tg = CAP.target, sys = tg.kind === 'sys';
-  if (ok) { const speed = sys ? Math.round(tg.a.rem * 2) : 0, clean = CAP.bites === 0 ? 25 : 0, pts = 100 + Math.round(CAP.len * 10) + speed + clean; G.score += pts; G.caught++; if (sys) tg.a.sy.caps++; else G.looseCaught++;
-    capImg.src = veh === boat ? 'img/py-bagged-boat.webp?v=13' : 'img/py-bagged.webp?v=13'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Python bagged!'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${clean ? ' · clean capture +25' : ''}</small>`; sfx.good(); }
+  if (ok) { const speed = sys ? Math.round(tg.a.rem * 2) : 0, clean = CAP.bites === 0 ? 25 : 0, pts = Math.round((100 + Math.round(CAP.len * 10) + speed + clean) * (half ? .5 : 1)); G.score += pts; G.caught++; if (sys) tg.a.sy.caps++; else G.looseCaught++;
+    capImg.src = veh === boat ? 'img/py-bagged-boat.webp?v=13' : 'img/py-bagged.webp?v=13'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Python bagged!'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${clean ? ' · clean capture +25' : ''}${half ? ' · half points (pith ran out of time)' : ''}</small>`; sfx.good(); }
   else { if (sys) tg.a.sy.lostN++; G.lost++; $('capStep').innerHTML = why; $('capRes').innerHTML = '<small>No points this time</small>'; sfx.bad(); }
 }
 $('cap').addEventListener('pointerdown', e => { if (!CAP) return; capTap(e); });

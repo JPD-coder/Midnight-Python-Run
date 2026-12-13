@@ -68,7 +68,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
     <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your HPRS python removal systems (Smart Decoy Bunny traps).</li>
     <li><b>Watch the lights.</b> Blue: waiting. Red: you are close. Flashing green: the AI camera has confirmed a python. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
     <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. Tap “Switch to airboat” (or press E) any time to go anywhere, water included.</li>
-    <li><b>Capture.</b> The python rears up and strikes. Then a power bar sweeps up from left to right: tap when it’s in the green to grab the snake. Tap too early (orange or red) or past the green and you get bit (−2 seconds; 3 bites and it escapes). Once you have it, a bullseye floats over its head: tap it twice to pith, and you’re back on the road. You have 12 seconds.</li>
+    <li><b>Capture.</b> The python rears up and strikes. Watch its eyes: when they flash <b>X X</b>, tap to grab. The first grab gets the neck, the second gets the body, and you have 5 seconds for each. Tap when the eyes aren’t X and you get bit (−1 second; 3 bites and it escapes). Then pith: tap the bullseye on its head twice within 10 seconds. If the pith clock runs out you still bag it, but for half points.</li>
     <li><b>Loose pythons</b> appear on land and in the water between alerts. Stop on one to catch it.</li>
     <li><b>Wildlife</b> crosses your path: gators, bears, panthers, turtles and otters. Hit one and you stop dead.</li>
     <li><b>Storms</b> roll in some nights. Rain slows you down, and systems in low, wet ground flood and go quiet until it passes.</li>
@@ -79,7 +79,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
         <li><b>Speed bonus</b> at your systems: 2 points for every second left on the alert countdown (loose pythons don’t get this)</li>
         <li><b>+25 clean capture</b> if you grab it without getting bit</li>
       </ul>
-      Example: a 12-foot python at a system, 30 seconds left, no bites = 100 + 120 + 60 + 25 = <b>305</b>. Pythons that get away score nothing. Your best score is saved on this device.</li>
+      Example: a 12-foot python at a system, 30 seconds left, no bites = 100 + 120 + 60 + 25 = <b>305</b>. Pythons that get away score nothing. Running out of time during the pith halves the points. Your best score is saved on this device.</li>
   </ol>
   <p style="color:var(--dim);margin:0 0 14px"><b style="color:var(--ink)">Controls:</b> tap D or R, then hold the green GO stick to drive. The longer you hold it, the faster you go (up to 99 mph on roads and open water). Push it left or right to steer, and hold BRAKE to slow down. When you reach a flashing green system, the vehicle stops on its own. Tap a Rewyld billboard to learn more, or an Advertise Here billboard to email about advertising. Keyboard: up arrow GO, down arrow or Space brake, left/right steer, Q/Z switch D and R, E switch vehicles, P pause.</p>
   <button id="bHowClose" class="btn-or">Got it</button>
@@ -187,7 +187,8 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #swipe{position:absolute;left:12%;right:12%;top:70%;height:56px;border-radius:28px;background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.4)}
 #swipe i{position:absolute;left:4px;top:4px;width:44px;height:44px;border-radius:50%;background:var(--or);display:grid;place-items:center;font-style:normal;font-weight:900;color:#1b0a00}
 #fp{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;background:#000}
-#fpBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;transform-origin:50% 40%;transition:transform .14s ease-out}
+#fpBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;transform-origin:50% 40%;transition:none}
+#fpBg.reach,#fpBg.bite{transition:transform .14s ease-out}
 #fpBg.reach{transform:scale(1.12) translateY(-2%)!important}
 #fpBg.bite{transform:scale(1.45)!important;transform-origin:50% 38%;animation:shake .08s linear 5}
 #fpBg.grabbed{transform:scale(1.02)!important}
@@ -195,6 +196,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #stage{z-index:2}
 #cap .bar,#cap .step,#capRes{z-index:3}
 #cap .step{text-shadow:0 2px 10px #000,0 0 3px #000}
+@media (max-height:430px){#cap .step{left:12px;width:30%;text-align:left;font-size:17px;top:28px}#cap .step small{font-size:11px}}
 #fpSnake{position:absolute;left:50%;bottom:30%;height:min(46vh,52vw);transform:translate(-50%,0);filter:drop-shadow(0 20px 20px rgba(0,0,0,.6)) brightness(.95);transform-origin:50% 100%}
 #fpSnake.bite{transform:translate(-50%,18%) scale(1.5)!important;transition:transform .12s ease-in}
 #hands{position:absolute;inset:0}
@@ -212,9 +214,11 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #mNeedle{position:absolute;bottom:0;width:6px;margin-left:-3px;background:#fff;border-radius:3px;box-shadow:0 0 10px #000}
 #meter .edge{position:absolute;inset:0;clip-path:polygon(0 100%,100% 0,100% 100%,0 100%);outline:none}
 #meter span{position:absolute;top:-6px;left:0;text-align:left;font-size:14px;font-weight:900;text-shadow:0 2px 6px #000}#meter em{color:#3ddc84;font-style:normal}
-#bull{position:absolute;width:min(110px,20vh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+#bull{position:absolute;width:min(96px,19vh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
 #bull.hit{animation:bhit .25s}
 @keyframes bhit{50%{transform:translate(-50%,-50%) scale(.7)}}
+.xeye{position:absolute;transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(0 0 8px #ff3030)}
+#xNow{position:absolute;left:50%;bottom:max(6vh,22px);transform:translateX(-50%);font-weight:900;font-size:clamp(28px,6vw,48px);color:#ff3b3b;text-shadow:0 0 14px #ff0000,0 3px 8px #000;z-index:2;animation:bpulse .2s ease-in-out infinite alternate}
 #pithN{position:absolute;left:50%;bottom:max(5vh,20px);transform:translateX(-50%);font-weight:900;font-size:20px;text-shadow:0 2px 8px #000;z-index:2}
 #capRes{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));font-weight:900;font-size:22px;text-align:center}
 #capRes small{display:block;font-size:13px;color:var(--dim);font-weight:600}
@@ -232,6 +236,9 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
     <div id="meter" class="hidden"><div class="track"><i id="mGreen"></i><i id="mRed2"></i><i id="mFill"></i></div><b id="mNeedle"></b><span>Tap on <em>GREEN</em></span></div>
     <svg id="bull" class="hidden" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="5"/><circle cx="50" cy="50" r="31" fill="none" stroke="#ff3b3b" stroke-width="7"/><circle cx="50" cy="50" r="15" fill="#ff3b3b" stroke="#fff" stroke-width="4"/><path d="M50 0v18M50 82v18M0 50h18M82 50h18" stroke="#fff" stroke-width="4"/></svg>
     <div id="pithN" class="hidden"></div>
+    <svg class="xeye hidden" viewBox="0 0 40 40"><path d="M8 8L32 32M32 8L8 32" stroke="#000" stroke-width="12" stroke-linecap="round"/><path d="M8 8L32 32M32 8L8 32" stroke="#ff3030" stroke-width="7" stroke-linecap="round"/></svg>
+    <svg class="xeye hidden" viewBox="0 0 40 40"><path d="M8 8L32 32M32 8L8 32" stroke="#000" stroke-width="12" stroke-linecap="round"/><path d="M8 8L32 32M32 8L8 32" stroke="#ff3030" stroke-width="7" stroke-linecap="round"/></svg>
+    <div id="xNow" class="hidden">GRAB!</div>
     <div id="hands" style="display:none"></div>
   </div>
 </div>
@@ -266,6 +273,6 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=16"></script>
+<script type="module" src="game.js?v=18"></script>
 </body>
 </html>
