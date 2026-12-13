@@ -19,7 +19,7 @@ const GW = 105, GH = 80;                  // predictor grid (40 m cells)
 let NIGHT = 480, MODE = 'practice'; const ALERT_T = 60, NSYS = 10;
 const WORLD_SPEED = 1.52, VMAX_ROAD = 22.35, VMAX_BOAT_GRASS = 22.35, VMAX_BOAT_WATER = 22.35; const VEGS = [];
 // Trap-with-python art: size in meters, ground anchor (trap center between its legs) and the python head position for aiming.
-const TRAPV = [{ k: 'a2', w: 1.979, h: 2.45, cx: .666, hx: -.449, hy: 1.63 }, { k: 'b2', w: 1.569, h: 2.45, cx: .579, hx: -.40, hy: 1.78 }, { k: 'c2', w: 1.656, h: 2.45, cx: .615, hx: .007, hy: .44 }];
+let TRAPI = Math.floor(Math.random() * 3); const TRAPV = [{ k: 'a2', w: 1.979, h: 2.45, cx: .666, hx: -.449, hy: 1.63 }, { k: 'b2', w: 1.569, h: 2.45, cx: .579, hx: -.40, hy: 1.78 }, { k: 'c2', w: 1.656, h: 2.45, cx: .615, hx: .007, hy: .44 }];
 const LEV_X = 2125, LEV_TOP = 2300;
 const RAMPS = [360, LEV_X - 60, 3700];
 const roadZ = x => 700 + 28 * Math.sin(x / 520 + .4) + 14 * Math.sin(x / 190);
@@ -822,7 +822,7 @@ function startCapture(target) {
   { let sx, sz, dx, dz; if (target.kind === 'sys') { const sy = target.a.sy; dx = sy.x - veh.x; dz = sy.z - veh.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L; sx = sy.x; sz = sy.z; let best = 1e9; for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2, ux = Math.cos(a), uz = Math.sin(a); for (let r = 40; r < 420 && r < best; r += 20) { const x = sx + ux * r, z = sz + uz * r; if (isWater(x, z) || inCanal(x, z)) { best = r; dx = ux; dz = uz; break; } } } } else { dx = Math.sin(veh.h); dz = Math.cos(veh.h); sx = target.p.x; sz = target.p.z; }
     const base = new THREE.Vector3(sx, 0, sz), shooter = new THREE.Vector3(sx - dx * 24, 6.5, sz - dz * 24), vd = base.clone().sub(shooter).setY(0).normalize(), R = new THREE.Vector3(vd.z, 0, -vd.x); CAP.rifle = { base, R, dir: vd, shooter, ax: 0, ay: 0, kick: 0, hold: false };
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['py-full'], color: 0xc8c0b8 })); sp.center.set(.5, 0); sp.scale.set(HW, HS, 1); CAP.rifle.head = { x: HW * BU, y: HS * BV };
-    if (CAP.sy) { const V = TRAPV[CAP.sy.n % 3]; sp.material.map = TEX['trap-py-' + V.k]; sp.material.color.setHex(0xe2dde6); sp.scale.set(V.w, V.h, 1); sp.center.set(V.cx, 0); CAP.rifle.head = { x: V.hx, y: V.hy }; CAP.sy.spr.visible = false; if (CAP.sy.pyS) CAP.sy.pyS.visible = false; }
+    if (CAP.sy) { const V = TRAPV[TRAPI++ % 3]; sp.material.map = TEX['trap-py-' + V.k]; sp.material.color.setHex(0xe2dde6); sp.scale.set(V.w, V.h, 1); sp.center.set(V.cx, 0); CAP.rifle.head = { x: V.hx, y: V.hy }; CAP.sy.spr.visible = false; if (CAP.sy.pyS) CAP.sy.pyS.visible = false; }
     sp.material.depthTest = false; sp.material.depthWrite = false; sp.renderOrder = 999; scene.add(sp); CAP.rifle.spr = sp; { const sh = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .45, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(CAP.sy ? 1.25 : 1.6, CAP.sy ? .85 : .8, 1); sh.position.set(sx, .03, sz); scene.add(sh); CAP.rifle.shadow = sh; } clearSightLine(sx, sz, dx, dz); }
   if (target.kind === 'sys') G.alerts = G.alerts.filter(a => a !== target.a); else { scene.remove(target.p.mesh); G.loose = null; }
   show('hud', false); $('touch').style.display = 'none'; $('msg').style.opacity = 0; head.intensity = 2.6; show('cap'); $('capRes').innerHTML = ''; setCapStep(0);
@@ -837,7 +837,7 @@ function setCapStep(n) {
   CAP.step = n; CAP.phase = 0; CAP.st = STAGE_T[n] || 0; [swipe, bull, $('pithN'), $('hMark'), meter, $('choose'), $('capInfo'), tgt, dot, bAct].forEach(e => e.classList.add('hidden')); capImg.style.display = 'none'; showX(false);
   const scope = n === 1 && CAP.mode === 'shoot'; $('scope').classList.toggle('hidden', !scope); fp.classList.toggle('hidden', n === 0 || scope);
   camera.fov = n === 0 ? 15 : scope ? 9 : 62; camera.updateProjectionMatrix();
-  showHunter(n === 0); if (n === 0) { $('missN').textContent = ''; $('choose').classList.remove('hidden'); $('capStep').innerHTML = 'Python confirmed!<small>Shoot it, or grab it by hand for +25</small>'; $('capBar').style.width = '100%'; let seen = false; try { seen = localStorage.getItem('mpr-capinfo-v2') === '1'; } catch (e) {} if (!seen && !G.capInfo) { G.capInfo = true; $('capInfo').classList.remove('hidden'); } }
+  showHunter(n === 0); if (n === 0) { $('missN').textContent = ''; $('choose').classList.remove('hidden'); $('capStep').innerHTML = 'Python confirmed!<small>Shoot it, or Grab it by hand for +25 points</small>'; $('capBar').style.width = '100%'; let seen = false; try { seen = localStorage.getItem('mpr-capinfo-v2') === '1'; } catch (e) {} if (!seen && !G.capInfo) { G.capInfo = true; $('capInfo').classList.remove('hidden'); } }
   if (n === 1) { tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); updMiss();
     if (CAP.mode === 'shoot') { bAct.textContent = 'FIRE'; tgt.className = 'scopering'; $('capStep').innerHTML = 'Line up the shot<small>Tap FIRE when the target is centered on its head</small>'; }
     else { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = ''; fpBg.style.objectPosition = '50% 55%'; fpBg.src = 'img/cap-ready.webp?v=19'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; bAct.textContent = 'GRAB'; tgt.className = ''; $('capStep').innerHTML = 'Grab it<small>Tap GRAB when the target is centered on its head</small>'; } }
@@ -1068,4 +1068,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 128'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 130'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
