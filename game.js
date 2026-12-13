@@ -101,7 +101,7 @@ const loader = new THREE.TextureLoader(); const TEX = {};
 const ASSETS = ['truck-rear', 'truck-rear-turn-left', 'truck-rear-turn-right', 'truck-rear-three-quarter', 'truck-side-driver', 'truck-side-passenger', 'truck-front', 'truck-front-three-quarter',
   'py-crossing', 'py-crossing-diagonal', 'py-warming-coiled', 'drone-carrying-side', 'drone-carrying-from-below', 'system',
   'wl-alligator', 'wl-black-bear', 'wl-florida-panther', 'wl-snapping-turtle', 'wl-river-otter', 'wl-tree-frog', 'sc-cabbage-palm', 'sc-cypress', 'sc-sawgrass', 'sc-processing-station',
-  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-full', 'py-at-system', 'drone-empty', 'drone-bag', 'bb-law', 'bb-gators', 'bb-uf', 'bb-bball', 'bb-hire'];
+  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-full', 'py-at-system', 'drone-empty', 'drone-bag', 'bb-law', 'bb-gators', 'bb-uf', 'bb-bball', 'bb-hire', 'bb-sfwmd'];
 const PRELOAD_IMG = ['cap-ready', 'cap-neck', 'cap-grab', 'py-bagged', 'py-bagged-boat'];
 const MAPIMG = new Image();
 function canvasTex(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -220,8 +220,8 @@ function buildBillboards() {
     g.fillStyle = '#111'; g.font = '900 72px Impact,"Arial Black",Arial'; g.fillText('GET PAID TODAY!', X, 185, M);
     g.font = '800 30px Arial'; g.fillText('CALL US AT', X, 250, M); g.fillStyle = '#c40000'; g.font = '900 92px Impact,"Arial Black",Arial'; g.fillText('867-5309', X, 335, M);
     g.fillStyle = '#111'; g.font = 'italic 700 36px Georgia,serif'; g.fillText('Law Offices of', X, 400, M); g.font = '900 56px Georgia,serif'; g.fillText('Dumb & Dumber', X, 460, M); });
-  const FACES = { hire: TEX['bb-hire'], bball: TEX['bb-bball'], uf: TEX['bb-uf'], r: face, gators: TEX['bb-gators'] || gators, law: TEX['bb-law'] || law, a: ad };
-  const SPOTS = [[520, 'r'], [950, 'law'], [1480, 'uf'], [1900, 'gators'], [2360, 'bball'], [2750, 'a'], [3150, 'hire'], [3500, 'a'], [3820, 'r']];
+  const FACES = { sfwmd: TEX['bb-sfwmd'], hire: TEX['bb-hire'], bball: TEX['bb-bball'], uf: TEX['bb-uf'], r: face, gators: TEX['bb-gators'] || gators, law: TEX['bb-law'] || law, a: ad };
+  const SPOTS = [[520, 'sfwmd'], [950, 'law'], [1480, 'uf'], [1900, 'gators'], [2360, 'bball'], [2750, 'a'], [3150, 'hire'], [3500, 'a'], [3820, 'r']];
   (LOC.road ? SPOTS : []).forEach(([x, kind], i) => { const side = i % 2 ? 1 : -1, z = roadZ(x) + side * 15, grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = -Math.PI / 2 + side * .35; grp.scale.setScalar(1.45);
     const fm = new THREE.MeshBasicMaterial({ map: FACES[kind], toneMapped: false, color: kind === 'a' || kind === 'law' || kind === 'fsu' ? 0xb8b8b8 : 0xd8d8d8 });
     const p1 = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), fm); p1.position.y = 9; const p2 = p1.clone(); p2.rotation.y = Math.PI; p2.position.z = -.15;
@@ -233,7 +233,7 @@ function buildBillboards() {
 }
 (() => { const rc = new THREE.Raycaster(), v = new THREE.Vector2();
   canvas.addEventListener('pointerdown', e => { if (state !== 'race' && state !== 'liftoff') return; const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); rc.setFromCamera(v, camera);
-    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && (b.kind === 'a' || b.kind === 'fsu')) location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else if (b && (b.kind === 'r' || b.kind === 'hire' || b.kind === 'partners')) window.open('https://www.rewyld.ai', '_blank', 'noopener'); } }); })();
+    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && (b.kind === 'a' || b.kind === 'fsu')) location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else if (b && (b.kind === 'r' || b.kind === 'hire' || b.kind === 'sfwmd' || b.kind === 'partners')) window.open('https://www.rewyld.ai', '_blank', 'noopener'); } }); })();
 const ITEMS = [];
 function buildItems() {
   const logo = TEX['mascot'].image, mk = (bg, edge) => canvasTex(256, 256, (g, w) => { g.fillStyle = bg; g.fillRect(0, 0, w, w); g.strokeStyle = edge; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, w - 16); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, w / 2, 92, 0, 7); g.fill(); try { g.drawImage(logo, 40, 40, 176, 176); } catch (e) { } });
@@ -489,7 +489,7 @@ $('bAuto').onclick = () => { audioInit(); autoPlace(); };
 /* ============ flow ============ */
 function clockStr(t) { const m = 20 * 60 + t / NIGHT * 9 * 60, hh = Math.floor(m / 60) % 24, mm = Math.floor(m % 60), h12 = ((hh + 11) % 12) + 1; return h12 + ':' + String(mm).padStart(2, '0') + (hh >= 12 ? ' PM' : ' AM'); }
 let PENDING = null;
-function pickLocation(mode) { PENDING = mode; const box = $('locGrid'); box.innerHTML = ''; LOCS.forEach(l => { const b = document.createElement('button'); b.className = 'loctile' + (l.id === LOC.id ? ' cur' : ''); b.style.backgroundImage = `url(img/${l.map}.webp?v=14)`;
+function pickLocation(mode) { PENDING = mode; const box = $('locGrid'); box.innerHTML = ''; LOCS.forEach(l => { const b = document.createElement('button'); b.className = 'loctile' + (l.id === LOC.id ? ' cur' : ''); b.style.backgroundImage = `url(img/${l.map}.webp?v=15)`;
     b.innerHTML = `<span class="ln"></span><span class="ls"></span>${l.boatOnly ? '<span class="lb">Airboat only</span>' : ''}`; b.querySelector('.ln').textContent = l.name; b.querySelector('.ls').textContent = l.sub;
     b.onclick = () => { try { localStorage.setItem('mpr-loc', l.id); } catch (e) { } show('locs', false); if (l.id === LOC.id) return mode === 'challenge' ? startChallenge() : startPractice(); location.href = location.pathname + '?loc=' + l.id + '&start=' + mode; }; box.appendChild(b); }); show('locs'); }
 function startPractice() { MODE = 'practice'; NIGHT = 480; beginNight((Math.random() * 1e9) | 0); }
@@ -710,8 +710,8 @@ function setCapStep(n) {
   if (n === 0) { $('choose').classList.remove('hidden'); $('capStep').innerHTML = 'Python confirmed!<small>Shoot it, or grab it by hand for +25</small>'; $('capBar').style.width = '100%'; if (!G.capInfo) { G.capInfo = true; $('capInfo').classList.remove('hidden'); } }
   if (n === 1) { tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); updMiss();
     if (CAP.mode === 'shoot') { bAct.textContent = 'FIRE'; tgt.className = 'scopering'; $('capStep').innerHTML = 'Line up the shot<small>Tap FIRE when the red dot is inside the ring</small>'; }
-    else { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = ''; fpBg.style.objectPosition = '50% 55%'; fpBg.src = 'img/cap-ready.webp?v=14'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; bAct.textContent = 'GRAB'; tgt.className = ''; $('capStep').innerHTML = 'Grab it<small>Tap GRAB when the red dot is inside the circle</small>'; } }
-  if (n === 3) { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = 'grabbed'; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-grab.webp?v=14'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; tgt.className = ''; tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); bAct.textContent = 'PITH'; $('capStep').innerHTML = 'Pith it<small>Tap PITH when the red dot is inside the circle · 10 s</small>'; }
+    else { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = ''; fpBg.style.objectPosition = '50% 55%'; fpBg.src = 'img/cap-ready.webp?v=15'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; bAct.textContent = 'GRAB'; tgt.className = ''; $('capStep').innerHTML = 'Grab it<small>Tap GRAB when the red dot is inside the circle</small>'; } }
+  if (n === 3) { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = 'grabbed'; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-grab.webp?v=15'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; tgt.className = ''; tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); bAct.textContent = 'PITH'; $('capStep').innerHTML = 'Pith it<small>Tap PITH when the red dot is inside the circle · 10 s</small>'; }
 }
 function updMiss() { $('ammo').textContent = ''; $('missN').textContent = CAP.misses ? '✕'.repeat(CAP.misses) + ' (2 = it escapes)' : ''; }
 function showX(on) { document.querySelectorAll('.xeye').forEach(x => x.classList.toggle('hidden', !on)); }
@@ -728,7 +728,7 @@ function act() {
     if (hit) { CAP.busy = true; CAP.rifle.dead = true; $('capStep').innerHTML = 'Head shot!'; sfx.good(); showX(true); placeEyes(); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; showX(false); setCapStep(3); } }, 1100); }
     else miss('Missed the shot!'); return; }
   if (CAP.step === 1) { CAP.busy = true; fpBg.className = 'reach';
-    if (hit) { sfx.thud(); setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = ''; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-neck.webp?v=14'; CAP.step = 2; setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; setCapStep(3); } }, 650); }, 280); }
+    if (hit) { sfx.thud(); setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = ''; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-neck.webp?v=15'; CAP.step = 2; setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; setCapStep(3); } }, 650); }, 280); }
     else setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = 'bite'; flashRed(); sfx.bad(); miss('Bitten!'); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; fpBg.className = ''; } }, 700); }, 200); return; }
   if (CAP.step === 3) { if (hit) { CAP.busy = true; sfx.thud(); flashWhite(.35); tgt.classList.add('hit'); setTimeout(() => CAP && !CAP.done && capEnd(true), 300); } else { sfx.bad(); flashCap('Not lined up · wait for the dot'); } }
 }
@@ -767,7 +767,7 @@ function rifleCamera(now) { const r = CAP.rifle, t = now * .001, st = CAP.step =
 function capEnd(ok, why, half) {
   CAP.done = true; CAP.endT = ok ? 2 : 1.6; [swipe, bull, $('pithN'), $('hMark'), $('scope'), bAct, tgt, dot, $('choose'), $('capInfo')].forEach(e => e.classList.add('hidden')); showX(false); fp.classList.add('hidden'); camera.fov = 62; camera.updateProjectionMatrix(); if (CAP.rifle && CAP.rifle.spr) scene.remove(CAP.rifle.spr); capImg.style.display = ''; const tg = CAP.target, sys = tg.kind === 'sys';
   if (ok) { const speed = sys ? Math.round(tg.a.rem * 2) : 0, clean = CAP.misses === 0 ? 25 : 0, hand = CAP.mode === 'grab' ? 25 : 0, pts = Math.round((100 + speed + clean + hand) * (half ? .5 : 1)); G.score += pts; G.caught++; if (sys) tg.a.sy.caps++; else G.looseCaught++;
-    capImg.src = veh === boat ? 'img/py-bagged-boat.webp?v=14' : 'img/py-bagged.webp?v=14'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Python bagged!'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${hand ? ' · by hand +25' : ''}${clean ? ' · clean capture +25' : ''}${half ? ' · half points (pith ran out of time)' : ''}</small>`; sfx.good(); }
+    capImg.src = veh === boat ? 'img/py-bagged-boat.webp?v=15' : 'img/py-bagged.webp?v=15'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Python bagged!'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${hand ? ' · by hand +25' : ''}${clean ? ' · clean capture +25' : ''}${half ? ' · half points (pith ran out of time)' : ''}</small>`; sfx.good(); }
   else { if (sys) tg.a.sy.lostN++; G.lost++; $('capStep').innerHTML = why; $('capRes').innerHTML = '<small>No points this time</small>'; sfx.bad(); }
 }
 $('cap').addEventListener('pointerdown', e => { if (!CAP) return; capTap(e); });
@@ -918,9 +918,9 @@ function loop(now) {
 /* load */
 function load() {
   let done = 0; const total = ASSETS.length + PRELOAD_IMG.length + 3, tick = () => { done++; $('loadbar').style.width = (done / total * 100) + '%'; if (done === total) ready(); };
-  ASSETS.forEach(n => { TEX[n] = loader.load('img/' + n + '.webp?v=14', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; tick(); }, undefined, tick); });
-  PRELOAD_IMG.forEach(n => { const i = new Image(); i.onload = i.onerror = tick; i.src = 'img/' + n + '.webp?v=14'; });
-  MAPIMG.onload = MAPIMG.onerror = tick; MAPIMG.src = 'img/' + LOC.map + '.webp?v=14';
+  ASSETS.forEach(n => { TEX[n] = loader.load('img/' + n + '.webp?v=15', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; tick(); }, undefined, tick); });
+  PRELOAD_IMG.forEach(n => { const i = new Image(); i.onload = i.onerror = tick; i.src = 'img/' + n + '.webp?v=15'; });
+  MAPIMG.onload = MAPIMG.onerror = tick; MAPIMG.src = 'img/' + LOC.map + '.webp?v=15';
   const ri = new Image(); ri.onload = () => { const c = document.createElement('canvas'); c.width = GW; c.height = GH; const g = c.getContext('2d'); g.drawImage(ri, 0, 0); const d = g.getImageData(0, 0, GW, GH).data; RISK = new Uint8Array(GW * GH); for (let i = 0; i < GW * GH; i++) RISK[i] = d[i * 4]; try { MAPSRC = buildTerrainMap(); } catch (e) { MAPSRC = null; } tick(); }; ri.onerror = tick; ri.src = 'img/' + LOC.risk + '.png?v=14';
   const ti = new Image(); ti.onload = ti.onerror = tick; ti.src = 'img/title-wide.jpg';
 }
