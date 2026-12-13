@@ -49,6 +49,15 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #garage .ghn{text-align:center;padding-top:2px}#garage .ghn b{display:block;font-size:19px;color:#f5a623}#garage .ghn small{display:block;font-size:12px;color:#ddd}
 #garage .gbtns{display:flex;gap:8px}#garage .gbtns button{flex:1;min-height:40px}#garSkip{flex:.7!important}
 </style>
+<style id="portrait-css">
+#rot{display:none!important}
+#rotOv{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(5,3,10,.97);color:#fff;text-align:center;padding:30px}
+#rotOv.on{display:flex}#rotOv .ph{font-size:76px;animation:rotph 1.8s ease-in-out infinite}@keyframes rotph{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
+#rotOv b{font-size:28px;font-weight:900;line-height:1.2;max-width:340px}#rotOv small{font-size:15px;color:#bbb}
+@media (orientation:portrait){#title .panel{left:50%!important;transform:translateX(-50%);width:min(330px,88vw)!important;min-width:0!important;bottom:max(18px,env(safe-area-inset-bottom))!important}#title .row{flex-direction:row!important}#title .mode{padding:6px 14px!important}#title{background-size:100% auto!important;background-position:top center!important}}
+body.portrait #mapLegend{flex-wrap:wrap!important;white-space:normal!important;justify-content:center;width:calc(100vw - 16px);max-width:calc(100vw - 16px);row-gap:4px!important;column-gap:12px!important;font-size:12px}
+body.portrait #mapLegend b{width:100%;text-align:center;margin:0}
+</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -397,7 +406,8 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 <!-- rotate hint -->
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
+<div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=98g"></script>
+<script type="module" src="game.js?v=100g"></script>
 </body>
 </html>

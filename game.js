@@ -95,6 +95,9 @@ const GRADE = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uTime: { v
 function render() { GRADE.uniforms.uTime.value = performance.now() * .001 % 100; composer.render(); }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(Math.round(w / (MOBILE ? 3 : 2)), Math.round(h / (MOBILE ? 3 : 2))); camera.aspect = w / h; camera.fov = w / h < 1 ? 78 : 62; camera.updateProjectionMatrix(); $('rot').style.display = (TOUCH && h > w && state === 'race') ? 'block' : 'none'; if (state === 'title') setTitleBg(); }
 addEventListener('resize', resize);
+const IS_TOUCH = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || 'ontouchstart' in window;
+function needRotate() { return IS_TOUCH && innerHeight > innerWidth && ['race', 'capture', 'liftoff'].includes(state); }
+function updRot() { document.body.classList.toggle('portrait', innerHeight > innerWidth); const o = document.getElementById('rotOv'); if (o) o.classList.toggle('on', needRotate()); }
 function setTitleBg() { $('title').style.backgroundImage = `url(img/title-${innerWidth < innerHeight ? 'portrait' : 'wide'}.jpg)`; }
 
 const loader = new THREE.TextureLoader(); const TEX = {};
@@ -404,7 +407,7 @@ function newAlert(sy) { if (G.alerts.length >= 3 || !sy.online) return; G.alerts
 const HUNTERS = [['rose', 'Rosie', 'Herpetologist. Loves Long Walks in the Swamp.'], ['keisha', 'Keisha', 'Veterinarian by Day. Swamp Girl by Night.'], ['jackie', 'Jackie', 'SoFla Born & Bred. Prom Queen of the Glades.'], ['maria', 'Maria', 'Hairdresser by Day. Python Heartbreaker by Night.'], ['jeanpaul', 'Jean Paul', 'CEO by Day. Python Hunter by Night.'], ['rashad', 'Rashad', 'MMA Legend. Python Hunting Champion.'], ['chase', 'Chase', 'Surfer by Day. Conservationist for Life.'], ['jose', 'Jose', 'UF Grad Student by Day. Everglades Conservationist by Night.'], ['chris', 'Professor Chris', 'Ecologist. Robotics Engineer.'], ['bob', 'Professor Bob', 'Ecologist. Godfather of the Everglades.']];
 let HSEL = 0, HMODE = 'practice';
 function buildHunters() { const box = $('garCar'); if (box.childElementCount) return; HUNTERS.forEach(([k, n]) => { const im = document.createElement('img'); im.src = 'img/hunter-' + k + '.webp?v=18'; im.alt = n; im.draggable = false; box.appendChild(im); }); }
-function layoutHunters() { const box = $('garCar'), N = HUNTERS.length, R = Math.min(box.clientWidth * .36, 220); [...box.children].forEach((im, i) => { let d = ((i - HSEL) % N + N) % N; if (d > N / 2) d -= N; const a = d * 2 * Math.PI / N, x = Math.sin(a) * R, z = Math.cos(a), sc = .45 + .55 * (z + 1) / 2; im.style.transform = `translate(-50%,0) translateX(${x}px) scale(${sc})`; im.style.zIndex = Math.round(z * 10) + 20; im.style.opacity = z < -.2 ? .25 : .45 + .55 * (z + 1) / 2; im.style.filter = d === 0 ? 'none' : 'brightness(.55)'; });
+function layoutHunters() { const box = $('garCar'), N = HUNTERS.length, R = Math.min(box.clientWidth * .34, 220), IH = Math.min(box.clientHeight, box.clientWidth * 1.2); [...box.children].forEach((im, i) => { im.style.height = IH + 'px'; im.style.bottom = Math.max(0, (box.clientHeight - IH) / 2) + 'px'; let d = ((i - HSEL) % N + N) % N; if (d > N / 2) d -= N; const a = d * 2 * Math.PI / N, x = Math.sin(a) * R, z = Math.cos(a), sc = .45 + .55 * (z + 1) / 2; im.style.transform = `translate(-50%,0) translateX(${x}px) scale(${sc})`; im.style.zIndex = Math.round(z * 10) + 20; im.style.opacity = z < -.2 ? .25 : .45 + .55 * (z + 1) / 2; im.style.filter = d === 0 ? 'none' : 'brightness(.55)'; });
   const h = HUNTERS[(HSEL % N + N) % N]; $('garHName').textContent = h[1]; $('garHDesc').textContent = h[2]; try { localStorage.setItem('mpr-hunter', h[0]); } catch (e) { } }
 function openHunters(mode) { HMODE = mode; HSEL = 0; show('garage'); buildHunters(); requestAnimationFrame(layoutHunters); }
 (() => { const hb = $('garHunt'); let hx = null; hb.addEventListener('pointerdown', e => { hx = e.clientX; hb.setPointerCapture(e.pointerId); }); hb.addEventListener('pointermove', e => { if (hx === null) return; const d = e.clientX - hx; if (Math.abs(d) > 40) { HSEL += d < 0 ? 1 : -1; hx = e.clientX; layoutHunters(); } }); hb.addEventListener('pointerup', () => hx = null); hb.addEventListener('pointercancel', () => hx = null);
@@ -439,7 +442,7 @@ function buildTerrainMap() { const S = 8, w = GW * S, h = GH * S, c = document.c
 /* ============ map screen ============ */
 const mapc = $('mapc'), mctx = mapc.getContext('2d');
 const MAP = { mode: 'pick', spots: [], timer: 90, sel: null, target: null, toast: '', toastT: 0, anim: null };
-function mapGeom() { const w = mapc.clientWidth, h = mapc.clientHeight, ar = W / H, hh = h - 40; let mw = Math.min(w, hh * ar), mh = Math.min(hh, mw / ar * 1.18); const ox = (w - mw) / 2, oy = Math.max(0, (hh - mh) / 2);
+function mapGeom() { const w = mapc.clientWidth, h = mapc.clientHeight, ar = W / H, port = h > w; let top0 = 0, bot = 40; if (port) { const mc = document.querySelector('#map .mcard'), r0 = mapc.getBoundingClientRect(); if (mc && r0.height) top0 = Math.max(0, mc.getBoundingClientRect().bottom - r0.top + 8); const L = $('mapLegend'); bot = (L ? L.offsetHeight : 60) + 16; } const hh = h - top0 - bot; let mw = Math.min(w, hh * ar), mh = Math.min(hh, mw / ar * 1.18); const ox = (w - mw) / 2, oy = top0 + (port ? 0 : Math.max(0, (hh - mh) / 2));
   return { w, h, ox, oy, mw, mh, X: x => ox + (1 - x / W) * mw, Y: z => oy + (1 - z / H) * mh, x: px => (1 - (px - ox) / mw) * W, z: py => (1 - (py - oy) / mh) * H }; }
 function drawMap() {
   const dpr = Math.min(devicePixelRatio || 1, 2), w = mapc.clientWidth, h = mapc.clientHeight; if (mapc.width !== (w * dpr | 0) || mapc.height !== (h * dpr | 0)) { mapc.width = w * dpr | 0; mapc.height = h * dpr | 0; }
@@ -911,7 +914,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sta
 /* main loop */
 let last = performance.now();
 function loop(now) {
-  requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now;
+  requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now; updRot(); if (needRotate()) return;
   if (MAP.toastT > 0) { MAP.toastT -= dt; if (state === 'pick' || state === 'relocmap') drawMap(); }
   if (state === 'pick') return;
   if (state === 'deploying') { let done = true; MAP.anim.forEach(d => { d.k += dt / 2.2; if (d.k < 1) done = false; }); drawMap(); if (done) finishDeploy(); return; }
