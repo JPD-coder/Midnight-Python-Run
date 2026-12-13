@@ -70,6 +70,11 @@ body.portrait #mapLegend b{width:100%;text-align:center;margin:0}
 #title .panel .row button{min-height:40px!important}
 }
 </style>
+<style id="choose-right">
+#choose{left:auto!important;right:max(18px,env(safe-area-inset-right))!important;top:auto!important;bottom:max(14px,env(safe-area-inset-bottom))!important;transform:none!important;flex-direction:column!important;gap:12px!important}
+#choose button{width:min(230px,28vw)!important;padding:6px 8px!important;gap:0!important}#choose button b{font-size:20px!important}#choose{gap:8px!important}
+#capInfo{right:auto!important;left:max(12px,env(safe-area-inset-left))!important;top:max(78px,calc(env(safe-area-inset-top) + 70px))!important;bottom:auto!important;width:min(200px,24vw)!important;font-size:10.5px!important;padding:8px 10px!important;gap:4px!important}#capInfo b{font-size:12px}
+</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -420,6 +425,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=104g"></script>
+<script type="module" src="game.js?v=108g"></script>
 </body>
 </html>
