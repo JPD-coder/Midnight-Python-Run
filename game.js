@@ -831,7 +831,7 @@ function setCapStep(n) {
   CAP.step = n; CAP.phase = 0; CAP.st = STAGE_T[n] || 0; [swipe, bull, $('pithN'), $('hMark'), meter, $('choose'), $('capInfo'), tgt, dot, bAct].forEach(e => e.classList.add('hidden')); capImg.style.display = 'none'; showX(false);
   const scope = n === 1 && CAP.mode === 'shoot'; $('scope').classList.toggle('hidden', !scope); fp.classList.toggle('hidden', n === 0 || scope);
   camera.fov = n === 0 ? 15 : scope ? 9 : 62; camera.updateProjectionMatrix();
-  showHunter(n === 0); if (n === 0) { $('missN').textContent = ''; $('choose').classList.remove('hidden'); $('capStep').innerHTML = 'Python confirmed!<small>Shoot it, or grab it by hand for +25</small>'; $('capBar').style.width = '100%'; let seen = false; try { seen = localStorage.getItem('mpr-capinfo') === '1'; } catch (e) {} if (!seen && !G.capInfo) { G.capInfo = true; $('capInfo').classList.remove('hidden'); } }
+  showHunter(n === 0); if (n === 0) { $('missN').textContent = ''; $('choose').classList.remove('hidden'); $('capStep').innerHTML = 'Python confirmed!<small>Shoot it, or grab it by hand for +25</small>'; $('capBar').style.width = '100%'; let seen = false; try { seen = localStorage.getItem('mpr-capinfo-v2') === '1'; } catch (e) {} if (!seen && !G.capInfo) { G.capInfo = true; $('capInfo').classList.remove('hidden'); } }
   if (n === 1) { tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); updMiss();
     if (CAP.mode === 'shoot') { bAct.textContent = 'FIRE'; tgt.className = 'scopering'; $('capStep').innerHTML = 'Line up the shot<small>Tap FIRE when the target is centered on its head</small>'; }
     else { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = ''; fpBg.style.objectPosition = '50% 55%'; fpBg.src = 'img/cap-ready.webp?v=19'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; bAct.textContent = 'GRAB'; tgt.className = ''; $('capStep').innerHTML = 'Grab it<small>Tap GRAB when the target is centered on its head</small>'; } }
@@ -860,12 +860,12 @@ function miss(t) { CAP.misses++; updMiss(); flashCap(t + (CAP.misses < 2 ? ' One
 function capTap(e) { /* taps on the scene do nothing; use the buttons */ }
 function flashCap(t) { $('capRes').innerHTML = '<small>' + t + '</small>'; clearTimeout(CAP.fT); CAP.fT = setTimeout(() => { if (CAP && !CAP.done) $('capRes').innerHTML = ''; }, 1300); }
 function chooseMode(m) { if (!CAP || CAP.step !== 0) return; CAP.mode = m; audioInit(); sfx.tick(); setCapStep(1); }
-$('bShoot').addEventListener('click', () => chooseMode('shoot')); $('bGrab').addEventListener('click', () => chooseMode('grab')); $('bInfoOk').addEventListener('click', () => { $('capInfo').classList.add('hidden'); try { localStorage.setItem('mpr-capinfo', '1'); } catch (e) {} });
+$('bShoot').addEventListener('click', () => chooseMode('shoot')); $('bGrab').addEventListener('click', () => chooseMode('grab')); $('bInfoOk').addEventListener('click', () => { $('capInfo').classList.add('hidden'); try { localStorage.setItem('mpr-capinfo-v2', '1'); } catch (e) {} });
 bAct.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); act(); });
 function updateCapture(dt) {
   if (CAP.done) { CAP.endT -= dt; if (CAP.endT <= 0) { restoreSightLine(); if (CAP.sy) { CAP.sy.tufts.forEach(t => t.visible = true); CAP.sy.spr.visible = true; } if (CAP.rifle && CAP.rifle.spr) scene.remove(CAP.rifle.spr); if (CAP.rifle && CAP.rifle.shadow) scene.remove(CAP.rifle.shadow); vehVis(true); if (FX.near) FX.near.visible = true; camera.fov = 62; camera.updateProjectionMatrix(); $('scope').classList.add('hidden'); show('cap', false); show('hud'); $('touch').style.display = 'flex'; setGear('D'); head.intensity = 5.5; state = 'race'; CAP = null; G.penaltyT = 0; } return; }
   CAP.phase += dt; const p = CAP.phase, r = CAP.rifle, W = innerWidth, H = innerHeight, ph = (CAP.t0 = (CAP.t0 || 0) + dt);
-  if (r && r.spr) { const sp = r.spr; sp.position.copy(r.base).addScaledVector(r.R, Math.sin(ph * .5) * .14); sp.position.y = Math.sin(ph * 1.1) * .035; sp.material.rotation = 0; if (r.dead) placeEyes(); }
+  if (r && r.spr) { const sp = r.spr; sp.position.copy(r.base); sp.position.y = 0; sp.material.rotation = 0; if (r.dead) placeEyes(); }
   if (CAP.step === 0) return;
   if (CAP.busy && CAP.step <= 2) { if (CAP.mode === 'shoot' && CAP.step === 1) placeDotShoot(); return; }
   CAP.st -= dt; $('capBar').style.width = clamp(CAP.st / STAGE_T[CAP.step] * 100, 0, 100) + '%';
