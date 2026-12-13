@@ -175,8 +175,8 @@ const BILLS = [];
 function buildBillboards() {
   const m = TEX['mascot'].image, wm = TEX['wordmark'].image;
   const face = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#050505'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f5a623'; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
-    try { g.drawImage(m, 40, 56, 400, 400); g.fillStyle = '#f4f1ea'; g.beginPath(); g.roundRect ? g.roundRect(462, 96, 536, 182, 22) : g.rect(462, 96, 536, 182); g.fill(); g.drawImage(wm, 470, 110, 520, 154); } catch (e) { }
-    g.fillStyle = '#fff'; g.font = '800 46px Inter,Arial'; g.fillText('Smart Decoy Bunny', 482, 340); g.fillStyle = '#9fc6ff'; g.font = '700 34px Inter,Arial'; g.fillText('AI python removal system', 482, 396); g.fillStyle = '#f5a623'; g.font = '800 34px Inter,Arial'; g.fillText('rewyld.com', 482, 452); });
+    g.fillStyle = '#f4f1ea'; g.beginPath(); g.roundRect ? g.roundRect(112, 70, 800, 270, 30) : g.rect(112, 70, 800, 270); g.fill(); try { g.drawImage(wm, 132, 92, 760, 225); } catch (e) { }
+    g.fillStyle = '#ffffff'; g.font = '900 64px Inter,Arial'; g.textAlign = 'center'; g.fillText('www.rewyld.com', w / 2, 436); });
   const info = canvasTex(512, 96, (g, w, h) => { g.fillStyle = '#3ddc84'; g.beginPath(); g.roundRect ? g.roundRect(4, 4, w - 8, h - 8, 40) : g.rect(4, 4, w - 8, h - 8); g.fill(); g.fillStyle = '#062'; g.font = '900 44px Inter,Arial'; g.textAlign = 'center'; g.fillText('👆 TAP FOR MORE INFO', w / 2, 64); });
   const post = new THREE.MeshStandardMaterial({ color: 0x222226, roughness: .6, metalness: .5 });
   const ad = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#13020c'; g.lineWidth = 14; g.strokeRect(12, 12, w - 24, h - 24); g.textAlign = 'center';
@@ -196,21 +196,20 @@ function buildBillboards() {
     const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && b.kind === 'a') location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else window.open('https://www.rewyld.com', '_blank', 'noopener'); } }); })();
 const ITEMS = [];
 function buildItems() {
-  const logo = TEX['mascot'].image; const tex = canvasTex(256, 256, (g, w) => { g.fillStyle = '#0134ab'; g.fillRect(0, 0, w, w); g.fillStyle = '#e8741e'; for (let i = 0; i < 4; i++) { g.save(); g.translate(w / 2, w / 2); g.rotate(i * Math.PI / 2); g.beginPath(); g.moveTo(-w / 2, -w / 2); g.lineTo(-w / 2 + 70, -w / 2); g.lineTo(-w / 2, -w / 2 + 70); g.fill(); g.restore(); }
-    g.strokeStyle = '#e8741e'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, w - 14); try { g.drawImage(logo, 38, 38, 180, 180); } catch (e) { } });
-  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: .95, toneMapped: false }); ITEMS.mat = mat; const geo = new THREE.BoxGeometry(3.4, 3.4, 3.4);
+  const logo = TEX['mascot'].image, mk = (bg, edge) => canvasTex(256, 256, (g, w) => { g.fillStyle = bg; g.fillRect(0, 0, w, w); g.strokeStyle = edge; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, w - 16); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, w / 2, 92, 0, 7); g.fill(); try { g.drawImage(logo, 40, 40, 176, 176); } catch (e) { } });
+  const texB = mk('#0134ab', '#4f7cff'), texO = mk('#e8741e', '#ffb35c');
+  const mat = new THREE.MeshBasicMaterial({ map: texB, transparent: true, opacity: .95, toneMapped: false }), matO = new THREE.MeshBasicMaterial({ map: texO, transparent: true, opacity: .95, toneMapped: false }); ITEMS.mats = [mat, matO]; const geo = new THREE.BoxGeometry(3.4, 3.4, 3.4);
   const spots = []; for (let x = 640; x < W - 100; x += 520) spots.push([x, roadZ(x) + ((x / 240 | 0) % 3 - 1) * 3]);
   for (let z = roadZ(LEV_X) + 450; z < LEV_TOP; z += 700) spots.push([LEV_X, z]);
   const R = rng(77); let n = 0; while (n < 5) { const x = 200 + R() * (W - 400), z = 200 + R() * (H - 400); if (isWater(x, z)) { spots.push([x, z]); n++; } }
-  window.__items = ITEMS; spots.forEach(([x, z]) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, 3.4, z); const g = glow(0xff9a3a, 7); g.position.set(x, 2, z); scene.add(m, g); ITEMS.push({ m, g, x, z, off: 0 }); });
+  spots.forEach(([x, z], i) => { const kind = i % 2 ? 'pts' : 'turbo', m = new THREE.Mesh(geo, kind === 'pts' ? matO : mat); m.position.set(x, 3.4, z); const g = glow(kind === 'pts' ? 0xff9a3a : 0x3d72ff, 7); g.position.set(x, 3.4, z); scene.add(m, g); ITEMS.push({ m, g, x, z, off: 0, kind }); });
 }
-function updateItems(dt, now) { if (!G) return; if (G.boostT > 0) { G.boostT -= dt; } const t = now * .001, fl = Math.sin(t * 9) > 0; if (ITEMS.mat) ITEMS.mat.color.setHex(fl ? 0xffffff : 0x9ab4ff);
+function updateItems(dt, now) { if (!G) return; if (G.boostT > 0) { G.boostT -= dt; } const t = now * .001, fl = Math.sin(t * 9) > 0; if (ITEMS.mats) ITEMS.mats.forEach(m => m.color.setHex(fl ? 0xffffff : 0xaaaaaa));
   const fovT = (G.boostT > 0 ? 70 : 60) + Math.min(14, Math.abs(veh.v) * .22); if (state === 'race' && Math.abs(camera.fov - fovT) > .1) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
   for (const it of ITEMS) { if (it.off > 0) { it.off -= dt; it.m.visible = it.g.visible = it.off <= 0; continue; }
-    it.g.material.color.setHex(fl ? 0xff9a3a : 0x3d72ff); it.m.rotation.set(t * .7, t * 1.3, 0); it.m.position.y = 3.4 + Math.sin(t * 2 + it.x) * .4; it.g.position.y = it.m.position.y;
+    it.m.rotation.set(t * .7, t * 1.3, 0); it.m.position.y = 3.4 + Math.sin(t * 2 + it.x) * .4; it.g.position.y = it.m.position.y;
     if (state === 'race' && Math.hypot(veh.x - it.x, veh.z - it.z) < 6.5) { it.off = 25; it.m.visible = it.g.visible = false; sfx.good();
-      if (G.alerts.length && G.R() < .5) { G.alerts.forEach(a => a.rem = Math.min(ALERT_T, a.rem + 10)); flashMsg('⏱ +10 seconds on all system timers!', 1.6, '#4da3ff'); }
-      else { G.boostT = 3.2; flashMsg('⚡ TURBO BOOST!', 1.4, '#ffe14d'); } } } }
+      if (it.kind === 'pts') { G.score += 25; flashMsg('+25 points!', 1.3, '#ffb35c'); } else { G.boostT = 3.2; flashMsg('⚡ TURBO BOOST!', 1.4, '#4da3ff'); } } } }
 function buildSky() {
   const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uStorm: { value: 0 } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -288,7 +287,7 @@ const input = { l: 0, r: 0, axis: 0, brake: 0, go: 0, gear: 'D' };
 function newNight(seed) {
   const R = rng(seed); const noise = []; for (let i = 0; i < 5; i++) noise.push({ fx: .0008 + R() * .003, fz: .0008 + R() * .003, p: R() * 6, a: .1 + R() * .12 });
   const storm = R() < .6 ? { t0: NIGHT * (.35 + R() * .25), dur: NIGHT * (.2 + R() * .08) } : null;
-  return { seed, R, noise, storm, t: 0, systems: [], alerts: [], score: 0, caught: 0, looseCaught: 0, lost: 0, reloc: 2, relocs: [], loose: null, nextLoose: 22, wild: [], nextWild: 12, cars: [], nextCar: 20, frogs: [], penaltyT: 0, msgT: 0, lastAlertT: -10, firstForced: false };
+  return { drones: 0, seed, R, noise, storm, t: 0, systems: [], alerts: [], score: 0, caught: 0, looseCaught: 0, lost: 0, reloc: 2, relocs: [], loose: null, nextLoose: 22, wild: [], nextWild: 12, cars: [], nextCar: 20, frogs: [], penaltyT: 0, msgT: 0, lastAlertT: -10, firstForced: false };
 }
 function nightNoise(x, z) { let n = 1; for (const q of G.noise) n += q.a * Math.sin(x * q.fx + q.p) * Math.cos(z * q.fz - q.p); return n; }
 const trueA = (x, z) => (.08 + riskAt(x, z)) * nightNoise(x, z);
@@ -355,7 +354,7 @@ function newAlert(sy) { if (G.alerts.length >= 3) return; G.alerts.push({ sy, re
 /* ============ map screen ============ */
 const mapc = $('mapc'), mctx = mapc.getContext('2d');
 const MAP = { mode: 'pick', spots: [], timer: 90, sel: null, target: null, toast: '', toastT: 0, anim: null };
-function mapGeom() { const w = mapc.clientWidth, h = mapc.clientHeight, ar = W / H; let mw = Math.max(w, h * ar), mh = mw / ar; const ex = mw - w, ey = mh - h; MAP.px = clamp(MAP.px || 0, -ex / 2, ex / 2); MAP.py = clamp(MAP.py || 0, -ey / 2, ey / 2); const ox = (w - mw) / 2 + MAP.px, oy = (h - mh) / 2 + MAP.py;
+function mapGeom() { const w = mapc.clientWidth, h = mapc.clientHeight, ar = W / H; let mw = w, mh = mw / ar; if (mh > h) { mh = h; mw = mh * ar; } const ox = (w - mw) / 2, oy = (h - mh) / 2;
   return { w, h, ox, oy, mw, mh, X: x => ox + (1 - x / W) * mw, Y: z => oy + (1 - z / H) * mh, x: px => (1 - (px - ox) / mw) * W, z: py => (1 - (py - oy) / mh) * H }; }
 function drawMap() {
   const dpr = Math.min(devicePixelRatio || 1, 2), w = mapc.clientWidth, h = mapc.clientHeight; if (mapc.width !== (w * dpr | 0) || mapc.height !== (h * dpr | 0)) { mapc.width = w * dpr | 0; mapc.height = h * dpr | 0; }
@@ -367,8 +366,11 @@ function drawMap() {
   g.font = '800 11px Inter'; g.textAlign = 'center';
   const tag = (t, x, y, c = '#fff') => { const tw = g.measureText(t).width + 10; g.fillStyle = 'rgba(10,2,8,.75)'; g.fillRect(x - tw / 2, y - 9, tw, 16); g.fillStyle = c; g.fillText(t, x, y + 3); };
   tag('Dirt road', M.X(1500), M.Y(roadZ(1500)) + 18, '#e8cf9a'); tag('Levee road', M.X(LEV_X), M.Y(1900), '#e8cf9a');
-  g.font = '800 11px Inter'; tag('Rewyld Station', M.X(360), M.Y(roadZ(360) - 60), '#f5a623'); tag('Open water · airboat only', M.X(2500), M.Y(2700), '#9fc6ff'); 
+  { const sx = M.X(360), sy = M.Y(roadZ(360) - 45); g.fillStyle = '#e8741e'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx - 11, sy + 8); g.lineTo(sx - 11, sy - 3); g.lineTo(sx, sy - 12); g.lineTo(sx + 11, sy - 3); g.lineTo(sx + 11, sy + 8); g.closePath(); g.fill(); g.stroke(); }
+  g.font = '800 11px Inter'; tag('Rewyld Station', M.X(360) - 20, M.Y(roadZ(360) - 45) - 22, '#f5a623'); tag('Open water · airboat only', M.X(2500), M.Y(2700), '#9fc6ff'); 
   
+  { const band = M.ox, side = band >= 150, mc = document.querySelector('#map .mcard'), mb = document.querySelector('#map .mbtns'), lg = $('mapLegend'); document.getElementById('map').classList.toggle('bands', side);
+    if (side) { const bw = Math.min(band - 16, 360) + 'px'; mc.style.width = bw; mb.style.width = bw; lg.style.width = bw; } else { mc.style.width = mb.style.width = lg.style.width = ''; } }
   const list = MAP.mode === 'pick' ? MAP.spots : G.systems;
   list.forEach((p, i) => { const x = M.X(p.x), y = M.Y(p.z), sel = MAP.mode === 'reloc' && MAP.sel === p; g.beginPath(); g.arc(x, y, sel ? 12 : 10, 0, 7); g.fillStyle = sel ? '#3ddc84' : '#13020c'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = sel ? '#fff' : '#f5f5f5'; g.stroke(); g.fillStyle = sel ? '#03210f' : '#fff'; g.font = '900 11px Inter'; g.textBaseline = 'middle'; g.fillText(String(p.n || i + 1), x, y + .5); g.textBaseline = 'alphabetic'; });
   if (MAP.mode === 'reloc' && MAP.sel && MAP.target) { const x = M.X(MAP.target.x), y = M.Y(MAP.target.z); g.strokeStyle = '#3ddc84'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(M.X(MAP.sel.x), M.Y(MAP.sel.z)); g.lineTo(x, y); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(x, y, 10, 0, 7); g.lineWidth = 3; g.stroke(); }
@@ -379,10 +381,11 @@ function drawMap() {
 }
 function drawVeh(g, x, y, h, s) { g.save(); g.translate(x, y); g.rotate(-h); g.fillStyle = veh === boat ? '#6fb4ff' : '#f5a623'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -8 * s); g.lineTo(5.5 * s, 6 * s); g.lineTo(-5.5 * s, 6 * s); g.closePath(); g.fill(); g.stroke(); g.restore(); }
 (() => { let d = null; mapc.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, px: MAP.px || 0, py: MAP.py || 0, moved: false, id: e.pointerId }; try { mapc.setPointerCapture(e.pointerId); } catch (_) { } });
-  mapc.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.moved && Math.hypot(dx, dy) > 9) d.moved = true; if (d.moved) { MAP.px = d.px + dx; MAP.py = d.py + dy; drawMap(); } });
+  mapc.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) d.moved = true; });
   mapc.addEventListener('pointerup', e => { if (!d || e.pointerId !== d.id) return; const t = d; d = null; if (!t.moved) mapTap(e); }); mapc.addEventListener('pointercancel', () => d = null); })();
 function mapTap(e) {
   if (MAP.anim) return; const r = mapc.getBoundingClientRect(), M = mapGeom(), px = e.clientX - r.left, py = e.clientY - r.top, x = M.x(px), z = M.z(py);
+  if (px < M.ox || px > M.ox + M.mw || py < M.oy || py > M.oy + M.mh) return;
   if (MAP.mode === 'pick') { const hit = MAP.spots.findIndex(p => Math.hypot(M.X(p.x) - px, M.Y(p.z) - py) < 14);
     if (hit >= 0) MAP.spots.splice(hit, 1); else if (MAP.spots.length < NSYS) { const bad = validSpot(x, z); if (bad) { MAP.toast = bad; MAP.toastT = 1.6; } else MAP.spots.push({ x, z }); } MAP.spots.forEach((p, i) => p.n = i + 1); }
   else { const hit = G.systems.find(p => Math.hypot(M.X(p.x) - px, M.Y(p.z) - py) < 14 && p.online); if (hit) { MAP.sel = hit; MAP.target = null; } else if (MAP.sel) { const bad = validSpot(x, z); if (bad) { MAP.toast = bad; MAP.toastT = 1.6; } else MAP.target = { x, z }; } }
@@ -405,8 +408,8 @@ function clockStr(t) { const m = 20 * 60 + t / NIGHT * 9 * 60, hh = Math.floor(m
 function startPractice() { MODE = 'practice'; NIGHT = 480; beginNight((Math.random() * 1e9) | 0); }
 function startChallenge() { if (!getProfile()) return openSignup(); MODE = 'challenge'; NIGHT = 3600; const d = new Date(); beginNight(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); }
 function beginNight(seed) {
-  audioInit(); G = newNight(seed); MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
-  $('mapTitle').textContent = 'Python Predictor Map'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b>. Drag to move the map.'; MAP.px = 0; MAP.py = 0; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
+  audioInit(); if (DRONE) { scene.remove(DRONE.sp, DRONE.lamp); DRONE = null; } G = newNight(seed); G.drones = MODE === 'challenge' ? 4 : 1; MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
+  $('mapTitle').textContent = 'Python Predictor Map'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b>. Drones launch from Rewyld Station.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
   $('forecast').textContent = G.storm ? 'Forecast: storm around ' + clockStr(G.storm.t0) : 'Forecast: clear night';
   show('title', false); show('map'); state = 'pick'; requestAnimationFrame(() => { drawMap(); updMapUI(); });
 }
@@ -474,7 +477,7 @@ const pyLen = R => +(6 + Math.pow(R(), 1.6) * 12).toFixed(1);
 function drive(v, dt, vmax, grip, steerRate) {
   if (G.boostT > 0) { vmax *= 1.3; if (input.go && input.gear === 'D') v.v += 22 * dt; }
   const locked = G.penaltyT > 0, steerIn = locked ? 0 : clamp(input.l - input.r + (isFinite(input.axis) ? input.axis : 0), -1, 1); v.steer = lerp(v.steer, steerIn, clamp(dt * 8, 0, 1));
-  if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 30 : v.v < 30 ? 26 : 15) * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (v === boat ? 5 : 3) * dt);
+  if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 30 : v.v < 30 ? 26 : 15) * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (input.go ? 3 : 24) * dt);
   if (v.v > vmax) v.v = Math.max(vmax, v.v - 22 * dt); v.v = Math.max(v.v, -8);
   const rate = steerRate * clamp(Math.abs(v.v) / 9, 0, 1) * (1 - .45 * Math.abs(v.v) / 42) * grip; v.h += v.steer * rate * dt * Math.sign(v.v || 1);
   if (!isFinite(v.h)) v.h = 0; if (!isFinite(v.v)) v.v = 0; if (!isFinite(v.steer)) v.steer = 0; const nx = v.x + Math.sin(v.h) * v.v * dt, nz = v.z + Math.cos(v.h) * v.v * dt; return { nx, nz };
@@ -494,10 +497,10 @@ function updateRace(dt) {
   if (!G.firstForced && t > 16) { G.firstForced = true; if (!G.alerts.length) forceBestAlert(); }
   if (t - G.lastAlertT > 30 && G.alerts.length === 0) forceBestAlert();
   const lockedNow = G.penaltyT > 0;
-  { let near = null; for (const a of G.alerts) { const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (d < 26 + veh.v * veh.v / 110 && (!near || d < near.d)) near = { a, d }; }
+  { let near = null; for (const a of G.alerts) { if (a.drone) continue; const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (d < 26 + veh.v * veh.v / 110 && (!near || d < near.d)) near = { a, d }; }
     if (near && !lockedNow) { veh.v -= Math.sign(veh.v) * Math.min(Math.abs(veh.v), 60 * dt); if (!G.autoT || G.t - G.autoT > 3) { G.autoT = G.t; flashMsg('Python confirmed · stopping at System ' + near.a.sy.n, 1.2, '#3ddc84'); } } }
-  for (const a of G.alerts) { a.rem -= dt; a.dist = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (a.dist < 32 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'sys', a }); return; } }
-  G.alerts = G.alerts.filter(a => { if (a.rem <= 0) { a.sy.lostN++; G.lost++; flashMsg('System ' + a.sy.n + ': python got away', 1.6, '#ff8a8a'); sfx.bad(); return false; } return true; });
+  for (const a of G.alerts) { a.rem -= dt; a.dist = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (!a.drone && a.dist < 32 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'sys', a }); return; } }
+  G.alerts.forEach(a => { if (a.drone) a.rem = Math.max(a.rem, 1); }); G.alerts = G.alerts.filter(a => { if (a.rem <= 0) { a.sy.lostN++; G.lost++; flashMsg('System ' + a.sy.n + ': python got away', 1.6, '#ff8a8a'); sfx.bad(); return false; } return true; });
   for (const sy of G.systems) { sy.flooded = !!storming && sy.low; if (sy.flooded) sy.everFlooded = true; }
   // loose pythons (road for truck, water for airboat)
   G.nextLoose -= dt;
@@ -507,7 +510,7 @@ function updateRace(dt) {
     if (dist < 8 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'loose', p }); return; }
     if (p.life <= 0 || p.life2 <= 0) { scene.remove(p.mesh); G.loose = null; if (p.seen) flashMsg('It slithered into the sawgrass', 1.3, '#ffcf8a'); } }
   // wildlife and cars
-  G.nextWild -= dt; if (G.nextWild <= 0) { const fx = Math.sin(veh.h), fz = Math.cos(veh.h), x = veh.x + fx * (130 + G.R() * 80), z = veh.z + fz * (130 + G.R() * 80); if (veh === truck && x > 40 && x < W - 40) { if (truckOK(x, z)) spawnWild(x, z, false); } else if (veh === boat && boatOK(x, z)) spawnWild(x, z, true); G.nextWild = 15 + G.R() * 10; }
+  G.nextWild -= dt; if (G.nextWild <= 0) { const fx = Math.sin(veh.h), fz = Math.cos(veh.h), x = veh.x + fx * (130 + G.R() * 80), z = veh.z + fz * (130 + G.R() * 80); if (veh === truck && x > 40 && x < W - 40) { if (truckOK(x, z)) spawnWild(x, z, false); } else if (veh === boat && boatOK(x, z)) spawnWild(x, z, true); G.nextWild = 30; }
   for (const w of G.wild) { w.x += w.dx * dt; w.z += w.dz * dt; if (!w.warned && Math.hypot(veh.x - w.x, veh.z - w.z) < 150) { w.warned = true; flashMsg((WILD_ICON[w.kind] || '') + ' ' + w.name[0].toUpperCase() + w.name.slice(1) + ' ahead!', 1.3, '#ffcf8a'); } w.spr.position.set(w.x, w.water ? .05 : 0, w.z); w.t -= dt;
     if (Math.hypot(veh.x - w.x, veh.z - w.z) < w.r && Math.abs(veh.v) > 4) { hitPenalty(0, w.name); w.dead = true; } if (w.t <= 0) w.dead = true; }
   G.wild = G.wild.filter(w => { if (w.dead) scene.remove(w.spr); return !w.dead; });
@@ -554,6 +557,19 @@ function updateStorm(dt, on) {
 
 /* ============ capture ============ */
 let CAP = null; const capImg = $('capImg'), swipe = $('swipe'), fp = $('fp'), fpSnake = $('fpSnake'), fpBg = $('fpBg'), hands = $('hands'), meter = $('meter'), bull = $('bull');
+/* ---- drone launch: capture the furthest lit system automatically ---- */
+let DRONE = null;
+function droneTarget() { if (!G || G.alerts.length < 3) return null; let best = null; for (const a of G.alerts) { if (a.drone) continue; const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (!best || d > best.d) best = { a, d }; } return best; }
+function updDroneBtn() { const b = $('bDrone'); if (!b || !G) return; const t = droneTarget(), txt = '🛸 Launch Drone (' + G.drones + ')'; if (b.textContent !== txt) b.textContent = txt; b.disabled = !(G.drones > 0 && t && !DRONE); }
+$('bDrone').onclick = () => { const t = droneTarget(); if (!t || G.drones <= 0 || DRONE || state !== 'race') return; state = 'paused'; $('dqTxt').textContent = 'Send a drone to System ' + t.a.sy.n + ', ' + Math.round(t.d) + ' m away? It captures the python for maximum points. You have ' + G.drones + ' left.'; show('dq'); $('dqGo').onclick = () => { show('dq', false); state = 'race'; launchDrone(t.a); }; $('dqNo').onclick = () => { show('dq', false); state = 'race'; }; };
+function launchDrone(a) { G.drones--; a.drone = true; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['drone-carrying-side'], color: 0xe0dce8, fog: false })); sp.scale.set(6, 5.4, 1); scene.add(sp); const fx = Math.sin(veh.h), fz = Math.cos(veh.h), sx = veh.x - fx * 3, sz = veh.z - fz * 3;
+  DRONE = { a, sp, x: sx, z: sz, y: veh === truck ? 4 : 3, t: 0, phase: 'up', lamp: glow(0x3ddc84, 3) }; sfx.tick(); flashMsg('🛸 Drone launched to System ' + a.sy.n, 1.6, '#3ddc84'); updDroneBtn(); }
+function updateDrone(dt) { const d = DRONE; if (!d) return; d.t += dt; const a = d.a;
+  if (!G.alerts.includes(a)) { scene.remove(d.sp, d.lamp); DRONE = null; return; }
+  if (d.phase === 'up') { d.y += 14 * dt; if (d.y > 45) d.phase = 'fly'; }
+  else if (d.phase === 'fly') { const dx = a.sy.x - d.x, dz = a.sy.z - d.z, L = Math.hypot(dx, dz), st = Math.min(L, 95 * dt); if (L > 1) { d.x += dx / L * st; d.z += dz / L * st; } else d.phase = 'down'; }
+  else if (d.phase === 'down') { d.y -= 18 * dt; if (d.y <= 4) { const pts = 100 + Math.round(ALERT_T * 2) + 25 + 25; G.score += pts; G.caught++; a.sy.caps++; G.alerts = G.alerts.filter(q => q !== a); sfx.good(); flashMsg('🛸 Drone captured the python at System ' + a.sy.n + '! +' + pts, 2.4, '#3ddc84'); scene.remove(d.sp, d.lamp); DRONE = null; updDroneBtn(); return; } }
+  d.sp.position.set(d.x, d.y, d.z); d.lamp.position.set(d.x, d.y - 1.5, d.z); d.sp.material.rotation = Math.sin(d.t * 3) * .04; }
 function startCapture(target) {
   state = 'capture'; veh.v = 0; Object.assign(input, { l: 0, r: 0, brake: 0, go: 0, axis: 0 }); window.__steerMode && __steerMode(); setGear('D'); document.querySelectorAll('#touch button').forEach(b => b.classList.remove('on'));
   CAP = { target, len: target.kind === 'sys' ? target.a.len : target.p.len, step: 0, t: 12, miss: 0, misses: 0, bites: 0, busy: false, phase: 0, done: false, x: 0 };
@@ -698,6 +714,7 @@ function drawHUD(dt) {
   const blink = (performance.now() / 300 | 0) % 2;
   G.systems.forEach(sy => { const a = G.alerts.find(q => q.sy === sy); mx.fillStyle = !sy.online ? '#666' : a ? (blink ? '#3ddc84' : '#0a5') : sy.flooded ? '#9fc6ff' : '#fff'; mx.beginPath(); mx.arc(X(sy.x), Y(sy.z), a ? 5 : 3.4, 0, 7); mx.fill(); if (a) { mx.strokeStyle = '#3ddc84'; mx.lineWidth = 2; mx.beginPath(); mx.arc(X(sy.x), Y(sy.z), 7 + (performance.now() / 90 % 9), 0, 7); mx.stroke(); } mx.font = '800 11px Inter,Arial'; mx.lineWidth = 2.5; mx.strokeStyle = 'rgba(0,0,0,.85)'; mx.strokeText(String(sy.n), X(sy.x) + 4, Y(sy.z) - 3); mx.fillStyle = a ? '#3ddc84' : '#fff'; mx.fillText(String(sy.n), X(sy.x) + 4, Y(sy.z) - 3); });
   if (al.length) { const s0 = al[0].sy; mx.setLineDash([4, 3]); mx.strokeStyle = 'rgba(61,220,132,.9)'; mx.lineWidth = 2; mx.beginPath(); mx.moveTo(X(veh.x), Y(veh.z)); mx.lineTo(X(s0.x), Y(s0.z)); mx.stroke(); mx.setLineDash([]); }
+  if (DRONE) { mx.fillStyle = '#3ddc84'; mx.beginPath(); mx.arc(X(DRONE.x), Y(DRONE.z), 4, 0, 7); mx.fill(); }
   if (G.loose) { mx.fillStyle = '#f5a623'; mx.fillRect(X(G.loose.x) - 2, Y(G.loose.z) - 2, 4, 4); }
   const other = veh === truck ? boat : truck; mx.fillStyle = '#888'; mx.fillRect(X(other.x) - 2, Y(other.z) - 2, 4, 4);
   drawVeh(mx, X(veh.x), Y(veh.z), veh.h, .8);
@@ -731,16 +748,16 @@ function updateLights() {
 }
 
 /* input */
-const keymap = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'brake', ArrowDown: 'brake', KeyS: 'brake', ArrowUp: 'go', KeyW: 'go' };
+const keymap = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'brake', ArrowUp: 'go', KeyW: 'go' };
 addEventListener('keydown', e => {
   if (state === 'capture' && CAP) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); act(); } if (e.code === 'Digit1') chooseMode('shoot'); if (e.code === 'Digit2') chooseMode('grab');  return; }
   if (state === 'race') { if (e.code === 'KeyQ') shift(1); if (e.code === 'KeyZ') shift(-1); if (e.code === 'KeyR') setGear('R'); if (e.code === 'KeyF') setGear('D'); }
   if (state === 'liftoff' && (e.code === 'Space' || e.code === 'Enter')) LIFT.skip = true;
   if (e.code === 'KeyE') doSwitch(); if (e.code === 'KeyP' && (state === 'race' || state === 'paused')) togglePause(); if (e.code === 'KeyM') { audioInit(); setMute(!AU.on); }
-  const k = keymap[e.code]; if (k) { input[k] = 1; e.preventDefault(); }
+  if (state === 'race' && (e.code === 'ArrowDown' || e.code === 'KeyS')) { setGear('R'); input.go = 1; e.preventDefault(); } if (state === 'race' && (e.code === 'ArrowUp' || e.code === 'KeyW')) setGear('D'); const k = keymap[e.code]; if (k) { input[k] = 1; e.preventDefault(); }
 });
-addEventListener('keyup', e => { const k = keymap[e.code]; if (k) input[k] = 0; });
-[['tBrake', 'brake']].forEach(([id, k]) => { const b = $(id), on = v => e => { e.preventDefault(); input[k] = v; b.classList.toggle('on', !!v); if (v) audioInit(); };
+addEventListener('keyup', e => { const k = keymap[e.code]; if (k) input[k] = 0; if (e.code === 'ArrowDown' || e.code === 'KeyS') input.go = 0; });
+[].forEach(([id, k]) => { const b = $(id), on = v => e => { e.preventDefault(); input[k] = v; b.classList.toggle('on', !!v); if (v) audioInit(); };
   b.addEventListener('pointerdown', on(1)); b.addEventListener('pointerup', on(0)); b.addEventListener('pointercancel', on(0)); b.addEventListener('pointerleave', on(0)); });
 const GEARS = ['R', 'D'];
 function setGear(g) { input.gear = g; document.querySelectorAll('#gears .gear').forEach(b => b.classList.toggle('sel', b.dataset.g === g)); }
@@ -748,7 +765,7 @@ function shift(d) { setGear(GEARS[clamp(GEARS.indexOf(input.gear) + d, 0, 1)]); 
 document.querySelectorAll('#gears .gear').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); setGear(b.dataset.g); sfx.tick(); }));
 /* thumbstick: the circle follows your thumb; left/right steers */
 (() => { const pad = $('joy'), kn = $('joyKnob'); let id = null, kx = 0, ky = 0;
-  const set = (x, y) => { kx = x; ky = y; kn.style.transform = `translate(${x}px,${y}px)`; const R = pad.clientWidth * .34; const a = R > 1 ? -x / R : 0; input.axis = isFinite(a) ? clamp(a, -1, 1) : 0; };
+  const set = (x, y) => { kx = x; ky = y; kn.style.transform = `translate(${x}px,${y}px)`; const R = pad.clientWidth * .34; const a = R > 1 ? -x / R : 0; input.axis = isFinite(a) ? clamp(a, -1, 1) : 0; if (id !== null && R > 1) setGear(y > R * .5 ? 'R' : 'D'); };
   const move = e => { if (e.pointerId !== id) return; const r = pad.getBoundingClientRect(), R = r.width * .34; let x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2); const L = Math.hypot(x, y); if (L > R) { x *= R / L; y *= R / L; } set(x, y); };
   pad.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); id = e.pointerId; pad.setPointerCapture(id); pad.classList.add('on'); input.go = 1; move(e); });
   pad.addEventListener('pointermove', move);
@@ -772,7 +789,7 @@ function loop(now) {
   if (G.msgT > 0) { G.msgT -= dt; if (G.msgT <= 0) $('msg').style.opacity = 0; }
   if (state === 'race') updateRace(dt); if (state === 'capture') updateCapture(dt);
   if (state === 'capture' && CAP && CAP.cam) { updateTruckSprite(); updateBoat(dt); updateSystems(now); updateLights(); if (rifleOn() || (CAP.step === 0 && CAP.rifle)) { rifleCamera(now); vehVis(false); } else captureCamera(now); } else { updateCamera(dt, false); updateTruckSprite(); updateBoat(dt); updateSystems(now); updateLights(); }
-  updateFX(dt, now); updateItems(dt, now);
+  updateFX(dt, now); updateItems(dt, now); updateDrone(dt); updDroneBtn();
   if (AU.engG) { AU.engG.gain.value = state === 'race' ? .035 + Math.abs(veh.v) / 40 * .05 : .015; AU.eng.frequency.value = (veh === boat ? 70 : 38) + Math.abs(veh.v) * 2.6 + (input.gear === 'D' ? 10 : 0); }
   render(); if (state === 'race' || state === 'capture' || state === 'paused') drawHUD(dt);
 }
