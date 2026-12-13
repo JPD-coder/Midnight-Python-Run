@@ -17,7 +17,7 @@ const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window
 const W = 4200, H = 3200;                 // world size in meters (x east, z north)
 const GW = 105, GH = 80;                  // predictor grid (40 m cells)
 let NIGHT = 480, MODE = 'practice'; const ALERT_T = 60, NSYS = 10;
-const WORLD_SPEED = 1.52, VMAX_ROAD = 67.1, VMAX_BOAT_GRASS = 55, VMAX_BOAT_WATER = 67.1;
+const WORLD_SPEED = 1.52, VMAX_ROAD = 53.6, VMAX_BOAT_GRASS = 53.6, VMAX_BOAT_WATER = 53.6;
 const LEV_X = 2125, LEV_TOP = 2300;
 const RAMPS = [360, LEV_X - 60, 3700];
 const roadZ = x => 700 + 28 * Math.sin(x / 520 + .4) + 14 * Math.sin(x / 190);
@@ -565,17 +565,17 @@ $('bSwitch').onclick = doSwitch;
 /* ============ race update ============ */
 const pyLen = R => +(6 + Math.pow(R(), 1.6) * 12).toFixed(1);
 function drive(v, dt, vmax, grip, steerRate) {
-  if (G.boostT > 0) { vmax *= 1.3; if (input.go && input.gear === 'D') v.v += 22 * dt; }
-  const locked = G.penaltyT > 0, steerIn = locked ? 0 : clamp(input.l - input.r + (isFinite(input.axis) ? input.axis : 0), -1, 1); v.steer = lerp(v.steer, steerIn, clamp(dt * 8, 0, 1));
+  if (G.boostT > 0) { if (input.go && input.gear === 'D') v.v += 28 * dt; }
+  const locked = G.penaltyT > 0, steerIn = locked ? 0 : clamp(input.l - input.r + (isFinite(input.axis) ? input.axis : 0), -1, 1); v.steer = lerp(v.steer, steerIn, clamp(dt * 12, 0, 1));
   if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 30 : v.v < 30 ? 42 : 30) * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (input.go ? 3 : 24) * dt);
   if (v.v > vmax) v.v = Math.max(vmax, v.v - 22 * dt); v.v = Math.max(v.v, -8);
-  const rate = steerRate * clamp(Math.abs(v.v) / 9, 0, 1) * (1 - .45 * Math.abs(v.v) / 42) * grip; v.h += v.steer * rate * dt * Math.sign(v.v || 1);
+  const sp = Math.abs(v.v), rate = steerRate * 1.35 * Math.max(.55, clamp(sp / 6, 0, 1)) * (1 - .2 * Math.min(sp / 53.6, 1)) * grip; v.h += v.steer * rate * dt * (v.v < -.5 ? -1 : 1);
   if (!isFinite(v.h)) v.h = 0; if (!isFinite(v.v)) v.v = 0; if (!isFinite(v.steer)) v.steer = 0; const nx = v.x + Math.sin(v.h) * v.v * dt * WORLD_SPEED, nz = v.z + Math.cos(v.h) * v.v * dt * WORLD_SPEED; return { nx, nz };
 }
 function updateRace(dt) {
   G.t += dt; const t = G.t, st = G.storm, storming = st && t >= st.t0 && t < st.t0 + st.dur;
   if (G.penaltyT > 0) G.penaltyT -= dt; const grip = storming ? .8 : 1;
-  if (veh === truck) { const paved = onRoad(truck.x, truck.z) || onLevee(truck.x, truck.z) || onStation(truck.x, truck.z), wet = !paved && nearWater(truck.x, truck.z, 14), tmax = paved ? (storming ? 55 : VMAX_ROAD) : wet ? 40 : (storming ? 52 : VMAX_ROAD);
+  if (veh === truck) { const paved = onRoad(truck.x, truck.z) || onLevee(truck.x, truck.z) || onStation(truck.x, truck.z), wet = !paved && nearWater(truck.x, truck.z, 14), tmax = paved ? (storming ? 46 : VMAX_ROAD) : wet ? 36 : (storming ? 44 : 48);
     if (wet && !paved && Math.abs(truck.v) > 6 && (!G.wetT || t - G.wetT > 4)) { G.wetT = t; flashMsg('Soft wet ground · the truck bogs down here', 1.4, '#9fc6ff'); }
     const { nx, nz } = drive(truck, dt, tmax, paved ? grip : grip * .85, 1.9); truck.wph = ((truck.wph || 0) + Math.sign(truck.v) * Math.min(Math.abs(truck.v) * 1.2, 26) * dt + 60) % 60; truck.brakeLight = input.brake && Math.abs(truck.v) > .5;
     if (hitObstacle(truck, nx, nz)) { } else if (truckOK(nx, nz)) { truck.x = nx; truck.z = nz; } else { turnAround(truck); if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Water ahead · the truck gets stuck · switch to the airboat', 1.6, '#9fc6ff'); } } }
@@ -818,7 +818,7 @@ function cleanup() { if (!G) return; G.systems.forEach(s => { scene.remove(s.spr
 const mini = $('mini'), mx = mini.getContext('2d'), arrow = $('nav').querySelector('svg');
 function drawHUD(dt) {
 
-  { const left = Math.max(0, NIGHT - G.t), mm = Math.floor(left / 60), ss = String(Math.floor(left % 60)).padStart(2, '0'); $('score').innerHTML = G.score + `<small>${G.caught} python${G.caught === 1 ? '' : 's'} · ${mm}:${ss} left</small>`; } $('speed').innerHTML = Math.min(G.boostT > 0 ? 190 : 150, Math.round(Math.abs(veh.v) * 2.237)) + '<br><small>mph</small>';
+  { const left = Math.max(0, NIGHT - G.t), mm = Math.floor(left / 60), ss = String(Math.floor(left % 60)).padStart(2, '0'); $('score').innerHTML = G.score + `<small>${G.caught} python${G.caught === 1 ? '' : 's'} · ${mm}:${ss} left</small>`; } $('speed').innerHTML = Math.min(120, Math.round(Math.abs(veh.v) * 2.237)) + '<br><small>mph</small>';
   const al = G.alerts.slice().sort((a, b) => (a.pre > 0) - (b.pre > 0) || a.rem - b.rem);
   $('alerts').innerHTML = al.map(a => a.pre > 0 ? `<div class="al pre"><span class="t">…</span><b>System ${a.sy.n}</b> <span class="d">something near</span></div>` : `<div class="al"><span class="t">${Math.ceil(a.rem)}s</span><svg class="ar" viewBox="0 0 40 40" style="transform:rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#3ddc84" stroke="#062" stroke-width="2"/></svg><b>System ${a.sy.n}</b> <span class="d">${MI(a.dist || 0)}</span></div>`).join('');
   if (false) { const a = al[0]; arrow.style.transform = `rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)`; $('navTxt').textContent = 'System ' + a.sy.n + ' · ' + Math.round(a.dist || 0) + ' m'; $('nav').classList.remove('hidden'); }
@@ -884,7 +884,7 @@ function shift(d) { setGear(GEARS[clamp(GEARS.indexOf(input.gear) + d, 0, 1)]); 
 document.querySelectorAll('#gears .gear').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); setGear(b.dataset.g); sfx.tick(); }));
 /* thumbstick: the circle follows your thumb; left/right steers */
 (() => { const pad = $('joy'), kn = $('joyKnob'); let id = null, kx = 0, ky = 0;
-  const set = (x, y) => { kx = x; ky = y; kn.style.transform = `translate(${x}px,${y}px)`; const R = pad.clientWidth * .34; let a = R > 1 ? -x / R : 0; const dz = .3; a = Math.abs(a) < dz ? 0 : Math.sign(a) * Math.pow((Math.abs(a) - dz) / (1 - dz), 1.5); input.axis = isFinite(a) ? clamp(a, -1, 1) : 0; if (id !== null && R > 1) setGear(y > R * .5 ? 'R' : 'D'); };
+  const set = (x, y) => { kx = x; ky = y; kn.style.transform = `translate(${x}px,${y}px)`; const R = pad.clientWidth * .34; let a = R > 1 ? -x / R : 0; const dz = .16; a = Math.abs(a) < dz ? 0 : Math.sign(a) * Math.pow((Math.abs(a) - dz) / (1 - dz), 1.15); input.axis = isFinite(a) ? clamp(a, -1, 1) : 0; if (id !== null && R > 1) setGear(y > R * .5 ? 'R' : 'D'); };
   const move = e => { if (e.pointerId !== id) return; const r = pad.getBoundingClientRect(), R = r.width * .34; let x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2); const L = Math.hypot(x, y); if (L > R) { x *= R / L; y *= R / L; } set(x, y); };
   pad.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); id = e.pointerId; pad.setPointerCapture(id); pad.classList.add('on'); input.go = 1; move(e); });
   pad.addEventListener('pointermove', move);
