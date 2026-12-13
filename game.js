@@ -17,7 +17,7 @@ const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window
 const W = 4200, H = 3200;                 // world size in meters (x east, z north)
 const GW = 105, GH = 80;                  // predictor grid (40 m cells)
 let NIGHT = 480, MODE = 'practice'; const ALERT_T = 60, NSYS = 10;
-const WORLD_SPEED = 1.9, VMAX_ROAD = 67.1, VMAX_BOAT_GRASS = 55, VMAX_BOAT_WATER = 67.1;
+const WORLD_SPEED = 1.52, VMAX_ROAD = 67.1, VMAX_BOAT_GRASS = 55, VMAX_BOAT_WATER = 67.1;
 const LEV_X = 2125, LEV_TOP = 2300;
 const RAMPS = [360, LEV_X - 60, 3700];
 const roadZ = x => 700 + 28 * Math.sin(x / 520 + .4) + 14 * Math.sin(x / 190);
