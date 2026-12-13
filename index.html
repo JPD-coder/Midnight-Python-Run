@@ -59,6 +59,16 @@ body.portrait #mapLegend{flex-wrap:wrap!important;white-space:normal!important;j
 body.portrait #mapLegend b{width:100%;text-align:center;margin:0}
 </style>
 <style>#bFire.hidden{display:none!important}</style>
+<style id="title-portrait2">
+@media (orientation:portrait){
+#title{background-size:auto calc(100% - 196px)!important;background-position:top center!important;background-color:#06070f!important}
+#title .panel{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;width:min(420px,94vw)!important;bottom:max(12px,env(safe-area-inset-bottom))!important}
+#title .panel .mode{height:52px!important;min-height:52px!important;padding:4px 8px!important}
+#title .panel .mode small{font-size:11px}
+#title .panel .row{grid-column:1 / -1}
+#title .panel .row button{min-height:40px!important}
+}
+</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -409,6 +419,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=102g"></script>
+<script type="module" src="game.js?v=103g"></script>
 </body>
 </html>
