@@ -524,7 +524,7 @@ function updateStorm(dt, on) {
 }
 
 /* ============ capture ============ */
-let CAP = null; const capImg = $('capImg'), swipe = $('swipe'), fp = $('fp'), fpSnake = $('fpSnake'), fpBg = $('fpBg'), hands = $('hands'), meter = $('meter');
+let CAP = null; const capImg = $('capImg'), swipe = $('swipe'), fp = $('fp'), fpSnake = $('fpSnake'), fpBg = $('fpBg'), hands = $('hands'), meter = $('meter'), bull = $('bull');
 function startCapture(target) {
   state = 'capture'; veh.v = 0; Object.assign(input, { l: 0, r: 0, brake: 0 }); setGear('D'); document.querySelectorAll('#touch button').forEach(b => b.classList.remove('on'));
   CAP = { target, len: target.kind === 'sys' ? target.a.len : target.p.len, step: 0, t: 12, miss: 0, misses: 0, bites: 0, busy: false, phase: 0, done: false, x: 0 };
@@ -534,14 +534,17 @@ function startCapture(target) {
   if (CAP.sy) CAP.sy.tufts.forEach(t => { if (t.position.distanceTo(CAP.cam.p) < 3 || t.position.distanceTo(CAP.cam.l) < 1.6) t.visible = false; }); show('hud', false); $('touch').style.display = 'none'; $('msg').style.opacity = 0; head.intensity = 2.6; show('cap'); $('capRes').innerHTML = ''; setCapStep(0);
 }
 function setCapStep(n) {
-  CAP.step = n; CAP.phase = 0; swipe.classList.add('hidden'); capImg.style.display = 'none'; fp.classList.add('hidden');
+  CAP.step = n; CAP.phase = 0; swipe.classList.add('hidden'); bull.classList.add('hidden'); $('pithN').classList.add('hidden'); capImg.style.display = 'none'; fp.classList.add('hidden');
   fp.classList.remove('hidden'); fpBg.className = ''; fpBg.src = n === 2 ? 'img/cap-grab.webp?v=13' : 'img/cap-ready.webp?v=13';
   if (n === 0) { $('capStep').innerHTML = 'Look out!'; meter.classList.add('hidden'); sfx.bad(); }
-  if (n === 1) { meter.classList.remove('hidden'); CAP.m = 0; CAP.md = 1; newZone(); $('capStep').innerHTML = 'Grab it<small>Tap on GREEN. Red gets you bit.</small>'; }
-  if (n === 2) { meter.classList.add('hidden'); fpBg.className = 'grabbed'; swipe.classList.remove('hidden'); swipe.firstChild.style.left = '4px'; $('capStep').innerHTML = 'Got it! Pith and move on<small>Swipe the button to the right (or press →)</small>'; }
+  if (n === 1) { meter.classList.remove('hidden'); CAP.m = 0; newZone(); $('capStep').innerHTML = 'Grab it<small>Tap when the power bar hits GREEN</small>'; }
+  if (n === 2) { meter.classList.add('hidden'); fpBg.className = 'grabbed'; bull.classList.remove('hidden'); CAP.hits = 0; $('pithN').classList.remove('hidden'); $('pithN').textContent = 'Pith: 0 / 2'; $('capStep').innerHTML = 'Got it! Pith the head<small>Tap the bullseye twice</small>'; }
 }
-function newZone() { CAP.g = .22 + Math.random() * .56; CAP.gw = Math.max(.09, .16 - CAP.bites * .02); $('mGreen').style.left = (CAP.g - CAP.gw / 2) * 100 + '%'; $('mGreen').style.width = CAP.gw * 100 + '%'; }
-function capTap() {
+function newZone() { CAP.gw = Math.max(.16, .24 - CAP.bites * .03); CAP.g = .62 + Math.random() * .14; const lo = CAP.g - CAP.gw / 2, hi = CAP.g + CAP.gw / 2; $('mGreen').style.left = lo * 100 + '%'; $('mGreen').style.width = CAP.gw * 100 + '%'; $('mRed2').style.left = Math.min(1, hi) * 100 + '%'; }
+function headXY() { const W = innerWidth, H = innerHeight, iw = 1671, ih = 941, k = Math.max(W / iw, H / ih) * 1.02, ox = (W - iw * k) * .5, oy = (H - ih * k) * .55; return [ox + .475 * iw * k, oy + .215 * ih * k]; }
+function capTap(e) {
+  if (CAP && !CAP.done && CAP.step === 2) { const r = bull.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, ok = !e || e.clientX == null || Math.hypot(e.clientX - cx, e.clientY - cy) < r.width * .75;
+    if (ok) { CAP.hits++; bull.classList.remove('hit'); void bull.offsetWidth; bull.classList.add('hit'); sfx.thud(); const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .3; setTimeout(() => { fl.style.transition = 'opacity .3s'; fl.style.opacity = 0; }, 60); $('pithN').textContent = 'Pith: ' + CAP.hits + ' / 2'; if (CAP.hits >= 2) setTimeout(() => CAP && !CAP.done && capEnd(true), 250); } else { CAP.misses++; sfx.bad(); flashCap('Missed · tap the bullseye'); } return; }
   if (!CAP || CAP.done || CAP.step !== 1 || CAP.busy) return;
   if (Math.abs(CAP.m - CAP.g) <= CAP.gw / 2) { CAP.busy = true; fpBg.className = 'reach'; sfx.thud(); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; setCapStep(2); } }, 320); }
   else { CAP.busy = true; CAP.bites++; CAP.misses++; CAP.t -= 2; fpBg.className = 'reach'; setTimeout(() => { if (!CAP) return; fpBg.className = 'bite'; const fl = $('flash'); fl.style.background = '#c00'; fl.style.transition = 'none'; fl.style.opacity = .5; setTimeout(() => { fl.style.transition = 'opacity .4s'; fl.style.opacity = 0; setTimeout(() => fl.style.background = '', 400); }, 80); sfx.bad(); flashCap('Bit! −2 s · wait for green'); }, 160);
@@ -553,16 +556,17 @@ function updateCapture(dt) {
   CAP.phase += dt; const p = CAP.phase;
   if (CAP.step === 0) { if (p > .5 && !CAP.struck) { CAP.struck = true; fpBg.className = 'bite'; sfx.thud(); } if (p > 1.3) setCapStep(1); return; }
   CAP.t -= dt; $('capBar').style.width = clamp(CAP.t / 12 * 100, 0, 100) + '%'; if (CAP.t <= 0) return capEnd(false, 'Out of time, it escaped');
-  if (CAP.step === 1) { if (!CAP.busy) { const sp = .85 + CAP.bites * .25; CAP.m += CAP.md * sp * dt; if (CAP.m > 1) { CAP.m = 1; CAP.md = -1; } if (CAP.m < 0) { CAP.m = 0; CAP.md = 1; } }
-    $('mNeedle').style.left = CAP.m * 100 + '%'; if (!fpBg.className) fpBg.style.transform = `scale(${1.03 + Math.sin(p * 1.1) * .015}) translate(${Math.sin(p * .8) * .6}%, ${Math.sin(p * 1.9) * .4}%)`; }
+  if (CAP.step === 1) { if (!CAP.busy) { const sp = .55 + CAP.bites * .12; CAP.m += sp * dt; if (CAP.m > 1.08) CAP.m = 0; }
+    const mm = Math.min(CAP.m, 1); $('mNeedle').style.left = mm * 100 + '%'; $('mNeedle').style.height = mm * 100 + '%'; $('mFill').style.width = (1 - mm) * 100 + '%'; if (!fpBg.className) fpBg.style.transform = `scale(${1.03 + Math.sin(p * 1.1) * .015}) translate(${Math.sin(p * .8) * .6}%, ${Math.sin(p * 1.9) * .4}%)`; }
+  if (CAP.step === 2) { const [hx, hy] = headXY(); bull.style.left = hx + Math.sin(p * 1.3) * 40 + 'px'; bull.style.top = Math.max(hy, 118) + Math.sin(p * 1.9) * 18 + 'px'; }
 }
 function capEnd(ok, why) {
-  CAP.done = true; CAP.endT = ok ? 2 : 1.6; swipe.classList.add('hidden'); fp.classList.add('hidden'); capImg.style.display = ''; const tg = CAP.target, sys = tg.kind === 'sys';
+  CAP.done = true; CAP.endT = ok ? 2 : 1.6; swipe.classList.add('hidden'); bull.classList.add('hidden'); $('pithN').classList.add('hidden'); fp.classList.add('hidden'); capImg.style.display = ''; const tg = CAP.target, sys = tg.kind === 'sys';
   if (ok) { const speed = sys ? Math.round(tg.a.rem * 2) : 0, clean = CAP.bites === 0 ? 25 : 0, pts = 100 + Math.round(CAP.len * 10) + speed + clean; G.score += pts; G.caught++; if (sys) tg.a.sy.caps++; else G.looseCaught++;
     capImg.src = veh === boat ? 'img/py-bagged-boat.webp?v=13' : 'img/py-bagged.webp?v=13'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Python bagged!'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${clean ? ' · clean capture +25' : ''}</small>`; sfx.good(); }
   else { if (sys) tg.a.sy.lostN++; G.lost++; $('capStep').innerHTML = why; $('capRes').innerHTML = '<small>No points this time</small>'; sfx.bad(); }
 }
-$('cap').addEventListener('pointerdown', e => { if (!CAP) return; if (CAP.step === 2) { CAP.swX = e.clientX; CAP.swOn = true; return; } capTap(); });
+$('cap').addEventListener('pointerdown', e => { if (!CAP) return; capTap(e); });
 addEventListener('pointermove', e => { if (!CAP || CAP.step !== 2 || !CAP.swOn || CAP.done) return; const r = swipe.getBoundingClientRect(), dx = clamp(e.clientX - CAP.swX, 0, r.width - 48); swipe.firstChild.style.left = 4 + dx + 'px'; if (dx > (r.width - 48) * .85) capEnd(true); });
 addEventListener('pointerup', () => { if (CAP && CAP.step === 2 && !CAP.done) { CAP.swOn = false; swipe.firstChild.style.left = '4px'; } });
 
@@ -637,7 +641,7 @@ function updateLights() {
 /* input */
 const keymap = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'brake', ArrowDown: 'brake', KeyS: 'brake', ArrowUp: 'go', KeyW: 'go' };
 addEventListener('keydown', e => {
-  if (state === 'capture' && CAP) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); capTap(); } if (CAP.step === 2 && (e.code === 'ArrowRight' || e.code === 'KeyS')) capEnd(true); return; }
+  if (state === 'capture' && CAP) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); capTap(); }  return; }
   if (state === 'race') { if (e.code === 'KeyQ') shift(1); if (e.code === 'KeyZ') shift(-1); if (e.code === 'KeyR') setGear('R'); if (e.code === 'KeyF') setGear('D'); }
   if (state === 'liftoff' && (e.code === 'Space' || e.code === 'Enter')) LIFT.skip = true;
   if (e.code === 'KeyE') doSwitch(); if (e.code === 'KeyP' && (state === 'race' || state === 'paused')) togglePause(); if (e.code === 'KeyM') { audioInit(); setMute(!AU.on); }

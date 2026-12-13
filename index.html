@@ -68,7 +68,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
     <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your HPRS python removal systems (Smart Decoy Bunny traps).</li>
     <li><b>Watch the lights.</b> Blue: waiting. Red: you are close. Flashing green: the AI camera has confirmed a python. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
     <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. Tap “Switch to airboat” (or press E) any time to go anywhere, water included.</li>
-    <li><b>Capture.</b> The python rears up and strikes. Your hands are ready: a meter slides back and forth, so tap when it’s on green to grab it. Tap on red and you get bit (−2 seconds; 3 bites and it escapes). Then swipe to pith and get back on the road. You have 12 seconds.</li>
+    <li><b>Capture.</b> The python rears up and strikes. Then a power bar sweeps up from left to right: tap when it’s in the green to grab the snake. Tap too early (orange or red) or past the green and you get bit (−2 seconds; 3 bites and it escapes). Once you have it, a bullseye floats over its head: tap it twice to pith, and you’re back on the road. You have 12 seconds.</li>
     <li><b>Loose pythons</b> appear on land and in the water between alerts. Stop on one to catch it.</li>
     <li><b>Wildlife</b> crosses your path: gators, bears, panthers, turtles and otters. Hit one and you stop dead.</li>
     <li><b>Storms</b> roll in some nights. Rain slows you down, and systems in low, wet ground flood and go quiet until it passes.</li>
@@ -151,17 +151,17 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #touch{position:fixed;inset:auto 0 0 0;display:none;justify-content:space-between;align-items:flex-end;padding:0 max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:11;pointer-events:none}
 #touch .grp{display:flex;gap:14px;pointer-events:auto;align-items:flex-end}
 #col{display:flex;flex-direction:column;gap:7px;width:118px}
-#col #bPause{min-height:34px;font-size:12px;padding:0}
-#col #bSwitch{min-height:46px;font-size:13px;padding:0 6px;line-height:1.1}
+#col #bPause{min-height:34px;font-size:12px;padding:0;background:#0134ab;border:2px solid #4f7cff;color:#fff}
+#col #bSwitch{min-height:46px;font-size:13px;padding:0 6px;line-height:1.1;background:#0134ab;border:2px solid #4f7cff;color:#fff}
 #gears{display:flex;flex-direction:column;gap:6px}
 #gears button{height:50px;min-height:50px;border-radius:14px;padding:0;font-size:17px;font-weight:900;touch-action:none}
-#gears .gear{background:rgba(12,6,10,.75);border:2px solid rgba(255,255,255,.25);color:rgba(255,255,255,.6)}
-#gears .gear.sel{background:var(--or);border-color:#ffc56a;color:#1b0a00;box-shadow:0 0 14px rgba(245,166,35,.55)}
-#tBrake{color:#fff;background:rgba(255,70,70,.35);border:2px solid rgba(255,120,120,.65)}
+#gears .gear{background:#0134ab;border:2px solid #3a63d6;color:rgba(255,255,255,.55)}
+#gears .gear.sel{background:#1a52e0;border:3px solid #fff;color:#fff;box-shadow:0 0 16px rgba(79,124,255,.85)}
+#tBrake{color:#fff;background:#0134ab;border:2px solid #3a63d6}
 #tGo{color:#06210f;background:linear-gradient(#5ff09a,#22b45e);border:2px solid #9dffc4;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 #touch button.on{filter:brightness(1.3);transform:scale(.96)}
-#joy{position:relative;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06) 40%,rgba(255,255,255,.16));border:2px solid rgba(255,255,255,.3);touch-action:none}
-#joy:before{content:"";position:absolute;inset:44%;border-radius:50%;background:rgba(255,255,255,.18)}
+#joy{position:relative;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffb54a,#e8741e 60%,#b5520c);border:3px solid #ffd08a;box-shadow:0 4px 14px rgba(0,0,0,.5);touch-action:none}
+#joy:before{content:"";position:absolute;inset:30%;border-radius:50%;background:rgba(0,0,0,.18)}
 #joyKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7dffb0,#1fae58);display:grid;place-items:center;font-weight:900;font-size:15px;color:#05240f;box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 -3px 6px rgba(0,0,0,.25);pointer-events:none}
 #joy.on{border-color:rgba(61,220,132,.9);box-shadow:0 0 18px rgba(61,220,132,.5)}
 @media (max-height:430px){#col{width:104px;gap:5px}#col #bPause{min-height:28px}#col #bSwitch{min-height:38px;font-size:12px}#gears{gap:4px}#gears button{height:42px;min-height:42px;font-size:15px}#joy{width:96px;height:96px}#joyKnob{width:42px;height:42px;margin:-21px 0 0 -21px}}
@@ -205,11 +205,18 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 @keyframes bob{to{margin-bottom:-1.6vh}}
 #hands.lunge .hl{transform:translate(22vw,-30vh) rotate(24deg) scale(.62)}#hands.lunge .hr{transform:translate(-22vw,-30vh) rotate(-24deg) scale(.62)}
 #hands.recoil .hl{transform:translate(-4vw,16vh) rotate(-6deg)}#hands.recoil .hr{transform:translate(4vw,16vh) rotate(6deg)}
-#meter{position:absolute;left:50%;bottom:max(5vh,20px);width:min(480px,40vw);transform:translateX(-50%);height:46px;z-index:2}
-#meter .track{position:absolute;inset:8px 0;border-radius:15px;background:linear-gradient(90deg,#c41d1d,#e04a1d 30%,#e04a1d 70%,#c41d1d);border:3px solid rgba(255,255,255,.75);overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.6)}
-#mGreen{position:absolute;top:0;bottom:0;background:#2fdc6e;box-shadow:0 0 16px #2fdc6e;border-left:3px solid #fff;border-right:3px solid #fff}
-#mNeedle{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#fff;border-radius:4px;box-shadow:0 0 10px #000}
-#meter span{position:absolute;top:-24px;left:0;right:0;text-align:center;font-size:13px;font-weight:800;text-shadow:0 2px 6px #000}#meter em{color:#3ddc84;font-style:normal}
+#meter{position:absolute;left:50%;bottom:max(4vh,16px);width:min(480px,46vw);transform:translateX(-50%);height:min(120px,22vh);z-index:2}
+#meter .track{position:absolute;inset:0;clip-path:polygon(0 100%,100% 0,100% 100%);background:linear-gradient(90deg,#c41d1d,#e0601d 40%,#f2b61d 58%)}
+#mGreen{position:absolute;top:0;bottom:0;background:#2fdc6e;box-shadow:0 0 16px #2fdc6e}
+#mRed2{position:absolute;top:0;bottom:0;right:0;background:#c41d1d}
+#mFill{position:absolute;top:0;bottom:0;right:0;background:rgba(0,0,0,.62)}
+#mNeedle{position:absolute;bottom:0;width:6px;margin-left:-3px;background:#fff;border-radius:3px;box-shadow:0 0 10px #000}
+#meter .edge{position:absolute;inset:0;clip-path:polygon(0 100%,100% 0,100% 100%,0 100%);outline:none}
+#meter span{position:absolute;top:-6px;left:0;text-align:left;font-size:14px;font-weight:900;text-shadow:0 2px 6px #000}#meter em{color:#3ddc84;font-style:normal}
+#bull{position:absolute;width:min(110px,20vh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+#bull.hit{animation:bhit .25s}
+@keyframes bhit{50%{transform:translate(-50%,-50%) scale(.7)}}
+#pithN{position:absolute;left:50%;bottom:max(5vh,20px);transform:translateX(-50%);font-weight:900;font-size:20px;text-shadow:0 2px 8px #000;z-index:2}
 #capRes{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));font-weight:900;font-size:22px;text-align:center}
 #capRes small{display:block;font-size:13px;color:var(--dim);font-weight:600}
 </style>
@@ -223,7 +230,9 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
   </div>
   <div id="capRes"></div>
   <div id="fp" class="hidden"><img id="fpBg" alt=""><img id="fpSnake" alt="" style="display:none">
-    <div id="meter" class="hidden"><div class="track"><i id="mGreen"></i></div><b id="mNeedle"></b><span>Tap on <em>GREEN</em></span></div>
+    <div id="meter" class="hidden"><div class="track"><i id="mGreen"></i><i id="mRed2"></i><i id="mFill"></i></div><b id="mNeedle"></b><span>Tap on <em>GREEN</em></span></div>
+    <svg id="bull" class="hidden" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="5"/><circle cx="50" cy="50" r="31" fill="none" stroke="#ff3b3b" stroke-width="7"/><circle cx="50" cy="50" r="15" fill="#ff3b3b" stroke="#fff" stroke-width="4"/><path d="M50 0v18M50 82v18M0 50h18M82 50h18" stroke="#fff" stroke-width="4"/></svg>
+    <div id="pithN" class="hidden"></div>
     <div id="hands" style="display:none"></div>
   </div>
 </div>
@@ -258,6 +267,6 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=14"></script>
+<script type="module" src="game.js?v=15"></script>
 </body>
 </html>
