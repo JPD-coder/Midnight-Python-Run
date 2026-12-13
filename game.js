@@ -23,7 +23,7 @@ const RAMPS = [360, LEV_X - 60, 3700];
 const roadZ = x => 700 + 28 * Math.sin(x / 520 + .4) + 14 * Math.sin(x / 190);
 const roadDZ = x => 28 / 520 * Math.cos(x / 520 + .4) + 14 / 190 * Math.cos(x / 190);
 const LANDMARKS = [{ x: 360, z: roadZ(360) - 40, name: 'Rewyld Home Base' }, { x: 1250, z: roadZ(1250) - 30, name: 'Shark Valley' }, { x: LEV_X, z: 1700, name: 'Levee road' }, { x: 3300, z: roadZ(3300) - 30, name: 'Fifty Mile Bend' }];
-let RISK = null; const OBST = []; let MAPSRC = null; // Uint8 grid
+let RISK = null; const OBST = []; let MAPSRC = null, MAPBASE = null; // Uint8 grid
 
 /* ============ terrain queries ============ */
 function cell(x, z) { const i = clamp(Math.floor((1 - x / W) * GW), 0, GW - 1), j = clamp(Math.floor((1 - z / H) * GH), 0, GH - 1); return RISK[j * GW + i]; }
@@ -415,9 +415,10 @@ function buildTerrainMap() { const S = 8, w = GW * S, h = GH * S, c = document.c
   g.strokeStyle = 'rgba(160,210,220,.12)'; for (let i = 0; i < 900; i++) { const x = rnd() * w, y = rnd() * h, k = ((y / S | 0) * GW + (x / S | 0)); if (RISK[k] !== 0) continue; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6 + rnd() * 10, y); g.stroke(); }
   // lily pads / marsh flecks near water
   for (let i = 0; i < 700; i++) { const x = rnd() * w, y = rnd() * h, k = ((y / S | 0) * GW + (x / S | 0)); if (RISK[k] !== 0) continue; g.fillStyle = 'rgba(90,130,70,.55)'; g.beginPath(); g.arc(x, y, 1.5 + rnd() * 2, 0, 7); g.fill(); }
+  MAPBASE = document.createElement('canvas'); MAPBASE.width = w; MAPBASE.height = h; MAPBASE.getContext('2d').drawImage(c, 0, 0);
   // probability pockets (top tiers only)
-  const land = []; for (let i = 0; i < GW * GH; i++) if (RISK[i] > 0) land.push(RISK[i]); land.sort((a, b) => b - a); const q = f => land[Math.min(land.length - 1, Math.floor(land.length * f))] || 255, t1 = q(.10), t2 = q(.25), t3 = q(.50);
-  const hm = small(v => v === 0 ? [0, 0, 0, 0] : v >= t1 ? [232, 52, 42, 255] : v >= t2 ? [236, 128, 40, 215] : [0, 0, 0, 0]);
+  const land = []; for (let i = 0; i < GW * GH; i++) if (RISK[i] > 0) land.push(RISK[i]); land.sort((a, b) => b - a); const q = f => land[Math.min(land.length - 1, Math.floor(land.length * f))] || 255, t1 = q(.10), t2 = q(.25), t3 = q(.50), t4 = q(.75);
+  const hm = small(v => v === 0 ? [0, 0, 0, 0] : v >= t1 ? [232, 52, 42, 255] : v >= t2 ? [236, 128, 40, 215] : v >= t3 ? [226, 206, 70, 140] : v >= t4 ? [52, 132, 210, 120] : [0, 0, 0, 0]);
   const hl = document.createElement('canvas'); hl.width = w; hl.height = h; const hg = hl.getContext('2d'); hg.filter = 'blur(6px)'; hg.drawImage(hm, 0, 0, w, h); hg.filter = 'none';
   g.globalAlpha = .82; g.drawImage(hl, 0, 0); g.globalAlpha = 1;
   return c; }
@@ -574,9 +575,9 @@ function updateRace(dt) {
   if (veh === truck) { const paved = onRoad(truck.x, truck.z) || onLevee(truck.x, truck.z) || onStation(truck.x, truck.z), wet = !paved && nearWater(truck.x, truck.z, 14), tmax = paved ? (storming ? 55 : VMAX_ROAD) : wet ? 40 : (storming ? 52 : VMAX_ROAD);
     if (wet && !paved && Math.abs(truck.v) > 6 && (!G.wetT || t - G.wetT > 4)) { G.wetT = t; flashMsg('Soft wet ground · the truck bogs down here', 1.4, '#9fc6ff'); }
     const { nx, nz } = drive(truck, dt, tmax, paved ? grip : grip * .85, 1.9); truck.wph = ((truck.wph || 0) + Math.sign(truck.v) * Math.min(Math.abs(truck.v) * 1.2, 26) * dt + 60) % 60; truck.brakeLight = input.brake && Math.abs(truck.v) > .5;
-    if (hitObstacle(truck, nx, nz)) { } else if (truckOK(nx, nz)) { truck.x = nx; truck.z = nz; } else { truck.v *= .3; if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Water ahead · the truck gets stuck · switch to the airboat', 1.6, '#9fc6ff'); } } }
+    if (hitObstacle(truck, nx, nz)) { } else if (truckOK(nx, nz)) { truck.x = nx; truck.z = nz; } else { turnAround(truck); if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Water ahead · the truck gets stuck · switch to the airboat', 1.6, '#9fc6ff'); } } }
   else { const water = isWater(boat.x, boat.z) || inCanal(boat.x, boat.z); const hard = onRoad(boat.x, boat.z) || onLevee(boat.x, boat.z) || onStation(boat.x, boat.z); const { nx, nz } = drive(boat, dt, VMAX_BOAT_WATER, grip * .9, 1.6);
-    if (hitObstacle(boat, nx, nz)) { } else if (boatOK(nx, nz)) { boat.x = nx; boat.z = nz; } else { boat.v *= .2; if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Edge of Assigned Territory', 1.3, '#9fc6ff'); } } }
+    if (hitObstacle(boat, nx, nz)) { } else if (boatOK(nx, nz)) { boat.x = nx; boat.z = nz; } else { turnAround(boat); if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Edge of Assigned Territory', 1.3, '#9fc6ff'); } } }
   if (switchCool > 0) switchCool -= dt; $('bSwitch').classList.toggle('hidden', !!LOC.boatOnly);
   // alerts
   if (t - G.lastAlertT > 14) for (const sy of G.systems) { if (G.alerts.some(a => a.sy === sy)) continue; if (G.R() < sysRate(sy, t) * dt) { newAlert(sy); break; } }
@@ -611,6 +612,7 @@ function updateRace(dt) {
   updateRelocs(dt); updateStorm(dt, storming); if (t >= NIGHT) endNight();
 }
 function forceBestAlert() { const free = G.systems.filter(s => s.online && !s.flooded && !G.alerts.some(a => a.sy === s)); if (!free.length) return; let tot = 0; free.forEach(s => tot += trueA(s.x, s.z)); let r = G.R() * tot; for (const s of free) { r -= trueA(s.x, s.z); if (r <= 0) return newAlert(s); } newAlert(free[0]); }
+function turnAround(v) { const edge = v.x < 90 || v.x > W - 90 || v.z < 90 || v.z > H - 90; let h = edge ? Math.atan2(W / 2 - v.x, H / 2 - v.z) : v.h + Math.PI; v.h = h; v.steer = 0; v.v = Math.min(Math.abs(v.v), 10) * .6; const ok = v === boat ? boatOK : truckOK; for (let k = 1; k <= 6; k++) { const x = v.x + Math.sin(h) * k * 3, z = v.z + Math.cos(h) * k * 3; if (ok(x, z)) { v.x = x; v.z = z; break; } } }
 function hitObstacle(v, nx, nz) { for (const o of OBST) { const dx = nx - o.x, dz = nz - o.z; if (Math.abs(dx) > o.r + 1.5 || Math.abs(dz) > o.r + 1.5) continue; const d = Math.hypot(dx, dz); if (d < o.r + 1.2) { const d0 = Math.hypot(v.x - o.x, v.z - o.z); if (d0 > d || d0 < .01) { if (Math.abs(v.v) > 4 && (!G.treeT || G.t - G.treeT > 1)) { G.treeT = G.t; hitPenalty(0, o.what); } else v.v = 0; const ux = (v.x - o.x) / (d0 || 1), uz = (v.z - o.z) / (d0 || 1); v.x = o.x + ux * (o.r + 2.4); v.z = o.z + uz * (o.r + 2.4); return true; } } } return false; }
 function hitPenalty(sec, what) { G.penaltyT = .6; veh.v = 0; setGear('D'); sfx.thud(); }
 const BIGWILD = ['alligator', 'black-bear', 'florida-panther'];
@@ -821,8 +823,8 @@ function drawHUD(dt) {
   else $('nav').classList.add('hidden');
   const near = al.some(a => a.dist < 35 && Math.abs(veh.v) >= 4.5) || (G.loose && Math.hypot(veh.x - G.loose.x, veh.z - G.loose.z) < 22 && Math.abs(veh.v) >= 4.5); $('hint').style.opacity = near ? 1 : 0;
   // minimap
-  const w = mini.clientWidth, h = mini.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2); if (mini.width !== (w * dpr | 0)) { mini.width = w * dpr | 0; mini.height = h * dpr | 0; }
-  mx.setTransform(dpr, 0, 0, dpr, 0, 0); mx.globalAlpha = .85; mx.drawImage(MAPSRC || MAPIMG, 0, 0, w, h); mx.globalAlpha = 1; const X = x => (1 - x / W) * w, Y = z => (1 - z / H) * h;
+  const w = mini.clientWidth, h = mini.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2); if (mini.width !== (w * dpr | 0) || mini.height !== (h * dpr | 0)) { mini.width = w * dpr | 0; mini.height = h * dpr | 0; }
+  mx.setTransform(dpr, 0, 0, dpr, 0, 0); mx.globalAlpha = .85; mx.drawImage(MAPBASE || MAPSRC || MAPIMG, 0, 0, w, h); mx.globalAlpha = 1; const X = x => (1 - x / W) * w, Y = z => (1 - z / H) * h;
   mx.strokeStyle = LOC.road ? '#d8b878' : 'rgba(0,0,0,0)'; mx.lineWidth = 1.5; mx.beginPath(); for (let x = 0; x <= W; x += 100) x ? mx.lineTo(X(x), Y(roadZ(x))) : mx.moveTo(X(x), Y(roadZ(x))); mx.stroke(); if (!LOC.levee) mx.strokeStyle = 'rgba(0,0,0,0)'; mx.beginPath(); mx.moveTo(X(LEV_X), Y(roadZ(LEV_X))); mx.lineTo(X(LEV_X), Y(LEV_TOP)); mx.stroke();
   const blink = (performance.now() / 300 | 0) % 2;
   G.systems.forEach(sy => { const a = G.alerts.find(q => q.sy === sy); mx.fillStyle = !sy.online ? '#666' : a ? (blink ? '#3ddc84' : '#0a5') : sy.flooded ? '#9fc6ff' : '#fff'; mx.beginPath(); mx.arc(X(sy.x), Y(sy.z), a ? 5 : 3.4, 0, 7); if (sy.broken) mx.fillStyle = '#ff5050'; mx.fill(); if (a) { mx.strokeStyle = '#3ddc84'; mx.lineWidth = 2; mx.beginPath(); mx.arc(X(sy.x), Y(sy.z), 7 + (performance.now() / 90 % 9), 0, 7); mx.stroke(); } mx.font = '800 11px Inter,Arial'; mx.lineWidth = 2.5; mx.strokeStyle = 'rgba(0,0,0,.85)'; mx.strokeText(String(sy.n), X(sy.x) + 4, Y(sy.z) - 3); mx.fillStyle = a ? '#3ddc84' : '#fff'; mx.fillText(String(sy.n), X(sy.x) + 4, Y(sy.z) - 3); });
