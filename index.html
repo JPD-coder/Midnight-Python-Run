@@ -67,7 +67,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
   <ol>
     <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your HPRS python removal systems (Smart Decoy Bunny traps).</li>
     <li><b>Watch the lights.</b> Blue: waiting. Red: you are close. Flashing green: the AI camera has confirmed a python. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
-    <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. Tap “Switch to airboat” (or press E) any time to go anywhere, water included.</li>
+    <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
     <li><b>Capture.</b> Look through your rifle scope from 24 meters; the scope fills the whole screen. The python weaves side to side and ducks into the grass, and your aim drifts as you breathe. Drag to aim (holding your finger down steadies the scope) and tap <b>FIRE</b> when the crosshair is on its head. You have 3 rounds and 12 seconds. A head shot flashes its eyes to <b>X X</b>. Then secure it and pith: a bullseye drifts around, so tap when it crosses the green mark on the head, twice within 10 seconds. If the pith clock runs out you still bag it, but for half points.</li>
     <li><b>Loose pythons</b> appear on land and in the water between alerts. Stop on one to catch it.</li>
     <li><b>Wildlife</b> crosses your path: gators, bears, panthers, turtles and otters. Hit one and you stop dead.</li>
@@ -79,9 +79,9 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
         <li><b>+25 clean capture</b> if you never miss a shot</li>
       </ul>
       Example: a python at a system with 30 seconds left and no misses = 100 + 60 + 25 = <b>185</b>. Running out of time during the pith halves the points. Pythons that get away score nothing. Your best score is saved on this device.</li>
-    <li><b>? boxes</b> float over the roads, the levee and open water, Mario Kart style. Drive through one for a <b>turbo boost</b> (up to about 124 mph for 3 seconds) or <b>+10 seconds</b> on every active alert. Each box comes back after 25 seconds.</li>
+    <li><b>Rewyld bonus boxes</b> (flashing blue and orange with the bunny logo) float over the roads, the levee and open water, Mario Kart style. Drive through one for a <b>turbo boost</b> (up to about 170 mph for 3 seconds) or <b>+10 seconds on all system timers</b>. Each box comes back after 25 seconds.</li>
   </ol>
-  <p style="color:var(--dim);margin:0 0 14px"><b style="color:var(--ink)">Controls:</b> tap D or R, then hold the green GO stick to drive. The longer you hold it, the faster you go (up to 99 mph on roads and open water). Push it left or right to steer, and hold BRAKE to slow down. When you reach a flashing green system, the vehicle stops on its own. Tap a Rewyld billboard to learn more, or an Advertise Here billboard to email about advertising. Keyboard: up arrow GO, down arrow or Space brake, left/right steer, Q/Z switch D and R, E switch vehicles, P pause.</p>
+  <p style="color:var(--dim);margin:0 0 14px"><b style="color:var(--ink)">Controls:</b> tap D or R, then hold the green GO stick to drive. The longer you hold it, the faster you go (up to 130 mph on roads and open water). Push it left or right to steer, and hold BRAKE to slow down. When you reach a flashing green system, the vehicle stops on its own. Tap a Rewyld billboard to learn more, or an Advertise Here billboard to email about advertising. Keyboard: up arrow GO, down arrow or Space brake, left/right steer, Q/Z switch D and R, E switch vehicles, P pause.</p>
   <button id="bHowClose" class="btn-or">Got it</button>
 </div></div>
 
@@ -171,7 +171,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 <div id="touch">
 <div></div>
 <div class="grp"><div id="joy" aria-label="Steering"><i class="au"></i><i class="ad"></i><i class="al2"></i><i class="ar2"></i><div id="joyKnob">GO</div></div>
-<div id="col"><button id="bSwitch" class="hidden">Switch to airboat</button>
+<div id="col"><button id="bSwitch" class="hidden">Switch Vehicles</button>
 <div id="gears"><button class="gear sel" data-g="D" aria-label="Drive">D</button><button class="gear" data-g="R" aria-label="Reverse">R</button><button id="tBrake" aria-label="Brake">BRAKE</button></div></div></div>
 </div>
 
@@ -285,6 +285,6 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=26"></script>
+<script type="module" src="game.js?v=27"></script>
 </body>
 </html>

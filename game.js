@@ -17,7 +17,7 @@ const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window
 const W = 4200, H = 3200;                 // world size in meters (x east, z north)
 const GW = 105, GH = 80;                  // predictor grid (40 m cells)
 const NIGHT = 480, ALERT_T = 60, NSYS = 10;
-const VMAX_ROAD = 44.4, VMAX_BOAT_GRASS = 40, VMAX_BOAT_WATER = 44.4;
+const VMAX_ROAD = 58.2, VMAX_BOAT_GRASS = 51, VMAX_BOAT_WATER = 58.2;
 const LEV_X = 2125, LEV_TOP = 2300;
 const RAMPS = [360, LEV_X - 60, 3700];
 const roadZ = x => 700 + 28 * Math.sin(x / 520 + .4) + 14 * Math.sin(x / 190);
@@ -196,19 +196,20 @@ function buildBillboards() {
     const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && b.kind === 'a') location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else window.open('https://www.rewyld.com', '_blank', 'noopener'); } }); })();
 const ITEMS = [];
 function buildItems() {
-  const tex = canvasTex(128, 128, (g, w) => { const gr = g.createLinearGradient(0, 0, w, w); ['#ff4d4d', '#f5a623', '#ffe14d', '#3ddc84', '#4da3ff', '#b36bff'].forEach((c, i, a) => gr.addColorStop(i / (a.length - 1), c)); g.fillStyle = gr; g.fillRect(0, 0, w, w); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(8, 8, w - 16, w - 16); g.fillStyle = '#fff'; g.strokeStyle = '#13020c'; g.lineWidth = 8; g.font = '900 92px Inter,Arial'; g.textAlign = 'center'; g.strokeText('?', w / 2, 98); g.fillText('?', w / 2, 98); });
-  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: .92, toneMapped: false }), geo = new THREE.BoxGeometry(3.4, 3.4, 3.4);
-  const spots = []; for (let x = 540; x < W - 100; x += 240) spots.push([x, roadZ(x) + ((x / 240 | 0) % 3 - 1) * 3]);
-  for (let z = roadZ(LEV_X) + 200; z < LEV_TOP; z += 300) spots.push([LEV_X, z]);
-  const R = rng(77); let n = 0; while (n < 14) { const x = 200 + R() * (W - 400), z = 200 + R() * (H - 400); if (isWater(x, z)) { spots.push([x, z]); n++; } }
-  window.__items = ITEMS; spots.forEach(([x, z]) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, 3.4, z); const g = glow(0xffffff, 6); g.position.set(x, 2, z); scene.add(m, g); ITEMS.push({ m, g, x, z, off: 0 }); });
+  const logo = TEX['mascot'].image; const tex = canvasTex(256, 256, (g, w) => { g.fillStyle = '#0134ab'; g.fillRect(0, 0, w, w); g.fillStyle = '#e8741e'; for (let i = 0; i < 4; i++) { g.save(); g.translate(w / 2, w / 2); g.rotate(i * Math.PI / 2); g.beginPath(); g.moveTo(-w / 2, -w / 2); g.lineTo(-w / 2 + 70, -w / 2); g.lineTo(-w / 2, -w / 2 + 70); g.fill(); g.restore(); }
+    g.strokeStyle = '#e8741e'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, w - 14); try { g.drawImage(logo, 38, 38, 180, 180); } catch (e) { } });
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: .95, toneMapped: false }); ITEMS.mat = mat; const geo = new THREE.BoxGeometry(3.4, 3.4, 3.4);
+  const spots = []; for (let x = 640; x < W - 100; x += 520) spots.push([x, roadZ(x) + ((x / 240 | 0) % 3 - 1) * 3]);
+  for (let z = roadZ(LEV_X) + 450; z < LEV_TOP; z += 700) spots.push([LEV_X, z]);
+  const R = rng(77); let n = 0; while (n < 5) { const x = 200 + R() * (W - 400), z = 200 + R() * (H - 400); if (isWater(x, z)) { spots.push([x, z]); n++; } }
+  window.__items = ITEMS; spots.forEach(([x, z]) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, 3.4, z); const g = glow(0xff9a3a, 7); g.position.set(x, 2, z); scene.add(m, g); ITEMS.push({ m, g, x, z, off: 0 }); });
 }
-function updateItems(dt, now) { if (!G) return; if (G.boostT > 0) { G.boostT -= dt; } const t = now * .001;
-  const fovT = G.boostT > 0 ? 74 : 62; if (state === 'race' && Math.abs(camera.fov - fovT) > .1) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
+function updateItems(dt, now) { if (!G) return; if (G.boostT > 0) { G.boostT -= dt; } const t = now * .001, fl = Math.sin(t * 9) > 0; if (ITEMS.mat) ITEMS.mat.color.setHex(fl ? 0xffffff : 0x9ab4ff);
+  const fovT = (G.boostT > 0 ? 70 : 60) + Math.min(14, Math.abs(veh.v) * .22); if (state === 'race' && Math.abs(camera.fov - fovT) > .1) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
   for (const it of ITEMS) { if (it.off > 0) { it.off -= dt; it.m.visible = it.g.visible = it.off <= 0; continue; }
-    it.m.rotation.set(t * .7, t * 1.3, 0); it.m.position.y = 3.4 + Math.sin(t * 2 + it.x) * .4; it.g.position.y = it.m.position.y;
+    it.g.material.color.setHex(fl ? 0xff9a3a : 0x3d72ff); it.m.rotation.set(t * .7, t * 1.3, 0); it.m.position.y = 3.4 + Math.sin(t * 2 + it.x) * .4; it.g.position.y = it.m.position.y;
     if (state === 'race' && Math.hypot(veh.x - it.x, veh.z - it.z) < 6.5) { it.off = 25; it.m.visible = it.g.visible = false; sfx.good();
-      if (G.alerts.length && G.R() < .4) { G.alerts.forEach(a => a.rem = Math.min(ALERT_T, a.rem + 10)); flashMsg('⏱ +10 seconds on your alerts!', 1.6, '#4da3ff'); }
+      if (G.alerts.length && G.R() < .5) { G.alerts.forEach(a => a.rem = Math.min(ALERT_T, a.rem + 10)); flashMsg('⏱ +10 seconds on all system timers!', 1.6, '#4da3ff'); }
       else { G.boostT = 3.2; flashMsg('⚡ TURBO BOOST!', 1.4, '#ffe14d'); } } } }
 function buildSky() {
   const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uStorm: { value: 0 } },
@@ -454,16 +455,16 @@ function doSwitch() {
   if (state !== 'race' || switchCool > 0) return; switchCool = 1.2; setGear('D');
   if (veh === truck) { boat.x = truck.x; boat.z = truck.z; boat.h = truck.h; boat.v = 0; truck.v = 0; veh = boat; flashMsg('Airboat · go anywhere in the marsh', 1.6, '#9fc6ff'); }
   else { const p = nearestLandPoint(boat.x, boat.z); truck.x = p.x; truck.z = p.z; truck.h = boat.h; if (p.far) flashMsg('Nearest dry land for the truck', 1.4); truck.v = 0; boat.v = 0; veh = truck; if (!p.far) flashMsg('Truck · fastest on the dirt roads, stays out of the water', 1.6); }
-  $('bSwitch').textContent = veh === truck ? 'Switch to airboat' : 'Switch to truck'; window.__steerMode && __steerMode(); updateCamera(0, true); sfx.tick();
+  $('bSwitch').textContent = 'Switch Vehicles'; window.__steerMode && __steerMode(); updateCamera(0, true); sfx.tick();
 }
 $('bSwitch').onclick = doSwitch;
 
 /* ============ race update ============ */
 const pyLen = R => +(6 + Math.pow(R(), 1.6) * 12).toFixed(1);
 function drive(v, dt, vmax, grip, steerRate) {
-  if (G.boostT > 0) { vmax *= 1.25; if (input.go && input.gear === 'D') v.v += 12 * dt; }
+  if (G.boostT > 0) { vmax *= 1.3; if (input.go && input.gear === 'D') v.v += 22 * dt; }
   const locked = G.penaltyT > 0, steerIn = locked ? 0 : clamp(input.l - input.r + (isFinite(input.axis) ? input.axis : 0), -1, 1); v.steer = lerp(v.steer, steerIn, clamp(dt * 8, 0, 1));
-  if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 26 : v.v < 25 ? 15 : 9) * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (v === boat ? 5 : 3) * dt);
+  if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 30 : v.v < 30 ? 26 : 15) * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (v === boat ? 5 : 3) * dt);
   if (v.v > vmax) v.v = Math.max(vmax, v.v - 22 * dt); v.v = Math.max(v.v, -8);
   const rate = steerRate * clamp(Math.abs(v.v) / 9, 0, 1) * (1 - .45 * Math.abs(v.v) / 42) * grip; v.h += v.steer * rate * dt * Math.sign(v.v || 1);
   if (!isFinite(v.h)) v.h = 0; if (!isFinite(v.v)) v.v = 0; if (!isFinite(v.steer)) v.steer = 0; const nx = v.x + Math.sin(v.h) * v.v * dt, nz = v.z + Math.cos(v.h) * v.v * dt; return { nx, nz };
@@ -471,20 +472,20 @@ function drive(v, dt, vmax, grip, steerRate) {
 function updateRace(dt) {
   G.t += dt; const t = G.t, st = G.storm, storming = st && t >= st.t0 && t < st.t0 + st.dur;
   if (G.penaltyT > 0) G.penaltyT -= dt; const grip = storming ? .8 : 1;
-  if (veh === truck) { const paved = onRoad(truck.x, truck.z) || onLevee(truck.x, truck.z) || onStation(truck.x, truck.z), wet = !paved && nearWater(truck.x, truck.z, 14), tmax = paved ? (storming ? 39 : VMAX_ROAD) : wet ? 18 : (storming ? 31 : 38);
+  if (veh === truck) { const paved = onRoad(truck.x, truck.z) || onLevee(truck.x, truck.z) || onStation(truck.x, truck.z), wet = !paved && nearWater(truck.x, truck.z, 14), tmax = paved ? (storming ? 51 : VMAX_ROAD) : wet ? 26 : (storming ? 42 : 50);
     if (wet && !paved && Math.abs(truck.v) > 6 && (!G.wetT || t - G.wetT > 4)) { G.wetT = t; flashMsg('Soft wet ground · the truck bogs down here', 1.4, '#9fc6ff'); }
     const { nx, nz } = drive(truck, dt, tmax, paved ? grip : grip * .85, 1.9); truck.brakeLight = input.brake && Math.abs(truck.v) > .5;
     if (truckOK(nx, nz)) { truck.x = nx; truck.z = nz; } else { truck.v *= .3; if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Water ahead · the truck gets stuck · switch to the airboat', 1.6, '#9fc6ff'); } } }
-  else { const water = isWater(boat.x, boat.z) || inCanal(boat.x, boat.z); const hard = onRoad(boat.x, boat.z) || onLevee(boat.x, boat.z) || onStation(boat.x, boat.z); const { nx, nz } = drive(boat, dt, water ? VMAX_BOAT_WATER : hard ? 22 : VMAX_BOAT_GRASS, grip * .9, 1.6);
+  else { const water = isWater(boat.x, boat.z) || inCanal(boat.x, boat.z); const hard = onRoad(boat.x, boat.z) || onLevee(boat.x, boat.z) || onStation(boat.x, boat.z); const { nx, nz } = drive(boat, dt, water ? VMAX_BOAT_WATER : hard ? 32 : VMAX_BOAT_GRASS, grip * .9, 1.6);
     if (boatOK(nx, nz)) { boat.x = nx; boat.z = nz; } else { boat.v *= .2; if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Edge of the map', 1.3, '#9fc6ff'); } } }
-  if (switchCool > 0) switchCool -= dt; $('bSwitch').classList.remove('hidden'); $('bSwitch').textContent = veh === truck ? 'Switch to airboat' : 'Switch to truck';
+  if (switchCool > 0) switchCool -= dt; $('bSwitch').classList.remove('hidden'); $('bSwitch').textContent = 'Switch Vehicles';
   // alerts
   for (const sy of G.systems) { if (G.alerts.some(a => a.sy === sy)) continue; if (G.R() < sysRate(sy, t) * dt) newAlert(sy); }
   if (!G.firstForced && t > 16) { G.firstForced = true; if (!G.alerts.length) forceBestAlert(); }
   if (t - G.lastAlertT > 30 && G.alerts.length === 0) forceBestAlert();
   const lockedNow = G.penaltyT > 0;
-  { let near = null; for (const a of G.alerts) { const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (d < 32 && (!near || d < near.d)) near = { a, d }; }
-    if (near && !lockedNow) { veh.v -= Math.sign(veh.v) * Math.min(Math.abs(veh.v), 42 * dt); if (!G.autoT || G.t - G.autoT > 3) { G.autoT = G.t; flashMsg('Python confirmed · stopping at System ' + near.a.sy.n, 1.2, '#3ddc84'); } } }
+  { let near = null; for (const a of G.alerts) { const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (d < 26 + veh.v * veh.v / 110 && (!near || d < near.d)) near = { a, d }; }
+    if (near && !lockedNow) { veh.v -= Math.sign(veh.v) * Math.min(Math.abs(veh.v), 60 * dt); if (!G.autoT || G.t - G.autoT > 3) { G.autoT = G.t; flashMsg('Python confirmed · stopping at System ' + near.a.sy.n, 1.2, '#3ddc84'); } } }
   for (const a of G.alerts) { a.rem -= dt; a.dist = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (a.dist < 32 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'sys', a }); return; } }
   G.alerts = G.alerts.filter(a => { if (a.rem <= 0) { a.sy.lostN++; G.lost++; flashMsg('System ' + a.sy.n + ': python got away', 1.6, '#ff8a8a'); sfx.bad(); return false; } return true; });
   for (const sy of G.systems) { sy.flooded = !!storming && sy.low; if (sy.flooded) sy.everFlooded = true; }
