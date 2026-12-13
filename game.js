@@ -16,7 +16,7 @@ const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window
 /* ============ world constants ============ */
 const W = 4200, H = 3200;                 // world size in meters (x east, z north)
 const GW = 105, GH = 80;                  // predictor grid (40 m cells)
-const NIGHT = 480, ALERT_T = 60, NSYS = 10;
+let NIGHT = 480, MODE = 'practice'; const ALERT_T = 60, NSYS = 10;
 const VMAX_ROAD = 58.2, VMAX_BOAT_GRASS = 51, VMAX_BOAT_WATER = 58.2;
 const LEV_X = 2125, LEV_TOP = 2300;
 const RAMPS = [360, LEV_X - 60, 3700];
@@ -58,7 +58,7 @@ const sfx = {
   thunder() { if (!AU.ctx) return; const c = AU.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = AU.noise; f.type = 'lowpass'; f.frequency.value = 180; g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + 2.6); s.connect(f).connect(g).connect(AU.master); s.start(t); s.stop(t + 2.7); },
   frog() { const f = 1800 + Math.random() * 900; tone(f, .05, 'square', .02); tone(f * .9, .05, 'square', .02, .08); }
 };
-function setMute(on) { AU.on = on; if (AU.master) AU.master.gain.value = on ? .7 : 0; $('bMute').textContent = on ? 'Sound on' : 'Sound off'; }
+function setMute(on) { AU.on = on; if (AU.master) AU.master.gain.value = on ? .7 : 0; $('bMute').textContent = on ? '🔊' : '🔇'; $('bMute').setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); }
 
 /* ============ three setup ============ */
 const canvas = $('gl');
@@ -398,13 +398,15 @@ $('bAuto').onclick = () => { audioInit(); autoPlace(); };
 
 /* ============ flow ============ */
 function clockStr(t) { const m = 20 * 60 + t / NIGHT * 9 * 60, hh = Math.floor(m / 60) % 24, mm = Math.floor(m % 60), h12 = ((hh + 11) % 12) + 1; return h12 + ':' + String(mm).padStart(2, '0') + (hh >= 12 ? ' PM' : ' AM'); }
-function startPractice() {
-  audioInit(); G = newNight((Math.random() * 1e9) | 0); MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
+function startPractice() { MODE = 'practice'; NIGHT = 480; beginNight((Math.random() * 1e9) | 0); }
+function startChallenge() { if (!getProfile()) return openSignup(); MODE = 'challenge'; NIGHT = 3600; const d = new Date(); beginNight(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); }
+function beginNight(seed) {
+  audioInit(); G = newNight(seed); MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
   $('mapTitle').textContent = 'The Python Predictor Map'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' HPRS systems (tap one again to remove it), or tap <b>Auto-place</b> to have them placed for you.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
   $('forecast').textContent = G.storm ? 'Forecast: storm around ' + clockStr(G.storm.t0) : 'Forecast: clear night';
   show('title', false); show('map'); state = 'pick'; requestAnimationFrame(() => { drawMap(); updMapUI(); });
 }
-$('bPractice').onclick = startPractice; $('bHow').onclick = () => show('how'); $('bHowClose').onclick = () => show('how', false);
+$('bPractice').onclick = startPractice; $('bChallenge').onclick = startChallenge; $('bBoard').onclick = () => { show('lb'); renderBoard($('lbList')); }; $('bLbClose').onclick = () => show('lb', false); $('bHow').onclick = () => show('how'); $('bHowClose').onclick = () => show('how', false);
 $('bMute').onclick = () => { audioInit(); setMute(!AU.on); };
 $('bDeploy').onclick = () => { if (MAP.mode === 'pick') beginDeploy(); else confirmReloc(); };
 $('bMapCancel').onclick = () => { show('map', false); state = 'race'; };
@@ -643,20 +645,42 @@ function endNight() {
     if (sy.caps >= 3) hint = 'Strong spot. Keep it.'; else if (sy.lostN > sy.caps) hint = dr > 60 ? 'Pythons came but it’s far from the road. Switch to the airboat sooner.' : 'Pythons came, but you couldn’t get there in 60 seconds.';
     else if (sy.everFlooded && sy.caps === 0) hint = 'Low spot near open water. It flooded in the storm.'; else if (heat < .4) hint = 'Cool spot tonight. Try a red or orange zone.'; else if (sy.near >= 2) hint = 'Too close to other systems, so they shared pythons.'; else hint = 'Average night here.';
     return `<tr><td><b>${sy.n}</b></td><td>${nearestLandmark(sy.x, sy.z)}<br><span style="color:var(--dim)">${zoneName(sy.x, sy.z)}, ${dr} m from a road</span></td><td><span class="heat"><i style="width:${Math.round(heat * 100)}%"></i></span></td><td>${sy.caps}</td><td>${sy.lostN}</td><td class="hint">${hint}</td></tr>`; }).join('');
-  $('repWrap').innerHTML = `<div style="color:var(--dim);font-size:13px">Practice night complete · 5:00 AM</div><h2>${G.caught} python${G.caught === 1 ? '' : 's'} removed</h2>
+  const ch = MODE === 'challenge'; $('repWrap').innerHTML = `<div style="color:var(--dim);font-size:13px">${ch ? '1-Hour Challenge complete' : 'Practice night complete'} · 5:00 AM</div><h2>${G.caught} python${G.caught === 1 ? '' : 's'} removed</h2>
   <div class="big"><div><b>${G.score}</b><span>Score${G.score >= best && G.score > 0 ? ' · new best' : ' · best ' + best}</span></div><div><b>${G.caught - G.looseCaught}</b><span>At your systems</span></div><div><b>${G.looseCaught}</b><span>Loose pythons</span></div><div><b>${G.lost}</b><span>Got away</span></div></div>
-  <h3 style="margin:18px 0 6px">System report card</h3><p style="margin:0 0 8px;color:var(--dim);font-size:13px">Heat is how many pythons actually moved past each spot tonight. Practice scores are not posted to the leaderboard.</p>
+  <h3 style="margin:18px 0 6px">System report card</h3><p style="margin:0 0 8px;color:var(--dim);font-size:13px">Heat is how many pythons actually moved past each spot tonight. ${ch ? '' : 'Practice scores are not posted to the leaderboard.'}</p>${ch ? '<h3 style="margin:18px 0 6px">Leaderboard</h3><div id="repLb" class="lbwrap">Posting your score…</div>' : ''}
   <table><thead><tr><th>#</th><th>Spot</th><th>Heat</th><th>Caught</th><th>Lost</th><th class="hint">Tip</th></tr></thead><tbody>${rows}</tbody></table>
-  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn-or" id="bAgain">Play another practice night</button><button class="btn-ghost" id="bHome">Title screen</button></div>`;
-  show('report'); $('bAgain').onclick = () => { cleanup(); show('report', false); startPractice(); }; $('bHome').onclick = () => { cleanup(); show('report', false); show('title'); state = 'title'; setTitleBg(); };
+  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn-or" id="bAgain">${ch ? 'Play the Challenge again' : 'Play another practice night'}</button><button class="btn-ghost" id="bHome">Title screen</button></div>`;
+  show('report'); $('bAgain').onclick = () => { cleanup(); show('report', false); ch ? startChallenge() : startPractice(); }; if (ch) submitScore(G.score, G.caught).then(() => renderBoard($('repLb'))); $('bHome').onclick = () => { cleanup(); show('report', false); show('title'); state = 'title'; setTitleBg(); };
 }
+/* ============ 1-hour challenge: sign-up and leaderboard ============ */
+const LB = { db: null, uid: null, ready: null };
+LB.ready = (async () => { try { if (!window.claude || !window.claude.use) return; LB.db = await window.claude.use('db'); const u = await window.claude.use('user'); if (u) LB.uid = await u.id(); } catch (e) { } })();
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function getProfile() { try { return JSON.parse(localStorage.getItem('mpr-profile') || 'null'); } catch (e) { return null; } }
+function openSignup() { show('signup'); const p = getProfile() || {}; ['name', 'email', 'phone', 'zip', 'handle'].forEach(k => { $('su_' + k).value = p[k] || ''; }); $('suErr').textContent = ''; }
+$('bSuCancel').onclick = () => show('signup', false);
+$('suForm').onsubmit = async e => { e.preventDefault(); const v = k => $('su_' + k).value.trim(), p = { name: v('name'), email: v('email'), phone: v('phone').replace(/\D/g, ''), zip: v('zip'), handle: v('handle') };
+  const err = !p.name ? 'Enter your name.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email) ? 'Enter a valid email.' : p.phone.length < 10 ? 'Enter a 10-digit phone number.' : !/^\d{5}$/.test(p.zip) ? 'Enter a 5-digit ZIP code.' : !/^[A-Za-z0-9_]{3,16}$/.test(p.handle) ? 'Handle: 3–16 letters, numbers or _.' : !$('su_age').checked ? 'Please confirm you are 13 or older.' : !$('su_ok').checked ? 'Please agree to the terms to play.' : '';
+  if (err) { $('suErr').textContent = err; return; }
+  try { localStorage.setItem('mpr-profile', JSON.stringify(p)); } catch (e) { }
+  $('bSuGo').disabled = true; await LB.ready; try { if (LB.db && LB.uid) await LB.db.doc('signups/' + LB.uid).set({ ...p, marketingOk: !!$('su_mk').checked, at: Date.now() }); } catch (e) { }
+  $('bSuGo').disabled = false; show('signup', false); startChallenge(); };
+function localBoard() { try { return JSON.parse(localStorage.getItem('mpr-lb') || '[]'); } catch (e) { return []; } }
+async function submitScore(score, caught) { const p = getProfile() || { handle: 'Player' }, row = { handle: p.handle, score, caught, day: new Date().toISOString().slice(0, 10), at: Date.now() };
+  try { const b = localBoard(); b.push(row); b.sort((a, c) => c.score - a.score); localStorage.setItem('mpr-lb', JSON.stringify(b.slice(0, 20))); } catch (e) { }
+  await LB.ready; LB.posted = false; try { if (LB.db && LB.uid) { const ref = LB.db.doc('scores/' + LB.uid), snap = await ref.get(); if (!snap.exists || (snap.data().score || 0) < score) await ref.set(row); LB.posted = true; } } catch (e) { LB.posted = false; } }
+async function renderBoard(el) { if (!el) return; el.textContent = 'Loading…'; await LB.ready; let rows = null, online = false;
+  try { if (LB.db) { const snap = await Promise.race([LB.db.collection('scores').orderBy('score', 'desc').limit(20).get(), new Promise((_, r) => setTimeout(() => r(0), 10000))]); rows = snap.docs.map(d => d.data()); online = true; } } catch (e) { rows = null; }
+  if (!rows) rows = localBoard(); const me = (getProfile() || {}).handle;
+  el.innerHTML = rows.length ? `<table class="lb"><thead><tr><th>#</th><th>Handle</th><th>Pythons</th><th>Score</th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.handle === me ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.handle || 'Player')}</td><td>${+r.caught || 0}</td><td><b>${+r.score || 0}</b></td></tr>`).join('')}</tbody></table>` : '<p style="color:var(--dim)">No scores yet. Be the first!</p>';
+  const note = document.createElement('p'); note.style.cssText = 'color:var(--dim);font-size:12px;margin:6px 0 0'; note.textContent = online ? 'Online leaderboard · best score per player' : 'Saved on this device (the online leaderboard isn’t available here)'; el.appendChild(note); }
 function cleanup() { if (!G) return; G.systems.forEach(s => { scene.remove(s.spr, s.led, s.beam, s.lab, s.bat); s.tufts.forEach(t => scene.remove(t)); }); G.wild.forEach(w => scene.remove(w.spr)); G.cars.forEach(c => scene.remove(c.body, c.g1, c.g2)); G.frogs.forEach(f => scene.remove(f)); G.relocs.forEach(r => scene.remove(r.spr)); if (G.loose) scene.remove(G.loose.mesh); stormLevel = 0; }
 
 /* ============ HUD ============ */
 const mini = $('mini'), mx = mini.getContext('2d'), arrow = $('nav').querySelector('svg');
 function drawHUD(dt) {
 
-  $('score').innerHTML = G.score + `<small>${G.caught} python${G.caught === 1 ? '' : 's'}</small>`; $('speed').innerHTML = Math.round(Math.abs(veh.v) * 2.237) + '<br><small>mph</small>';
+  { const left = Math.max(0, NIGHT - G.t), mm = Math.floor(left / 60), ss = String(Math.floor(left % 60)).padStart(2, '0'); $('score').innerHTML = G.score + `<small>${G.caught} python${G.caught === 1 ? '' : 's'} · ${mm}:${ss} left</small>`; } $('speed').innerHTML = Math.round(Math.abs(veh.v) * 2.237) + '<br><small>mph</small>';
   const al = G.alerts.slice().sort((a, b) => a.rem - b.rem);
   $('alerts').innerHTML = al.map(a => `<div class="al"><span class="t">${Math.ceil(a.rem)}s</span><svg class="ar" viewBox="0 0 40 40" style="transform:rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#3ddc84" stroke="#062" stroke-width="2"/></svg><b>System ${a.sy.n}</b> <span class="d">${Math.round(a.dist || 0)} m</span></div>`).join('');
   if (false) { const a = al[0]; arrow.style.transform = `rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)`; $('navTxt').textContent = 'System ' + a.sy.n + ' · ' + Math.round(a.dist || 0) + ' m'; $('nav').classList.remove('hidden'); }

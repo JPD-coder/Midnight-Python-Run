@@ -36,20 +36,20 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 <!-- title -->
 <style>
 #title{background:#05070f center/cover no-repeat}
-#title .panel{position:absolute;left:41.5%;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;width:min(18vw,230px);min-width:150px}
+#title .panel{position:absolute;left:41.5%;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;width:min(22vw,240px);min-width:170px}
 #title .panel button{width:100%}
 #title .mode{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 18px;text-align:left;line-height:1.2;box-shadow:0 6px 22px rgba(0,0,0,.45)}
 #title .mode small{font-weight:600;opacity:.75}
 #title .row{display:flex;gap:8px}
-#title .row button{flex:1;padding:0 4px;font-size:12px;white-space:nowrap;background:rgba(10,8,20,.6)}
+#title .row button{flex:1;padding:0 4px;font-size:12px;white-space:nowrap;background:rgba(10,8,20,.6)}#title .row #bMute{flex:0 0 38px;font-size:16px}
 @media (orientation:portrait){#title .panel{left:max(10px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:min(200px,31vw);min-width:118px}#title .mode{padding:8px 10px}#title .row{flex-direction:column}}
 @media (max-height:500px) and (orientation:landscape){#title .panel button{min-height:38px}#title .mode{padding:6px 12px}}
 </style>
 <div id="title" class="screen">
   <div class="panel">
     <button id="bPractice" class="btn-or mode">Practice<small>8-minute night</small></button>
-    <button class="btn-ghost mode" disabled style="opacity:.7;background:rgba(10,8,20,.6)">Challenge<small>1 hour · coming soon</small></button>
-    <div class="row"><button id="bHow" class="btn-ghost">How to play</button><button id="bMute" class="btn-ghost">Sound on</button></div>
+    <button id="bChallenge" class="btn-ghost mode" style="background:rgba(1,52,171,.85);border-color:#4f7cff">1-Hour Challenge<small>Leaderboard</small></button>
+    <div class="row"><button id="bHow" class="btn-ghost">How to play</button><button id="bBoard" class="btn-ghost">🏆 Leaders</button><button id="bMute" class="btn-ghost" aria-label="Sound on">🔊</button></div>
   </div>
 </div>
 
@@ -65,6 +65,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 <div id="how" class="screen"><div class="card">
   <h2>How to play</h2>
   <ol>
+    <li><b>Two modes.</b> <b>Practice</b> is an 8-minute night with no leaderboard. The <b>1-Hour Challenge</b> is the real game: everyone gets the same night each day, and your best score goes on the online leaderboard under your handle. You sign up once (name, email, phone, ZIP, handle); only the handle is shown.</li>
     <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your HPRS python removal systems (Smart Decoy Bunny traps).</li>
     <li><b>Watch the lights.</b> Blue: waiting. Red: you are close. Flashing green: the AI camera has confirmed a python, and a green Rewyld bunny signal lights up the sky above it. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
     <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
@@ -285,6 +286,15 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 
 <!-- report -->
 <style>
+#signup,#lb{background:rgba(8,1,5,.9);z-index:45;align-items:center;justify-content:center;overflow:auto;padding:12px}
+#signup .card,#lb .card{background:#1d0814;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px 20px;width:min(560px,100%);max-height:100%;overflow:auto}
+#signup h2,#lb h2{margin:0 0 4px;font-size:22px}.dim{color:var(--dim);font-size:13px;margin:0 0 10px}
+#signup .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}#signup label{font-size:12px;font-weight:700;color:#ddd;display:flex;flex-direction:column;gap:3px}
+#signup input:not([type=checkbox]){background:#0b0610;border:1px solid rgba(255,255,255,.25);border-radius:10px;color:#fff;padding:9px 10px;font-size:15px}
+#signup label.ck{flex-direction:row;align-items:center;gap:8px;margin-top:8px;font-weight:600}#signup input[type=checkbox]{width:18px;height:18px}
+#suErr{color:#ff7a7a;font-weight:700;font-size:13px;min-height:18px;margin-top:6px}.btns{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb td{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}table.lb tr.me td{color:#f5a623;font-weight:800}
+@media (max-width:520px){#signup .grid{grid-template-columns:1fr}}
 #report{background:var(--plum);overflow:auto;justify-content:center;z-index:40;touch-action:pan-y}
 #report .wrap{width:min(860px,100%);padding:max(18px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
 #report h2{margin:0;font-size:clamp(26px,4vw,40px);font-weight:900;line-height:1.05}
@@ -300,12 +310,22 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #report .heat i{display:block;height:100%;background:var(--or)}
 @media(max-width:600px){#report .big{grid-template-columns:repeat(2,minmax(0,1fr))}#report td.hint{display:none}}
 </style>
+<div id="signup" class="screen"><form id="suForm" class="card" autocomplete="on">
+  <h2>Join the 1-Hour Challenge</h2><p class="dim">Sign up once to post your score on the leaderboard. Only your handle is shown publicly.</p>
+  <div class="grid"><label>Name<input id="su_name" autocomplete="name" maxlength="60"></label><label>Leaderboard handle<input id="su_handle" maxlength="16" placeholder="GladesHunter"></label>
+  <label>Email<input id="su_email" type="email" autocomplete="email" maxlength="100"></label><label>Phone<input id="su_phone" type="tel" autocomplete="tel" maxlength="20"></label>
+  <label>ZIP code<input id="su_zip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></label></div>
+  <label class="ck"><input type="checkbox" id="su_age"> I’m 13 or older</label>
+  <label class="ck"><input type="checkbox" id="su_ok"> I agree that Rewyld stores this information to run the contest and leaderboard</label>
+  <label class="ck"><input type="checkbox" id="su_mk"> Send me Rewyld news and offers (optional)</label>
+  <div id="suErr"></div><div class="btns"><button type="button" id="bSuCancel" class="btn-ghost">Cancel</button><button id="bSuGo" class="btn-or">Start the Challenge</button></div></form></div>
+<div id="lb" class="screen"><div class="card"><h2>Leaderboard</h2><p class="dim">1-Hour Challenge · best score per player</p><div id="lbList" class="lbwrap"></div><div class="btns"><button id="bLbClose" class="btn-or">Close</button></div></div></div>
 <div id="report" class="screen"><div class="wrap" id="repWrap"></div></div>
 
 <!-- rotate hint -->
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=33"></script>
+<script type="module" src="game.js?v=35"></script>
 </body>
 </html>
