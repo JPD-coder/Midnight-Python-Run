@@ -17,7 +17,7 @@ const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window
 const W = 4200, H = 3200;                 // world size in meters (x east, z north)
 const GW = 105, GH = 80;                  // predictor grid (40 m cells)
 const NIGHT = 480, ALERT_T = 60, NSYS = 10;
-const VMAX_ROAD = 40.3, VMAX_BOAT_GRASS = 36, VMAX_BOAT_WATER = 40.3;
+const VMAX_ROAD = 44.4, VMAX_BOAT_GRASS = 40, VMAX_BOAT_WATER = 44.4;
 const LEV_X = 2125, LEV_TOP = 2300;
 const RAMPS = [360, LEV_X - 60, 3700];
 const roadZ = x => 700 + 28 * Math.sin(x / 520 + .4) + 14 * Math.sin(x / 190);
@@ -151,7 +151,7 @@ function updateFX(dt, now) {
       const ry = r() * 3, sy = sc * (.8 + r() * .5); FX.nearP[k] = [x, z, ry, sc, sy]; o.position.set(x, 0, z); o.rotation.y = ry; o.scale.set(sc, sy, sc); o.updateMatrix(); FX.near.setMatrixAt(k++, o.matrix); } }
     FX.flat = [];
     FX.near.instanceMatrix.needsUpdate = true; }
-  if (FX.near && FX.nearP.length) { const o = new THREE.Object3D(), R2 = 10 * 10, keep = []; let dirty = false;
+  if (FX.near && FX.nearP.length) { const o = new THREE.Object3D(), R2 = 15 * 15, keep = []; let dirty = false;
     const put = (k, f) => { const p = FX.nearP[k]; o.position.set(p[0], 0, p[1]); o.rotation.y = p[2]; o.scale.set(p[3], p[4] * f, p[3]); o.updateMatrix(); FX.near.setMatrixAt(k, o.matrix); dirty = true; };
     const cxp = state === 'capture' && CAP ? CAP.cam.p.x : veh.x, czp = state === 'capture' && CAP ? CAP.cam.p.z : veh.z;
     for (const k of FX.flat) { const p = FX.nearP[k], d2 = (p[0] - cxp) ** 2 + (p[1] - czp) ** 2; if (d2 > R2) put(k, 1); }
@@ -179,18 +179,21 @@ function buildBillboards() {
     g.fillStyle = '#fff'; g.font = '800 46px Inter,Arial'; g.fillText('Smart Decoy Bunny', 482, 340); g.fillStyle = '#9fc6ff'; g.font = '700 34px Inter,Arial'; g.fillText('AI python removal · HPRS', 482, 396); g.fillStyle = '#f5a623'; g.font = '800 34px Inter,Arial'; g.fillText('rewyld.com', 482, 452); });
   const info = canvasTex(512, 96, (g, w, h) => { g.fillStyle = '#3ddc84'; g.beginPath(); g.roundRect ? g.roundRect(4, 4, w - 8, h - 8, 40) : g.rect(4, 4, w - 8, h - 8); g.fill(); g.fillStyle = '#062'; g.font = '900 44px Inter,Arial'; g.textAlign = 'center'; g.fillText('👆 TAP FOR MORE INFO', w / 2, 64); });
   const post = new THREE.MeshStandardMaterial({ color: 0x222226, roughness: .6, metalness: .5 });
-  [520, 1480, 2360, 3150, 3820].forEach((x, i) => { const side = i % 2 ? 1 : -1, z = roadZ(x) + side * 15, grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = -Math.PI / 2 + side * .35; grp.scale.setScalar(1.45);
-    const fm = new THREE.MeshBasicMaterial({ map: face, toneMapped: false, color: 0xd8d8d8 });
+  const ad = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#13020c'; g.lineWidth = 14; g.strokeRect(12, 12, w - 24, h - 24); g.textAlign = 'center';
+    g.fillStyle = '#13020c'; g.font = '900 128px Inter,Arial'; g.fillText('ADVERTISE', w / 2, 200); g.fillText('HERE', w / 2, 330); g.fillStyle = '#e8741e'; g.font = '800 40px Inter,Arial'; g.fillText('Reach every player in Midnight Python Run', w / 2, 410); });
+  const SPOTS = [[520, 'r'], [950, 'a'], [1480, 'r'], [1900, 'a'], [2360, 'r'], [2750, 'a'], [3150, 'r'], [3500, 'a'], [3820, 'r']];
+  SPOTS.forEach(([x, kind], i) => { const side = i % 2 ? 1 : -1, z = roadZ(x) + side * 15, grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = -Math.PI / 2 + side * .35; grp.scale.setScalar(1.45);
+    const fm = new THREE.MeshBasicMaterial({ map: kind === 'r' ? face : ad, toneMapped: false, color: kind === 'r' ? 0xd8d8d8 : 0xb8b8b8 });
     const p1 = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), fm); p1.position.y = 9; const p2 = p1.clone(); p2.rotation.y = Math.PI; p2.position.z = -.15;
     const back = new THREE.Mesh(new THREE.BoxGeometry(16.6, 8.6, .12), post); back.position.set(0, 9, -.08);
     const im = new THREE.MeshBasicMaterial({ map: info, transparent: true, toneMapped: false }); const i1 = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.7), im); i1.position.set(0, 3.9, .05); const i2 = i1.clone(); i2.rotation.y = Math.PI; i2.position.z = -.2;
     [-5, 5].forEach(px => { const pp = new THREE.Mesh(new THREE.BoxGeometry(.5, 9, .5), post); pp.position.set(px, 4.5, -.3); grp.add(pp); });
-    const lamp = glow(0xfff1d0, 2.2); lamp.position.set(0, 13.4, 1.6); grp.add(p1, p2, back, i1, i2, lamp); scene.add(grp); BILLS.push({ grp, hit: [p1, p2, i1, i2], info: [i1, i2], im }); });
+    const lamp = glow(0xfff1d0, 2.2); lamp.position.set(0, 13.4, 1.6); grp.add(p1, p2, back, i1, i2, lamp); scene.add(grp); BILLS.push({ grp, kind, hit: [p1, p2, i1, i2], info: [i1, i2], im }); });
   window.__billScreen = i => { const v = new THREE.Vector3(); BILLS[i].hit[0].getWorldPosition(v); v.project(camera); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
 }
 (() => { const rc = new THREE.Raycaster(), v = new THREE.Vector2();
   canvas.addEventListener('pointerdown', e => { if (state !== 'race' && state !== 'liftoff') return; const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); rc.setFromCamera(v, camera);
-    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { window.open('https://www.rewyld.com', '_blank', 'noopener'); } }); })();
+    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && b.kind === 'a') location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else window.open('https://www.rewyld.com', '_blank', 'noopener'); } }); })();
 function buildSky() {
   const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uStorm: { value: 0 } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -281,7 +284,7 @@ let truckSprite, tGlows, boatObj;
 const TV = { 'rear': [[.16, .56, 0xff2a2a, .75], [.84, .56, 0xff2a2a, .75]], 'rear-turn-left': [[.22, .56, 0xff2a2a, .75], [.86, .52, 0xff2a2a, .75]], 'rear-turn-right': [[.14, .52, 0xff2a2a, .75], [.78, .56, 0xff2a2a, .75]],
   'front': [[.2, .52, 0xfff4d8, 1.6], [.8, .52, 0xfff4d8, 1.6]], 'front-three-quarter': [[.07, .58, 0xfff4d8, 1.4], [.48, .58, 0xfff4d8, 1.4]], 'rear-three-quarter': [[.05, .58, 0xff2a2a, .7], [.46, .55, 0xff2a2a, .7]],
   'side-driver': [[.1, .55, 0xfff4d8, 1], [.98, .55, 0xff2a2a, .6]], 'side-passenger': [[.9, .55, 0xfff4d8, 1], [.02, .55, 0xff2a2a, .6]] };
-const TRUCK_H = 3.44;
+const TRUCK_H = 6.88;
 function buildVehicles() {
   truckSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['truck-rear'], color: 0xc8c4d0 })); truckSprite.center.set(.5, .03); scene.add(truckSprite);
   tGlows = [glow(0xff2a2a, 1), glow(0xff2a2a, 1), glow(0xdfe9ff, 2.2)]; tGlows.forEach(g => g.material.opacity = .8);
@@ -303,7 +306,7 @@ function updateTruckSprite() {
   tGlows[2].visible = on; tGlows[2].position.set(truck.x + toCam.x * .5, TRUCK_H * .95, truck.z + toCam.z * .5);
   truck.shadow.position.set(truck.x, .08, truck.z); truck.shadow.rotation.z = -truck.h;
 }
-const BOAT_H = 3.52;
+const BOAT_H = 7.04;
 function updateBoat(dt) {
   const fx = Math.sin(boat.h), fz = Math.cos(boat.h), rx = -fz, rz = fx, vx = camera.position.x - boat.x, vz = camera.position.z - boat.z;
   const th = Math.atan2(vx * rx + vz * rz, -(vx * fx + vz * fz)) * 180 / Math.PI, a = Math.abs(th), on = veh === boat; let view, mir = 1;
@@ -451,7 +454,7 @@ function drive(v, dt, vmax, grip, steerRate) {
 function updateRace(dt) {
   G.t += dt; const t = G.t, st = G.storm, storming = st && t >= st.t0 && t < st.t0 + st.dur;
   if (G.penaltyT > 0) G.penaltyT -= dt; const grip = storming ? .8 : 1;
-  if (veh === truck) { const paved = onRoad(truck.x, truck.z) || onLevee(truck.x, truck.z) || onStation(truck.x, truck.z), wet = !paved && nearWater(truck.x, truck.z, 14), tmax = paved ? (storming ? 36 : VMAX_ROAD) : wet ? 16 : (storming ? 28 : 34);
+  if (veh === truck) { const paved = onRoad(truck.x, truck.z) || onLevee(truck.x, truck.z) || onStation(truck.x, truck.z), wet = !paved && nearWater(truck.x, truck.z, 14), tmax = paved ? (storming ? 39 : VMAX_ROAD) : wet ? 18 : (storming ? 31 : 38);
     if (wet && !paved && Math.abs(truck.v) > 6 && (!G.wetT || t - G.wetT > 4)) { G.wetT = t; flashMsg('Soft wet ground · the truck bogs down here', 1.4, '#9fc6ff'); }
     const { nx, nz } = drive(truck, dt, tmax, paved ? grip : grip * .85, 1.9); truck.brakeLight = input.brake && Math.abs(truck.v) > .5;
     if (truckOK(nx, nz)) { truck.x = nx; truck.z = nz; } else { truck.v *= .3; if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Water ahead · the truck gets stuck · switch to the airboat', 1.6, '#9fc6ff'); } } }
@@ -620,8 +623,8 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 function captureCamera(now) { const c = CAP.cam, t = now * .001; camera.position.set(c.p.x + Math.sin(t * 1.3) * .05, c.p.y + Math.sin(t * 1.9) * .04, c.p.z + Math.cos(t * 1.1) * .05); camera.lookAt(c.l);
   head.position.copy(camera.position); head.target.position.copy(c.l); if (CAP.sy) { CAP.sy.beam.visible = false; CAP.sy.lab.visible = false; CAP.sy.led.visible = true; CAP.sy.led.material.color.setHex(0x3ddc84); } }
 function updateCamera(dt, snap) {
-  const fx = Math.sin(veh.h), fz = Math.cos(veh.h), isT = veh === truck, back = (isT ? 8 : 9.5) + Math.abs(veh.v) * .05, hgt = (isT ? 5.4 : 4.6) + Math.abs(veh.v) * .02;
-  const tp = new THREE.Vector3(veh.x - fx * back, hgt, veh.z - fz * back), tl = new THREE.Vector3(veh.x + fx * 10, isT ? 2 : 1.2, veh.z + fz * 10);
+  const fx = Math.sin(veh.h), fz = Math.cos(veh.h), isT = veh === truck, back = (isT ? 12 : 13.5) + Math.abs(veh.v) * .06, hgt = (isT ? 7.6 : 6.6) + Math.abs(veh.v) * .025;
+  const tp = new THREE.Vector3(veh.x - fx * back, hgt, veh.z - fz * back), tl = new THREE.Vector3(veh.x + fx * 12, isT ? 3.4 : 2.4, veh.z + fz * 12);
   if (snap) { camPos.copy(tp); camLook.copy(tl); } else { camPos.lerp(tp, clamp(dt * 4.5, 0, 1)); camLook.lerp(tl, clamp(dt * 6, 0, 1)); } camera.position.copy(camPos); camera.lookAt(camLook);
 }
 function updateLights() {
