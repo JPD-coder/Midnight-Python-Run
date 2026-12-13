@@ -94,7 +94,7 @@ const loader = new THREE.TextureLoader(); const TEX = {};
 const ASSETS = ['truck-rear', 'truck-rear-turn-left', 'truck-rear-turn-right', 'truck-rear-three-quarter', 'truck-side-driver', 'truck-side-passenger', 'truck-front', 'truck-front-three-quarter',
   'py-crossing', 'py-crossing-diagonal', 'py-warming-coiled', 'drone-carrying-side', 'drone-carrying-from-below', 'system',
   'wl-alligator', 'wl-black-bear', 'wl-florida-panther', 'wl-snapping-turtle', 'wl-river-otter', 'wl-tree-frog', 'sc-cabbage-palm', 'sc-cypress', 'sc-sawgrass', 'sc-processing-station',
-  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left'];
+  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark'];
 const PRELOAD_IMG = ['cap-ready', 'cap-grab', 'py-bagged', 'py-bagged-boat'];
 const MAPIMG = new Image();
 function canvasTex(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -141,6 +141,7 @@ const hash2 = (i, j) => { let h = (i * 374761393 + j * 668265263) | 0; h = (h ^ 
 function updateFX(dt, now) {
   const cx = camera.position.x, cz = camera.position.z, t = now * .001; SWAY.value = t;
   if (SKY.dome) { SKY.dome.position.copy(camera.position); SKY.dome.material.uniforms.uStorm.value = stormLevel; }
+  BILLS.forEach(b => { b.im.opacity = Math.sin(t * 6) > -.2 ? 1 : .15; });
   waterNormal.offset.x = t * .012; waterNormal.offset.y = t * .007; WATERS.forEach(m => { m.roughness = .12 + stormLevel * .2; });
   if (ROADMAT) { ROADMAT.roughness = .95 - stormLevel * .6; ROADMAT.color.setScalar(1 - stormLevel * .35); }
   // near grass
@@ -170,6 +171,26 @@ function updateFX(dt, now) {
   for (const p of FX.splash) { p.t += dt * 2.6; if (p.t >= 1) { p.t = 0; const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 26; p.m.position.set(veh.x + Math.cos(a) * r + fx * 10, .12, veh.z + Math.sin(a) * r + fz * 10); }
     const k = .15 + p.t * .7; p.m.scale.set(k, k, 1); p.m.material.opacity = stormLevel > .25 ? (1 - p.t) * .7 * stormLevel : 0; }
 }
+const BILLS = [];
+function buildBillboards() {
+  const m = TEX['mascot'].image, wm = TEX['wordmark'].image;
+  const face = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#050505'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f5a623'; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
+    try { g.drawImage(m, 40, 56, 400, 400); g.fillStyle = '#f4f1ea'; g.beginPath(); g.roundRect ? g.roundRect(462, 96, 536, 182, 22) : g.rect(462, 96, 536, 182); g.fill(); g.drawImage(wm, 470, 110, 520, 154); } catch (e) { }
+    g.fillStyle = '#fff'; g.font = '800 46px Inter,Arial'; g.fillText('Smart Decoy Bunny', 482, 340); g.fillStyle = '#9fc6ff'; g.font = '700 34px Inter,Arial'; g.fillText('AI python removal · HPRS', 482, 396); g.fillStyle = '#f5a623'; g.font = '800 34px Inter,Arial'; g.fillText('rewyld.com', 482, 452); });
+  const info = canvasTex(512, 96, (g, w, h) => { g.fillStyle = '#3ddc84'; g.beginPath(); g.roundRect ? g.roundRect(4, 4, w - 8, h - 8, 40) : g.rect(4, 4, w - 8, h - 8); g.fill(); g.fillStyle = '#062'; g.font = '900 44px Inter,Arial'; g.textAlign = 'center'; g.fillText('👆 TAP FOR MORE INFO', w / 2, 64); });
+  const post = new THREE.MeshStandardMaterial({ color: 0x222226, roughness: .6, metalness: .5 });
+  [520, 1480, 2360, 3150, 3820].forEach((x, i) => { const side = i % 2 ? 1 : -1, z = roadZ(x) + side * 15, grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = -Math.PI / 2 + side * .35; grp.scale.setScalar(1.45);
+    const fm = new THREE.MeshBasicMaterial({ map: face, toneMapped: false, color: 0xd8d8d8 });
+    const p1 = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), fm); p1.position.y = 9; const p2 = p1.clone(); p2.rotation.y = Math.PI; p2.position.z = -.15;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(16.6, 8.6, .12), post); back.position.set(0, 9, -.08);
+    const im = new THREE.MeshBasicMaterial({ map: info, transparent: true, toneMapped: false }); const i1 = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.7), im); i1.position.set(0, 3.9, .05); const i2 = i1.clone(); i2.rotation.y = Math.PI; i2.position.z = -.2;
+    [-5, 5].forEach(px => { const pp = new THREE.Mesh(new THREE.BoxGeometry(.5, 9, .5), post); pp.position.set(px, 4.5, -.3); grp.add(pp); });
+    const lamp = glow(0xfff1d0, 2.2); lamp.position.set(0, 13.4, 1.6); grp.add(p1, p2, back, i1, i2, lamp); scene.add(grp); BILLS.push({ grp, hit: [p1, p2, i1, i2], info: [i1, i2], im }); });
+  window.__billScreen = i => { const v = new THREE.Vector3(); BILLS[i].hit[0].getWorldPosition(v); v.project(camera); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
+}
+(() => { const rc = new THREE.Raycaster(), v = new THREE.Vector2();
+  canvas.addEventListener('pointerdown', e => { if (state !== 'race' && state !== 'liftoff') return; const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); rc.setFromCamera(v, camera);
+    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { window.open('https://www.rewyld.com', '_blank', 'noopener'); } }); })();
 function buildSky() {
   const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uStorm: { value: 0 } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -442,7 +463,9 @@ function updateRace(dt) {
   if (!G.firstForced && t > 16) { G.firstForced = true; if (!G.alerts.length) forceBestAlert(); }
   if (t - G.lastAlertT > 30 && G.alerts.length === 0) forceBestAlert();
   const lockedNow = G.penaltyT > 0;
-  for (const a of G.alerts) { a.rem -= dt; a.dist = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (a.dist < 18 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'sys', a }); return; } }
+  { let near = null; for (const a of G.alerts) { const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (d < 32 && (!near || d < near.d)) near = { a, d }; }
+    if (near && !lockedNow) { veh.v -= Math.sign(veh.v) * Math.min(Math.abs(veh.v), 42 * dt); if (!G.autoT || G.t - G.autoT > 3) { G.autoT = G.t; flashMsg('Python confirmed · stopping at System ' + near.a.sy.n, 1.2, '#3ddc84'); } } }
+  for (const a of G.alerts) { a.rem -= dt; a.dist = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (a.dist < 32 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'sys', a }); return; } }
   G.alerts = G.alerts.filter(a => { if (a.rem <= 0) { a.sy.lostN++; G.lost++; flashMsg('System ' + a.sy.n + ': python got away', 1.6, '#ff8a8a'); sfx.bad(); return false; } return true; });
   for (const sy of G.systems) { sy.flooded = !!storming && sy.low; if (sy.flooded) sy.everFlooded = true; }
   // loose pythons (road for truck, water for airboat)
@@ -509,7 +532,7 @@ function startCapture(target) {
 }
 function setCapStep(n) {
   CAP.step = n; CAP.phase = 0; swipe.classList.add('hidden'); capImg.style.display = 'none'; fp.classList.add('hidden');
-  fp.classList.remove('hidden'); fpBg.className = ''; fpBg.src = n === 2 ? 'img/cap-grab.webp' : 'img/cap-ready.webp';
+  fp.classList.remove('hidden'); fpBg.className = ''; fpBg.src = n === 2 ? 'img/cap-grab.webp?v=13' : 'img/cap-ready.webp?v=13';
   if (n === 0) { $('capStep').innerHTML = 'Look out!'; meter.classList.add('hidden'); sfx.bad(); }
   if (n === 1) { meter.classList.remove('hidden'); CAP.m = 0; CAP.md = 1; newZone(); $('capStep').innerHTML = 'Grab it<small>Tap on GREEN. Red gets you bit.</small>'; }
   if (n === 2) { meter.classList.add('hidden'); fpBg.className = 'grabbed'; swipe.classList.remove('hidden'); swipe.firstChild.style.left = '4px'; $('capStep').innerHTML = 'Got it! Pith and move on<small>Swipe the button to the right (or press →)</small>'; }
@@ -533,7 +556,7 @@ function updateCapture(dt) {
 function capEnd(ok, why) {
   CAP.done = true; CAP.endT = ok ? 2 : 1.6; swipe.classList.add('hidden'); fp.classList.add('hidden'); capImg.style.display = ''; const tg = CAP.target, sys = tg.kind === 'sys';
   if (ok) { const speed = sys ? Math.round(tg.a.rem * 2) : 0, clean = CAP.bites === 0 ? 25 : 0, pts = 100 + Math.round(CAP.len * 10) + speed + clean; G.score += pts; G.caught++; if (sys) tg.a.sy.caps++; else G.looseCaught++;
-    capImg.src = veh === boat ? 'img/py-bagged-boat.webp' : 'img/py-bagged.webp'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Python bagged!'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${clean ? ' · clean capture +25' : ''}</small>`; sfx.good(); }
+    capImg.src = veh === boat ? 'img/py-bagged-boat.webp?v=13' : 'img/py-bagged.webp?v=13'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Python bagged!'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${clean ? ' · clean capture +25' : ''}</small>`; sfx.good(); }
   else { if (sys) tg.a.sy.lostN++; G.lost++; $('capStep').innerHTML = why; $('capRes').innerHTML = '<small>No points this time</small>'; sfx.bad(); }
 }
 $('cap').addEventListener('pointerdown', e => { if (!CAP) return; if (CAP.step === 2) { CAP.swX = e.clientX; CAP.swOn = true; return; } capTap(); });
@@ -618,7 +641,7 @@ addEventListener('keydown', e => {
   const k = keymap[e.code]; if (k) { input[k] = 1; e.preventDefault(); }
 });
 addEventListener('keyup', e => { const k = keymap[e.code]; if (k) input[k] = 0; });
-[['tGo', 'go'], ['tBrake', 'brake']].forEach(([id, k]) => { const b = $(id), on = v => e => { e.preventDefault(); input[k] = v; b.classList.toggle('on', !!v); if (v) audioInit(); };
+[['tBrake', 'brake']].forEach(([id, k]) => { const b = $(id), on = v => e => { e.preventDefault(); input[k] = v; b.classList.toggle('on', !!v); if (v) audioInit(); };
   b.addEventListener('pointerdown', on(1)); b.addEventListener('pointerup', on(0)); b.addEventListener('pointercancel', on(0)); b.addEventListener('pointerleave', on(0)); });
 const GEARS = ['R', 'D'];
 function setGear(g) { input.gear = g; document.querySelectorAll('#gears .gear').forEach(b => b.classList.toggle('sel', b.dataset.g === g)); }
@@ -628,9 +651,9 @@ document.querySelectorAll('#gears .gear').forEach(b => b.addEventListener('point
 (() => { const pad = $('joy'), kn = $('joyKnob'); let id = null, kx = 0, ky = 0;
   const set = (x, y) => { kx = x; ky = y; kn.style.transform = `translate(${x}px,${y}px)`; const R = pad.clientWidth * .34; input.axis = clamp(-x / R, -1, 1); };
   const move = e => { if (e.pointerId !== id) return; const r = pad.getBoundingClientRect(), R = r.width * .34; let x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2); const L = Math.hypot(x, y); if (L > R) { x *= R / L; y *= R / L; } set(x, y); };
-  pad.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); id = e.pointerId; pad.setPointerCapture(id); pad.classList.add('on'); move(e); });
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); id = e.pointerId; pad.setPointerCapture(id); pad.classList.add('on'); input.go = 1; move(e); });
   pad.addEventListener('pointermove', move);
-  const up = e => { if (e.pointerId !== id) return; id = null; pad.classList.remove('on'); const back = () => { if (id !== null) return; set(kx * .5, ky * .5); if (Math.hypot(kx, ky) > .5) requestAnimationFrame(back); else set(0, 0); }; back(); };
+  const up = e => { if (e.pointerId !== id) return; id = null; input.go = 0; pad.classList.remove('on'); const back = () => { if (id !== null) return; set(kx * .5, ky * .5); if (Math.hypot(kx, ky) > .5) requestAnimationFrame(back); else set(0, 0); }; back(); };
   pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
   window.__steerMode = () => set(0, 0);
 })();
@@ -658,14 +681,14 @@ function loop(now) {
 /* load */
 function load() {
   let done = 0; const total = ASSETS.length + PRELOAD_IMG.length + 3, tick = () => { done++; $('loadbar').style.width = (done / total * 100) + '%'; if (done === total) ready(); };
-  ASSETS.forEach(n => { TEX[n] = loader.load('img/' + n + '.webp', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; tick(); }, undefined, tick); });
-  PRELOAD_IMG.forEach(n => { const i = new Image(); i.onload = i.onerror = tick; i.src = 'img/' + n + '.webp'; });
+  ASSETS.forEach(n => { TEX[n] = loader.load('img/' + n + '.webp?v=13', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; tick(); }, undefined, tick); });
+  PRELOAD_IMG.forEach(n => { const i = new Image(); i.onload = i.onerror = tick; i.src = 'img/' + n + '.webp?v=13'; });
   MAPIMG.onload = MAPIMG.onerror = tick; MAPIMG.src = 'img/predictor-map.webp';
   const ri = new Image(); ri.onload = () => { const c = document.createElement('canvas'); c.width = GW; c.height = GH; const g = c.getContext('2d'); g.drawImage(ri, 0, 0); const d = g.getImageData(0, 0, GW, GH).data; RISK = new Uint8Array(GW * GH); for (let i = 0; i < GW * GH; i++) RISK[i] = d[i * 4]; tick(); }; ri.onerror = tick; ri.src = 'img/risk.png';
   const ti = new Image(); ti.onload = ti.onerror = tick; ti.src = 'img/title-wide.jpg';
 }
 function ready() {
-  buildWorld(); buildVehicles(); buildRain(); buildFX(); setTitleBg(); resize();
+  buildWorld(); buildVehicles(); buildRain(); buildFX(); buildBillboards(); setTitleBg(); resize();
   truck.x = 300; truck.z = roadZ(300); veh = truck; updateCamera(0, true); show('load', false); show('title'); state = 'title'; requestAnimationFrame(loop);
 }
 addEventListener('resize', () => { if (state === 'pick' || state === 'relocmap') drawMap(); });
