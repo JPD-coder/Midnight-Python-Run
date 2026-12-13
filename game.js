@@ -412,7 +412,7 @@ function layoutHunters() { const box = $('garCar'), N = HUNTERS.length, R = Math
 function openHunters(mode) { HMODE = mode; HSEL = 0; show('garage'); buildHunters(); requestAnimationFrame(layoutHunters); }
 (() => { const hb = $('garHunt'); let hx = null; hb.addEventListener('pointerdown', e => { hx = e.clientX; hb.setPointerCapture(e.pointerId); }); hb.addEventListener('pointermove', e => { if (hx === null) return; const d = e.clientX - hx; if (Math.abs(d) > 40) { HSEL += d < 0 ? 1 : -1; hx = e.clientX; layoutHunters(); } }); hb.addEventListener('pointerup', () => hx = null); hb.addEventListener('pointercancel', () => hx = null);
   $('garHL').onclick = () => { HSEL--; layoutHunters(); }; $('garHR').onclick = () => { HSEL++; layoutHunters(); };
-  const go = () => { show('garage', false); pickLocation(HMODE); }; $('garGo').onclick = go; $('garSkip').onclick = () => { HSEL = 0; layoutHunters(); go(); }; $('garBack').onclick = () => show('garage', false); addEventListener('resize', () => { if ($('garCar').childElementCount) layoutHunters(); }); })();
+  const go = () => { show('garage', false); pickLocation(HMODE); }; $('garGo').onclick = go; $('garBack').onclick = () => show('garage', false); addEventListener('resize', () => { if ($('garCar').childElementCount) layoutHunters(); }); })();
 
 /* ============ map art: forest & swamp with probability pockets ============ */
 function buildTerrainMap() { const S = 8, w = GW * S, h = GH * S, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
