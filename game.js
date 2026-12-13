@@ -355,7 +355,7 @@ function newAlert(sy) { if (G.alerts.length >= 3) return; G.alerts.push({ sy, re
 /* ============ map screen ============ */
 const mapc = $('mapc'), mctx = mapc.getContext('2d');
 const MAP = { mode: 'pick', spots: [], timer: 90, sel: null, target: null, toast: '', toastT: 0, anim: null };
-function mapGeom() { const w = mapc.clientWidth, h = mapc.clientHeight, ar = W / H; let mw = w, mh = mw / ar; if (mh > h) { mh = h; mw = mh * ar; } const ox = (w - mw) / 2, oy = (h - mh) / 2;
+function mapGeom() { const w = mapc.clientWidth, h = mapc.clientHeight, ar = W / H; let mw = Math.max(w, h * ar), mh = mw / ar; const ex = mw - w, ey = mh - h; MAP.px = clamp(MAP.px || 0, -ex / 2, ex / 2); MAP.py = clamp(MAP.py || 0, -ey / 2, ey / 2); const ox = (w - mw) / 2 + MAP.px, oy = (h - mh) / 2 + MAP.py;
   return { w, h, ox, oy, mw, mh, X: x => ox + (1 - x / W) * mw, Y: z => oy + (1 - z / H) * mh, x: px => (1 - (px - ox) / mw) * W, z: py => (1 - (py - oy) / mh) * H }; }
 function drawMap() {
   const dpr = Math.min(devicePixelRatio || 1, 2), w = mapc.clientWidth, h = mapc.clientHeight; if (mapc.width !== (w * dpr | 0) || mapc.height !== (h * dpr | 0)) { mapc.width = w * dpr | 0; mapc.height = h * dpr | 0; }
@@ -368,7 +368,7 @@ function drawMap() {
   const tag = (t, x, y, c = '#fff') => { const tw = g.measureText(t).width + 10; g.fillStyle = 'rgba(10,2,8,.75)'; g.fillRect(x - tw / 2, y - 9, tw, 16); g.fillStyle = c; g.fillText(t, x, y + 3); };
   tag('Dirt road', M.X(1500), M.Y(roadZ(1500)) + 18, '#e8cf9a'); tag('Levee road', M.X(LEV_X), M.Y(1900), '#e8cf9a');
   g.font = '800 11px Inter'; tag('Rewyld Station', M.X(360), M.Y(roadZ(360) - 60), '#f5a623'); tag('Open water · airboat only', M.X(2500), M.Y(2700), '#9fc6ff'); 
-  { const L = $('mapLegend'); L.style.right = Math.max(6, w - (M.ox + M.mw) + 10) + 'px'; L.style.bottom = Math.max(6, h - (M.oy + M.mh) + 10) + 'px'; }
+  
   const list = MAP.mode === 'pick' ? MAP.spots : G.systems;
   list.forEach((p, i) => { const x = M.X(p.x), y = M.Y(p.z), sel = MAP.mode === 'reloc' && MAP.sel === p; g.beginPath(); g.arc(x, y, sel ? 12 : 10, 0, 7); g.fillStyle = sel ? '#3ddc84' : '#13020c'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = sel ? '#fff' : '#f5f5f5'; g.stroke(); g.fillStyle = sel ? '#03210f' : '#fff'; g.font = '900 11px Inter'; g.textBaseline = 'middle'; g.fillText(String(p.n || i + 1), x, y + .5); g.textBaseline = 'alphabetic'; });
   if (MAP.mode === 'reloc' && MAP.sel && MAP.target) { const x = M.X(MAP.target.x), y = M.Y(MAP.target.z); g.strokeStyle = '#3ddc84'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(M.X(MAP.sel.x), M.Y(MAP.sel.z)); g.lineTo(x, y); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(x, y, 10, 0, 7); g.lineWidth = 3; g.stroke(); }
@@ -378,13 +378,16 @@ function drawMap() {
   g.textAlign = 'start';
 }
 function drawVeh(g, x, y, h, s) { g.save(); g.translate(x, y); g.rotate(-h); g.fillStyle = veh === boat ? '#6fb4ff' : '#f5a623'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -8 * s); g.lineTo(5.5 * s, 6 * s); g.lineTo(-5.5 * s, 6 * s); g.closePath(); g.fill(); g.stroke(); g.restore(); }
-mapc.addEventListener('pointerdown', e => {
+(() => { let d = null; mapc.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, px: MAP.px || 0, py: MAP.py || 0, moved: false, id: e.pointerId }; try { mapc.setPointerCapture(e.pointerId); } catch (_) { } });
+  mapc.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.moved && Math.hypot(dx, dy) > 9) d.moved = true; if (d.moved) { MAP.px = d.px + dx; MAP.py = d.py + dy; drawMap(); } });
+  mapc.addEventListener('pointerup', e => { if (!d || e.pointerId !== d.id) return; const t = d; d = null; if (!t.moved) mapTap(e); }); mapc.addEventListener('pointercancel', () => d = null); })();
+function mapTap(e) {
   if (MAP.anim) return; const r = mapc.getBoundingClientRect(), M = mapGeom(), px = e.clientX - r.left, py = e.clientY - r.top, x = M.x(px), z = M.z(py);
   if (MAP.mode === 'pick') { const hit = MAP.spots.findIndex(p => Math.hypot(M.X(p.x) - px, M.Y(p.z) - py) < 14);
     if (hit >= 0) MAP.spots.splice(hit, 1); else if (MAP.spots.length < NSYS) { const bad = validSpot(x, z); if (bad) { MAP.toast = bad; MAP.toastT = 1.6; } else MAP.spots.push({ x, z }); } MAP.spots.forEach((p, i) => p.n = i + 1); }
   else { const hit = G.systems.find(p => Math.hypot(M.X(p.x) - px, M.Y(p.z) - py) < 14 && p.online); if (hit) { MAP.sel = hit; MAP.target = null; } else if (MAP.sel) { const bad = validSpot(x, z); if (bad) { MAP.toast = bad; MAP.toastT = 1.6; } else MAP.target = { x, z }; } }
   updMapUI(); drawMap(); sfx.tick();
-});
+}
 function updMapUI() {
   if (MAP.mode === 'pick') { $('mapStat').textContent = MAP.spots.length + ' / ' + NSYS; $('bDeploy').disabled = MAP.spots.length < NSYS || !!MAP.anim; $('bDeploy').textContent = 'Deploy Systems'; }
   else { $('mapStat').textContent = G.reloc + ' left'; $('bDeploy').disabled = !(MAP.sel && MAP.target); $('bDeploy').textContent = 'Send drone'; $('mapSub').textContent = MAP.sel ? (MAP.target ? 'Send the drone, or tap somewhere else.' : 'Now tap the new spot for System ' + MAP.sel.n + '.') : 'Tap the system you want to move.'; }
@@ -403,7 +406,7 @@ function startPractice() { MODE = 'practice'; NIGHT = 480; beginNight((Math.rand
 function startChallenge() { if (!getProfile()) return openSignup(); MODE = 'challenge'; NIGHT = 3600; const d = new Date(); beginNight(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); }
 function beginNight(seed) {
   audioInit(); G = newNight(seed); MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
-  $('mapTitle').textContent = 'The Python Predictor Map'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b> to have them placed for you.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
+  $('mapTitle').textContent = 'Python Predictor Map'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b>. Drag to move the map.'; MAP.px = 0; MAP.py = 0; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
   $('forecast').textContent = G.storm ? 'Forecast: storm around ' + clockStr(G.storm.t0) : 'Forecast: clear night';
   show('title', false); show('map'); state = 'pick'; requestAnimationFrame(() => { drawMap(); updMapUI(); });
 }

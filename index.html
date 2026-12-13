@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #title .mode small{font-weight:600;opacity:.75}
 #title .row{display:flex;gap:8px}
 #title .row button{flex:1;padding:0 4px;font-size:12px;white-space:nowrap;background:rgba(10,8,20,.6)}#title .row button{flex:1 1 0;min-width:0}#title .row #bMute{font-size:15px}#title .mode{height:56px;min-height:56px}
-@media (orientation:portrait){#map #forecast{display:none}#map .howto{font-size:15px}}
+
 @media (orientation:portrait){#title .panel{left:max(10px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:min(200px,31vw);min-width:118px}#title .mode{padding:8px 10px}#title .row{flex-direction:column}}
 @media (max-height:500px) and (orientation:landscape){#title .panel button{min-height:38px}#title .mode{padding:6px 12px;height:50px;min-height:50px}}
 </style>
@@ -96,22 +96,27 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #map .sub{color:var(--dim);font-size:13px;flex:1 1 220px}
 #map .howto{display:flex;gap:12px;align-items:baseline;padding:0 max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));font-size:17px;line-height:1.3;color:#f2eee8}#map .howto b{color:#f5a623}#map #forecast{color:var(--dim);font-size:13px;white-space:nowrap}
 #map .stat{font-weight:800;color:var(--or)}
-#mapWrap{position:relative;flex:1 1 0;min-height:0;width:100%}#mapc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#mapLegend{position:absolute;display:flex;flex-direction:column;gap:5px;background:rgba(14,12,18,.88);border-radius:16px;padding:10px 14px;font-size:14px;font-weight:600;color:#e8e6ea;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}#mapLegend b{font-size:15px;font-weight:900;color:#fff;margin-bottom:2px}#mapLegend span{display:flex;align-items:center;gap:9px;white-space:nowrap}#mapLegend i{width:14px;height:14px;border-radius:50%;flex:none}
-#map .short{display:none}#map .mbtn{min-width:150px;min-height:44px;padding:0 16px;font-size:15px}
-@media (max-height:520px){#map .top{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px;gap:10px}#map h2,#map .howto{display:none!important}#map .short{display:block;font-size:14px;color:#f2eee8}#map .sub{display:none!important}#map h2{font-size:16px}#map .howto{font-size:13px;padding-bottom:5px}#map #forecast{display:none}#map .mbtn{min-width:124px;min-height:36px;font-size:13px}#mapLegend{font-size:11px;padding:7px 10px;gap:3px;border-radius:12px}#mapLegend b{font-size:12px}#mapLegend i{width:10px;height:10px}}
+#mapWrap{position:absolute;inset:0}#mapc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#mapLegend{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:2;display:flex;flex-direction:column;gap:5px;background:rgba(14,12,18,.88);border-radius:16px;padding:10px 14px;font-size:14px;font-weight:600;color:#e8e6ea;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}#mapLegend b{font-size:15px;font-weight:900;color:#fff;margin-bottom:2px}#mapLegend span{display:flex;align-items:center;gap:9px;white-space:nowrap}#mapLegend i{width:14px;height:14px;border-radius:50%;flex:none}
+#map .mcard{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:2;width:min(420px,52vw);background:rgba(18,16,22,.86);border-radius:22px;padding:12px 18px;box-shadow:0 8px 26px rgba(0,0,0,.5);pointer-events:none}
+#map .kick{font-size:12px;letter-spacing:2px;font-weight:900;color:#a9a6b0}#map .mt{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:900;margin:2px 0 4px}#map .mt i{width:12px;height:12px;border-radius:50%;background:#3ddc84;box-shadow:0 0 10px #3ddc84}#map .mt .stat{color:#f5a623;font-size:18px}
+#map .ms{font-size:14px;line-height:1.35;color:#d8d4de}#map .ms b{color:#f5a623}#map #forecast{display:block;font-size:12px;color:#9e9aa6;margin-top:3px}
+#map .mbtns{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;display:flex;gap:10px}
+#map .mbtn{box-shadow:0 6px 18px rgba(0,0,0,.5);min-width:150px;min-height:44px;padding:0 16px;font-size:15px}
+@media (max-height:520px){#map .mcard{padding:8px 12px;border-radius:16px;width:min(330px,42vw)}#map .kick{font-size:10px}#map .mt{font-size:16px;margin:0 0 2px}#map .mt .stat{font-size:14px}#map .ms{font-size:12px}#map #forecast{display:none}#map .mbtn{min-width:124px;min-height:38px;font-size:13px}#mapLegend{font-size:11px;padding:7px 10px;gap:3px;border-radius:12px}#mapLegend b{font-size:12px}#mapLegend i{width:10px;height:10px}}
 #map .bot{display:flex;gap:10px;padding:8px 16px max(10px,env(safe-area-inset-bottom));align-items:center;flex-wrap:wrap}
 #map .bot{flex-wrap:nowrap}#map .bot #forecast{flex:1;text-align:center}#map .bot #bDeploy{margin-left:auto}
 #map .legend{display:flex;justify-content:center;align-items:center;gap:14px;font-size:13px;color:#ddd;padding:6px 12px 0;white-space:nowrap}#map .legend b{font-size:15px;margin-right:3px}
 #map .legend i{display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1b2a6b,#2e86c1,#f5a623,#ff6a00)}
 </style>
 <div id="map" class="screen">
-  <div class="top"><h2 id="mapTitle">The Python Predictor Map</h2><span class="stat" id="mapStat">0 / 10</span><span class="stat hidden" id="mapTimer"></span><span class="short">Tap the map to place your Smart Decoy Bunny systems</span><span style="flex:1"></span><button id="bAuto" class="btn-ghost mbtn">Auto-place</button><button id="bMapCancel" class="btn-ghost mbtn hidden">Cancel</button><button id="bDeploy" class="btn-or mbtn" disabled>Deploy Systems</button></div>
-  <div class="howto"><span id="mapSub">Tap the map to place your 10 Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b> to have them placed for you.</span><span id="forecast"></span></div>
-  <div id="mapWrap"><canvas id="mapc"></canvas>
-    <div id="mapLegend"><b>Catch Probability</b><span><i style="background:#e0342a"></i>Top 10% (Best Spots)</span><span><i style="background:#d0712c"></i>Next 15% (High)</span><span><i style="background:#c3b84c"></i>Next 25%</span><span><i style="background:#2f7fc1"></i>Next 25% (Low)</span></div></div>
+  <div id="mapWrap"><canvas id="mapc"></canvas></div>
+  <div class="mcard"><div class="kick">EVERGLADES, FL</div><div class="mt"><i></i><span id="mapTitle">Python Predictor Map</span> <span class="stat" id="mapStat">0 / 10</span></div><div class="ms" id="mapSub">Tap the map to place your 10 Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b>. Drag to move the map.</div><span id="forecast"></span><span class="stat hidden" id="mapTimer"></span></div>
+  <div class="mbtns"><button id="bAuto" class="btn-ghost mbtn">Auto-place</button><button id="bMapCancel" class="btn-ghost mbtn hidden">Cancel</button><button id="bDeploy" class="btn-or mbtn" disabled>Deploy Systems</button></div>
+  <div id="mapLegend"><b>Catch Probability</b><span><i style="background:#e0342a"></i>Top 10% (Best Spots)</span><span><i style="background:#d0712c"></i>Next 15% (High)</span><span><i style="background:#c3b84c"></i>Next 25%</span><span><i style="background:#2f7fc1"></i>Next 25% (Low)</span></div>
 </div>
 
+<style>@media (orientation:portrait){#map #forecast{display:none}#map .mbtns{left:max(12px,env(safe-area-inset-left))}#map .mbtns .mbtn{flex:1;min-width:0}#map .mcard{top:calc(max(12px,env(safe-area-inset-top)) + 58px);width:auto;right:max(12px,env(safe-area-inset-right))}#map .mt{font-size:19px}}</style>
 <!-- HUD -->
 <style>
 #hud{pointer-events:none;flex-direction:column;justify-content:space-between;z-index:10}
@@ -328,6 +333,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=36"></script>
+<script type="module" src="game.js?v=37"></script>
 </body>
 </html>
