@@ -399,6 +399,18 @@ function sysRate(sy, t) { if (!sy.online) return 0; const st = G.storm; let sf =
   const ph = t / NIGHT, pace = ph < .3 ? .9 : ph < .75 ? 1.35 : .9; return .0036 * trueA(sy.x, sy.z) / (1 + .6 * sy.near) * pace * sf; }
 function newAlert(sy) { if (G.alerts.length >= 3 || !sy.online) return; G.alerts.push({ sy, rem: ALERT_T, len: pyLen(G.R), pre: 5 + G.R() * 4 }); sy.alerts++; G.lastAlertT = G.t; }
 
+
+/* ============ pick your python hunter ============ */
+const HUNTERS = [['rose', 'Rosie', 'Herpetologist. Loves Long Walks in the Swamp.'], ['keisha', 'Keisha', 'Veterinarian by Day. Swamp Girl by Night.'], ['jackie', 'Jackie', 'SoFla Born & Bred. Prom Queen of the Glades.'], ['jeanpaul', 'Jean Paul', 'CEO by Day. Python Hunter by Night.'], ['rashad', 'Rashad', 'MMA Legend. Python Hunting Champion.'], ['chase', 'Chase', 'Surfer by Day. Conservationist for Life.'], ['chris', 'Professor Chris', 'Ecologist. Robotics Engineer.'], ['bob', 'Professor Bob', 'Ecologist. Godfather of the Everglades.']];
+let HSEL = 0, HMODE = 'practice';
+function buildHunters() { const box = $('garCar'); if (box.childElementCount) return; HUNTERS.forEach(([k, n]) => { const im = document.createElement('img'); im.src = 'img/hunter-' + k + '.webp?v=16'; im.alt = n; im.draggable = false; box.appendChild(im); }); }
+function layoutHunters() { const box = $('garCar'), N = HUNTERS.length, R = Math.min(box.clientWidth * .36, 220); [...box.children].forEach((im, i) => { let d = ((i - HSEL) % N + N) % N; if (d > N / 2) d -= N; const a = d * 2 * Math.PI / N, x = Math.sin(a) * R, z = Math.cos(a), sc = .45 + .55 * (z + 1) / 2; im.style.transform = `translate(-50%,0) translateX(${x}px) scale(${sc})`; im.style.zIndex = Math.round(z * 10) + 20; im.style.opacity = z < -.2 ? .25 : .45 + .55 * (z + 1) / 2; im.style.filter = d === 0 ? 'none' : 'brightness(.55)'; });
+  const h = HUNTERS[(HSEL % N + N) % N]; $('garHName').textContent = h[1]; $('garHDesc').textContent = h[2]; try { localStorage.setItem('mpr-hunter', h[0]); } catch (e) { } }
+function openHunters(mode) { HMODE = mode; HSEL = 0; show('garage'); buildHunters(); requestAnimationFrame(layoutHunters); }
+(() => { const hb = $('garHunt'); let hx = null; hb.addEventListener('pointerdown', e => { hx = e.clientX; hb.setPointerCapture(e.pointerId); }); hb.addEventListener('pointermove', e => { if (hx === null) return; const d = e.clientX - hx; if (Math.abs(d) > 40) { HSEL += d < 0 ? 1 : -1; hx = e.clientX; layoutHunters(); } }); hb.addEventListener('pointerup', () => hx = null); hb.addEventListener('pointercancel', () => hx = null);
+  $('garHL').onclick = () => { HSEL--; layoutHunters(); }; $('garHR').onclick = () => { HSEL++; layoutHunters(); };
+  const go = () => { show('garage', false); pickLocation(HMODE); }; $('garGo').onclick = go; $('garSkip').onclick = () => { HSEL = 0; layoutHunters(); go(); }; $('garBack').onclick = () => show('garage', false); addEventListener('resize', () => { if ($('garCar').childElementCount) layoutHunters(); }); })();
+
 /* ============ map art: forest & swamp with probability pockets ============ */
 function buildTerrainMap() { const S = 8, w = GW * S, h = GH * S, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const small = (fn) => { const m = document.createElement('canvas'); m.width = GW; m.height = GH; const mg = m.getContext('2d'), id = mg.createImageData(GW, GH); for (let i = 0; i < GW * GH; i++) { const [r, gg, b, a] = fn(RISK[i], i); id.data.set([r, gg, b, a], i * 4); } mg.putImageData(id, 0, 0); return m; };
@@ -500,7 +512,7 @@ function beginNight(seed) {
   $('forecast').textContent = G.storm ? 'Forecast: storm around ' + clockStr(G.storm.t0) : 'Forecast: clear night';
   show('title', false); show('map'); state = 'pick'; requestAnimationFrame(() => { drawMap(); updMapUI(); });
 }
-$('bPractice').onclick = () => pickLocation('practice'); $('bChallenge').onclick = () => pickLocation('challenge'); $('bLocBack').onclick = () => show('locs', false); $('bMapBack').onclick = () => { if (state !== 'pick') return; show('map', false); try { cleanup(); } catch (e) { } state = 'title'; show('title'); pickLocation(MODE === 'challenge' ? 'challenge' : 'practice'); }; $('bBoard').onclick = () => { show('lb'); renderBoard($('lbList')); }; $('bLbClose').onclick = () => show('lb', false); $('bHow').onclick = () => show('how'); $('bHowClose').onclick = () => show('how', false);
+$('bPractice').onclick = () => openHunters('practice'); $('bChallenge').onclick = () => openHunters('challenge'); $('bLocBack').onclick = () => show('locs', false); $('bMapBack').onclick = () => { if (state !== 'pick') return; show('map', false); try { cleanup(); } catch (e) { } state = 'title'; show('title'); pickLocation(MODE === 'challenge' ? 'challenge' : 'practice'); }; $('bBoard').onclick = () => { show('lb'); renderBoard($('lbList')); }; $('bLbClose').onclick = () => show('lb', false); $('bHow').onclick = () => show('how'); $('bHowClose').onclick = () => show('how', false);
 $('bMute').onclick = () => { audioInit(); setMute(!AU.on); };
 const SPOTIFY_URL = 'https://open.spotify.com/'; // TODO: set to the Midnight Python Run playlist link
 $('bMusic').onclick = () => window.open(SPOTIFY_URL, '_blank', 'noopener'); $('bMusic2').onclick = () => window.open(SPOTIFY_URL, '_blank', 'noopener'); $('bMute2').onclick = () => { audioInit(); setMute(!AU.on); };

@@ -40,6 +40,15 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 </style>
 <style id="v77">#title .panel .mode{align-items:center!important;text-align:center!important;justify-content:center!important}</style>
 <style id="v81">#col #bMusic2{border-color:#1DB954}@media (max-height:430px){#col{gap:5px!important}#col button{width:50px!important;height:50px!important;min-height:50px!important;font-size:10px!important}}</style>
+<style id="hunter-css">
+#garage{background:radial-gradient(ellipse at 50% 70%,#1a1028,#06040c 70%);z-index:46;align-items:center;justify-content:center;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#garage .gwrap{display:flex;flex-direction:column;gap:6px;width:min(1000px,100%);height:100%;color:#fff}#garage h2{margin:0;font-size:20px}
+#garHunt{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;touch-action:none;user-select:none}#garCar{position:relative;flex:1;min-height:0;overflow:hidden}
+#garCar img{position:absolute;left:50%;bottom:0;height:100%;width:auto;transform-origin:50% 100%;transition:transform .35s ease,opacity .35s ease,filter .35s;pointer-events:none}
+#garHL,#garHR{position:absolute;top:45%;transform:translateY(-50%);min-height:0;width:38px;height:38px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:15px;z-index:40}#garHL{left:4px}#garHR{right:4px}
+#garage .ghn{text-align:center;padding-top:2px}#garage .ghn b{display:block;font-size:19px;color:#f5a623}#garage .ghn small{display:block;font-size:12px;color:#ddd}
+#garage .gbtns{display:flex;gap:8px}#garage .gbtns button{flex:1;min-height:40px}#garSkip{flex:.7!important}
+</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -377,6 +386,11 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
   <div id="suErr"></div><div class="btns"><button type="button" id="bSuCancel" class="btn-ghost">Cancel</button><button id="bSuGo" class="btn-or">Start the Challenge</button></div></form></div>
 <div id="lb" class="screen"><div class="card"><h2>Leaderboard</h2><p class="dim">1-Hour Challenge · best score per player</p><div id="lbList" class="lbwrap"></div><div class="btns"><button id="bLbClose" class="btn-or">Close</button></div></div></div>
 <div id="dq" class="screen"><div class="card"><h2>🛸 Launch a drone?</h2><p id="dqTxt" class="dim" style="font-size:15px;color:#ddd"></p><div class="btns"><button id="dqNo" class="btn-ghost">Not now</button><button id="dqGo" class="btn-or">Launch</button></div></div></div>
+<div id="garage" class="screen"><div class="gwrap">
+  <div class="ghead"><h2>Pick Your Python Hunter</h2></div>
+  <div id="garHunt"><div id="garCar"></div><button id="garHL" aria-label="Previous hunter">◀</button><button id="garHR" aria-label="Next hunter">▶</button><div class="ghn"><b id="garHName"></b><small id="garHDesc"></small></div></div>
+  <div class="gbtns"><button id="garBack" class="btn-ghost">Back</button><button id="garSkip" class="btn-ghost">Skip</button><button id="garGo" class="btn-or">Choose location</button></div>
+</div></div>
 <div id="locs" class="screen"><div class="lwrap"><h2>Choose your hunting ground</h2><p class="dim">Each spot uses its own Python Predictor Map.</p><div id="locGrid"></div><div class="btns"><button id="bLocBack" class="btn-ghost">Back</button></div></div></div>
 <div id="report" class="screen"><div class="wrap" id="repWrap"></div></div>
 
@@ -384,6 +398,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=87g"></script>
+<script type="module" src="game.js?v=91g"></script>
 </body>
 </html>
