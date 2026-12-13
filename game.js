@@ -501,7 +501,9 @@ function beginNight(seed) {
   show('title', false); show('map'); state = 'pick'; requestAnimationFrame(() => { drawMap(); updMapUI(); });
 }
 $('bPractice').onclick = () => pickLocation('practice'); $('bChallenge').onclick = () => pickLocation('challenge'); $('bLocBack').onclick = () => show('locs', false); $('bMapBack').onclick = () => { if (state !== 'pick') return; show('map', false); try { cleanup(); } catch (e) { } state = 'title'; show('title'); pickLocation(MODE === 'challenge' ? 'challenge' : 'practice'); }; $('bBoard').onclick = () => { show('lb'); renderBoard($('lbList')); }; $('bLbClose').onclick = () => show('lb', false); $('bHow').onclick = () => show('how'); $('bHowClose').onclick = () => show('how', false);
-$('bMute').onclick = () => { audioInit(); setMute(!AU.on); }; $('bMute2').onclick = () => { audioInit(); setMute(!AU.on); };
+$('bMute').onclick = () => { audioInit(); setMute(!AU.on); };
+const SPOTIFY_URL = 'https://open.spotify.com/'; // TODO: set to the Midnight Python Run playlist link
+$('bMusic').onclick = () => window.open(SPOTIFY_URL, '_blank', 'noopener'); $('bMute2').onclick = () => { audioInit(); setMute(!AU.on); };
 $('bDeploy').onclick = () => { if (MAP.mode === 'pick') beginDeploy(); else confirmReloc(); };
 $('bMapCancel').onclick = () => { show('map', false); state = 'race'; };
 
