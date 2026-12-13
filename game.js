@@ -66,7 +66,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 const MOBILE = TOUCH && Math.min(innerWidth, innerHeight) < 900;
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MOBILE ? 1.3 : 1.6)); renderer.outputEncoding = THREE.LinearEncoding;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x070b18);
-const FOG0 = .0085; scene.fog = new THREE.FogExp2(0x0b1226, FOG0);
+const FOG0 = .0012; scene.fog = new THREE.FogExp2(0x0b1226, FOG0);
 const camera = new THREE.PerspectiveCamera(62, 1, .1, 3000);
 const hemi = new THREE.HemisphereLight(0x5a6aa8, 0x101808, .9); scene.add(hemi);
 const moon = new THREE.DirectionalLight(0x9fb4ff, .45); scene.add(moon); scene.add(moon.target);
@@ -159,7 +159,7 @@ function updateFX(dt, now) {
     FX.flat = keep; if (dirty) FX.near.instanceMatrix.needsUpdate = true; }
   // mist
   for (const sp of FX.mist) { const d = Math.hypot(sp.position.x - cx, sp.position.z - cz); if (sp.userData.reset || d > 190) { const a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 150; sp.position.set(cx + Math.cos(a) * r, 1.4 + Math.random() * 1.5, cz + Math.sin(a) * r); const k = 40 + Math.random() * 50; sp.scale.set(k, k * .25, 1); sp.userData.reset = false; }
-    sp.position.x += dt * .8; sp.material.opacity = .22 + stormLevel * .3; }
+    sp.position.x += dt * .8; sp.material.opacity = stormLevel * .25; }
   // fireflies
   const fp = FX.flies.geometry.attributes.position.array, fc = FX.flies.geometry.attributes.color.array; FX.flies.visible = stormLevel < .4;
   for (let i = 0; i < fp.length; i += 3) { if (FX.flyReset || Math.hypot(fp[i] - cx, fp[i + 2] - cz) > 80) { const a = Math.random() * Math.PI * 2, r = 8 + Math.random() * 70; fp[i] = cx + Math.cos(a) * r; fp[i + 1] = .4 + Math.random() * 2.2; fp[i + 2] = cz + Math.sin(a) * r; }
@@ -337,11 +337,15 @@ function updateBoat(dt) {
 }
 
 /* ============ systems ============ */
+let BATTEX = null;
+function batTex() { if (BATTEX) return BATTEX; const m = TEX['mascot'].image; BATTEX = canvasTex(256, 256, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 10, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(160,255,190,.5)'); gr.addColorStop(.7, 'rgba(61,220,132,.45)'); gr.addColorStop(1, 'rgba(61,220,132,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w);
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); try { x.drawImage(m, 34, 34, 188, 188); x.globalCompositeOperation = 'color'; x.fillStyle = '#3ddc84'; x.fillRect(0, 0, 256, 256); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 34, 34, 188, 188); } catch (e) { } g.globalAlpha = .95; g.drawImage(c, 0, 0); }); return BATTEX; }
 function makeSystem(x, z, n) {
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['system'], color: 0xb0aab8 })); spr.center.set(.5, 0); spr.scale.set(1.25, 2.3, 1); spr.position.set(x, 0, z); scene.add(spr);
   const led = glow(0x3a7bff, 1.1), beam = new THREE.Sprite(new THREE.SpriteMaterial({ map: beamTex, color: 0x3ddc84, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); beam.center.set(.5, 0); beam.scale.set(6, 80, 1); beam.visible = false; scene.add(beam);
   const tufts = []; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + Math.random(), r = 1.3 + Math.random() * 3.2, t = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['sc-sawgrass'], color: 0x9aa48a })); t.center.set(.5, 0); const k = .8 + Math.random() * .9; t.scale.set(2.4 * k, 1.6 * k, 1); t.position.set(x + Math.cos(a) * r, 0, z + Math.sin(a) * r); scene.add(t); tufts.push(t); }
-  return { tufts, n, x, z, spr, led, beam, lab: label(String(n)), online: true, flooded: false, caps: 0, lostN: 0, alerts: 0, everFlooded: false, near: 0, low: cell(x, z) < 100 || nearWater(x, z, 70) };
+  const bat = new THREE.Sprite(new THREE.SpriteMaterial({ map: batTex(), transparent: true, depthWrite: false, fog: false, toneMapped: false })); bat.scale.set(150, 150, 1); bat.position.set(x, 125, z); bat.visible = false; scene.add(bat);
+  return { bat, tufts, n, x, z, spr, led, beam, lab: label(String(n)), online: true, flooded: false, caps: 0, lostN: 0, alerts: 0, everFlooded: false, near: 0, low: cell(x, z) < 100 || nearWater(x, z, 70) };
 }
 function computeSpacing() { for (const a of G.systems) { a.near = 0; for (const b of G.systems) if (a !== b && Math.hypot(a.x - b.x, a.z - b.z) < 200) a.near++; } }
 function sysRate(sy, t) { if (!sy.online) return 0; const st = G.storm; let sf = 1; if (st) { if (t > st.t0 - NIGHT * .1 && t < st.t0) sf = 1.35; if (t >= st.t0 && t < st.t0 + st.dur) sf = sy.low ? 0 : .8; }
@@ -396,7 +400,7 @@ $('bAuto').onclick = () => { audioInit(); autoPlace(); };
 function clockStr(t) { const m = 20 * 60 + t / NIGHT * 9 * 60, hh = Math.floor(m / 60) % 24, mm = Math.floor(m % 60), h12 = ((hh + 11) % 12) + 1; return h12 + ':' + String(mm).padStart(2, '0') + (hh >= 12 ? ' PM' : ' AM'); }
 function startPractice() {
   audioInit(); G = newNight((Math.random() * 1e9) | 0); MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
-  $('mapTitle').textContent = 'The Python Predictor Map'; $('mapSub').textContent = 'Tap ' + NSYS + ' spots where the drones will drop off your HPRS python removal systems (Smart Decoy Bunny traps). Tap a marker to remove it.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.remove('hidden');
+  $('mapTitle').textContent = 'The Python Predictor Map'; $('mapSub').textContent = 'Tap ' + NSYS + ' spots where the drones will drop off your HPRS python removal systems (Smart Decoy Bunny traps). Tap a marker to remove it.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
   $('forecast').textContent = G.storm ? 'Forecast: storm around ' + clockStr(G.storm.t0) : 'Forecast: clear night';
   show('title', false); show('map'); state = 'pick'; requestAnimationFrame(() => { drawMap(); updMapUI(); });
 }
@@ -497,8 +501,8 @@ function updateRace(dt) {
     if (dist < 8 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'loose', p }); return; }
     if (p.life <= 0 || p.life2 <= 0) { scene.remove(p.mesh); G.loose = null; if (p.seen) flashMsg('It slithered into the sawgrass', 1.3, '#ffcf8a'); } }
   // wildlife and cars
-  G.nextWild -= dt; if (G.nextWild <= 0) { const fx = Math.sin(veh.h), fz = Math.cos(veh.h), x = veh.x + fx * (130 + G.R() * 80), z = veh.z + fz * (130 + G.R() * 80); if (veh === truck && x > 40 && x < W - 40) { const zz = onRoad(veh.x, veh.z) ? roadZ(x) : z; if (truckOK(x, zz)) spawnWild(x, zz, false); } else if (veh === boat && boatOK(x, z)) spawnWild(x, z, true); G.nextWild = 12 + G.R() * 16; }
-  for (const w of G.wild) { w.x += w.dx * dt; w.z += w.dz * dt; w.spr.position.set(w.x, w.water ? .05 : 0, w.z); w.t -= dt;
+  G.nextWild -= dt; if (G.nextWild <= 0) { const fx = Math.sin(veh.h), fz = Math.cos(veh.h), x = veh.x + fx * (130 + G.R() * 80), z = veh.z + fz * (130 + G.R() * 80); if (veh === truck && x > 40 && x < W - 40) { if (truckOK(x, z)) spawnWild(x, z, false); } else if (veh === boat && boatOK(x, z)) spawnWild(x, z, true); G.nextWild = 5 + G.R() * 5; }
+  for (const w of G.wild) { w.x += w.dx * dt; w.z += w.dz * dt; if (!w.warned && Math.hypot(veh.x - w.x, veh.z - w.z) < 150) { w.warned = true; flashMsg((WILD_ICON[w.kind] || '') + ' ' + w.name[0].toUpperCase() + w.name.slice(1) + ' ahead!', 1.3, '#ffcf8a'); } w.spr.position.set(w.x, w.water ? .05 : 0, w.z); w.t -= dt;
     if (Math.hypot(veh.x - w.x, veh.z - w.z) < w.r && Math.abs(veh.v) > 4) { hitPenalty(0, w.name); w.dead = true; } if (w.t <= 0) w.dead = true; }
   G.wild = G.wild.filter(w => { if (w.dead) scene.remove(w.spr); return !w.dead; });
   if (false) { const dir = Math.sin(truck.h) >= 0 ? 1 : -1, x = truck.x + dir * (420 + G.R() * 150); if (x > 30 && x < W - 30) spawnCar(x, -dir); G.nextCar = 20 + G.R() * 24; }
@@ -514,11 +518,12 @@ function updateRace(dt) {
 function forceBestAlert() { const free = G.systems.filter(s => s.online && !s.flooded && !G.alerts.some(a => a.sy === s)); if (!free.length) return; let tot = 0; free.forEach(s => tot += trueA(s.x, s.z)); let r = G.R() * tot; for (const s of free) { r -= trueA(s.x, s.z); if (r <= 0) return newAlert(s); } newAlert(free[0]); }
 function hitPenalty(sec, what) { G.penaltyT = .8; veh.v = 0; setGear('D'); sfx.thud(); flashMsg('Hit ' + what + '! You lost your momentum', 2, '#ff8a8a'); if (what === 'a Florida panther') setTimeout(() => flashMsg('Only about 200 Florida panthers remain. Slow down.', 3.2, '#f2c200'), 1600); }
 const WILD = [['alligator', 'an alligator', 4.2, .9, 3], ['black-bear', 'a black bear', 2.6, 2.2, 2.6], ['florida-panther', 'a Florida panther', 2.6, 3.2, 2.5], ['snapping-turtle', 'a snapping turtle', .9, .45, 1.6], ['river-otter', 'a river otter', 1.4, 1.8, 1.8]];
+const WILD_ICON = { 'alligator': '🐊', 'black-bear': '🐻', 'florida-panther': '🐆', 'snapping-turtle': '🐢', 'river-otter': '🦦' };
 function spawnWild(x, z, water) {
-  const k = water ? WILD[G.R() < .8 ? 0 : 4] : WILD[[0, 0, 1, 2, 3, 3, 4, 4][G.R() * 8 | 0]]; const tex = TEX['wl-' + k[0]], img = tex.image, w = k[2] * 1.35;
-  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xdedae2 })); spr.center.set(.5, water ? .35 : 0); spr.scale.set(w, w * img.height / img.width, 1); scene.add(spr);
-  let dx, dz, sx = x, sz = z; if (water) { const a = G.R() * Math.PI * 2; dx = Math.cos(a) * k[3] * .6; dz = Math.sin(a) * k[3] * .6; } else { const dir = G.R() < .5 ? 1 : -1; sz = roadZ(x) - dir * 10; dx = 0; dz = dir * k[3]; }
-  G.wild.push({ kind: k[0], name: k[1], x: sx, z: sz, dx, dz, r: k[4], spr, water, t: water ? 30 : 20 / k[3] + 2 });
+  const k = water ? WILD[[0, 0, 4, 3][G.R() * 4 | 0]] : WILD[[0, 1, 2, 3, 4][G.R() * 5 | 0]]; const tex = TEX['wl-' + k[0]], img = tex.image, w = k[2] * 2.7;
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffffff })); spr.center.set(.5, water ? .3 : 0); spr.scale.set(w, w * img.height / img.width, 1); scene.add(spr);
+  const dir = G.R() < .5 ? 1 : -1, px = Math.cos(veh.h) * dir, pz = -Math.sin(veh.h) * dir, sp = Math.max(k[3], 1.4) * (water ? .8 : 1), sx = x - px * 14, sz = z - pz * 14;
+  G.wild.push({ kind: k[0], name: k[1], x: sx, z: sz, dx: px * sp, dz: pz * sp, r: k[4] * 1.6, spr, water, t: 28 / sp + 3, warned: false });
 }
 function spawnLoose(x, z, opening) {
   const kind = G.R() < .65 || opening ? (G.R() < .5 ? 'py-crossing' : 'py-crossing-diagonal') : 'py-warming-coiled', tex = TEX[kind], img = tex.image, len = kind === 'py-warming-coiled' ? 3.8 : 5.4;
@@ -533,7 +538,7 @@ function spawnCar(x, dir) { const body = new THREE.Mesh(new THREE.BoxGeometry(1.
 let rain, stormLevel = 0, nextBolt = 0;
 function buildRain() { const n = 1600, p = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = (Math.random() - .5) * 80, y = Math.random() * 40, z = (Math.random() - .5) * 80; p.set([x, y, z, x + .15, y - 1.1, z], i * 6); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); rain = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xaac4ff, transparent: true, opacity: 0, fog: false })); rain.frustumCulled = false; scene.add(rain); }
 function updateStorm(dt, on) {
-  stormLevel = clamp(stormLevel + (on ? dt / 6 : -dt / 8), 0, 1); scene.fog.density = FOG0 + stormLevel * .012; rain.material.opacity = stormLevel * .45; rain.visible = stormLevel > .01; SKY.stars.visible = stormLevel < .3; SKY.moon.visible = stormLevel < .5;
+  stormLevel = clamp(stormLevel + (on ? dt / 6 : -dt / 8), 0, 1); scene.fog.density = FOG0 + stormLevel * .005; rain.material.opacity = stormLevel * .45; rain.visible = stormLevel > .01; SKY.stars.visible = stormLevel < .3; SKY.moon.visible = stormLevel < .5;
   if (rain.visible) { rain.position.set(camera.position.x, 0, camera.position.z); const p = rain.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 6) { p[i + 1] -= 34 * dt; p[i + 4] -= 34 * dt; if (p[i + 4] < 0) { p[i + 1] += 40; p[i + 4] += 40; } } rain.geometry.attributes.position.needsUpdate = true; }
   if (AU.rainG) AU.rainG.gain.value = stormLevel * .12;
   if (on && stormLevel > .5) { nextBolt -= dt; if (nextBolt <= 0) { nextBolt = 3 + Math.random() * 6; const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .25; hemi.intensity = 3; GRADE.uniforms.uFlash.value = .35; setTimeout(() => { fl.style.transition = 'opacity .5s'; fl.style.opacity = 0; hemi.intensity = .9; GRADE.uniforms.uFlash.value = 0; }, 110); setTimeout(sfx.thunder, 400 + Math.random() * 1500); } }
@@ -645,7 +650,7 @@ function endNight() {
   <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn-or" id="bAgain">Play another practice night</button><button class="btn-ghost" id="bHome">Title screen</button></div>`;
   show('report'); $('bAgain').onclick = () => { cleanup(); show('report', false); startPractice(); }; $('bHome').onclick = () => { cleanup(); show('report', false); show('title'); state = 'title'; setTitleBg(); };
 }
-function cleanup() { if (!G) return; G.systems.forEach(s => { scene.remove(s.spr, s.led, s.beam, s.lab); s.tufts.forEach(t => scene.remove(t)); }); G.wild.forEach(w => scene.remove(w.spr)); G.cars.forEach(c => scene.remove(c.body, c.g1, c.g2)); G.frogs.forEach(f => scene.remove(f)); G.relocs.forEach(r => scene.remove(r.spr)); if (G.loose) scene.remove(G.loose.mesh); stormLevel = 0; }
+function cleanup() { if (!G) return; G.systems.forEach(s => { scene.remove(s.spr, s.led, s.beam, s.lab, s.bat); s.tufts.forEach(t => scene.remove(t)); }); G.wild.forEach(w => scene.remove(w.spr)); G.cars.forEach(c => scene.remove(c.body, c.g1, c.g2)); G.frogs.forEach(f => scene.remove(f)); G.relocs.forEach(r => scene.remove(r.spr)); if (G.loose) scene.remove(G.loose.mesh); stormLevel = 0; }
 
 /* ============ HUD ============ */
 const mini = $('mini'), mx = mini.getContext('2d'), arrow = $('nav').querySelector('svg');
@@ -653,7 +658,7 @@ function drawHUD(dt) {
 
   $('score').innerHTML = G.score + `<small>${G.caught} python${G.caught === 1 ? '' : 's'}</small>`; $('speed').innerHTML = Math.round(Math.abs(veh.v) * 2.237) + '<br><small>mph</small>';
   const al = G.alerts.slice().sort((a, b) => a.rem - b.rem);
-  $('alerts').innerHTML = al.map(a => `<div class="al ${a.rem < 12 ? 'hot' : ''}"><span class="t">${Math.ceil(a.rem)}</span><svg class="ar" viewBox="0 0 40 40" style="transform:rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#3ddc84" stroke="#062" stroke-width="2"/></svg><b>Sys ${a.sy.n}</b><br>${Math.round(a.dist || 0)} m · ${nearWater(a.sy.x, a.sy.z, 30) ? 'airboat' : 'truck OK'}<br><span style="color:var(--dim)">${a.len} ft python</span></div>`).join('');
+  $('alerts').innerHTML = al.map(a => `<div class="al"><span class="t">${Math.ceil(a.rem)}s</span><svg class="ar" viewBox="0 0 40 40" style="transform:rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#3ddc84" stroke="#062" stroke-width="2"/></svg><b>System ${a.sy.n}</b> <span class="d">${Math.round(a.dist || 0)} m</span></div>`).join('');
   if (false) { const a = al[0]; arrow.style.transform = `rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)`; $('navTxt').textContent = 'System ' + a.sy.n + ' · ' + Math.round(a.dist || 0) + ' m'; $('nav').classList.remove('hidden'); }
   else if (G.loose && G.loose.seen) { arrow.style.transform = `rotate(${-(Math.atan2(G.loose.x - veh.x, G.loose.z - veh.z) - veh.h)}rad)`; $('navTxt').textContent = 'Loose python · ' + Math.round(Math.hypot(G.loose.x - veh.x, G.loose.z - veh.z)) + ' m'; $('nav').classList.remove('hidden'); }
   else $('nav').classList.add('hidden');
@@ -675,7 +680,7 @@ function updateSystems(now) {
   const blink = Math.sin(now * .012) > 0;
   for (const sy of G.systems) { const a = G.alerts.find(q => q.sy === sy), p = sy.spr.position; sy.led.position.set(p.x, .78, p.z); sy.lab.position.set(p.x, 3.1, p.z);
     const dist = Math.hypot(veh.x - p.x, veh.z - p.z);
-    if (a) { sy.led.material.color.setHex(0x3ddc84); sy.led.visible = blink; sy.led.scale.setScalar(2.4); sy.beam.visible = true; sy.beam.material.color.setHex(0x3ddc84); sy.beam.material.opacity = blink ? 1 : .55; sy.beam.scale.set(9, 140, 1); sy.beam.position.set(p.x, 0, p.z); }
+    sy.bat.visible = !!a && state !== 'capture'; if (a) { sy.bat.material.opacity = .75 + Math.sin(now * .006) * .2; sy.led.material.color.setHex(0x3ddc84); sy.led.visible = blink; sy.led.scale.setScalar(2.4); sy.beam.visible = true; sy.beam.material.color.setHex(0x3ddc84); sy.beam.material.opacity = blink ? 1 : .55; sy.beam.scale.set(9, 140, 1); sy.beam.position.set(p.x, 0, p.z); }
     else { sy.beam.visible = sy.online; sy.beam.position.set(p.x, 0, p.z); sy.beam.material.color.setHex(dist < 45 ? 0xff3030 : 0x3a7bff); sy.beam.material.opacity = .45; sy.beam.scale.set(3, 45, 1); sy.led.visible = sy.online; sy.led.material.color.setHex(dist < 45 ? 0xff3030 : 0x3a7bff); sy.led.scale.setScalar(.9); }
     const cd = Math.hypot(camera.position.x - p.x, camera.position.z - p.z), k = Math.max(1.2, cd * .045); sy.lab.scale.set(2 * k, k, 1); sy.lab.visible = sy.online; sy.lab.material.color.setHex(a ? 0x3ddc84 : 0xffffff); }
   RAMPGLOW.forEach(g => g.material.opacity = .5 + .5 * Math.sin(now * .004));
@@ -732,7 +737,7 @@ let last = performance.now();
 function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (MAP.toastT > 0) { MAP.toastT -= dt; if (state === 'pick' || state === 'relocmap') drawMap(); }
-  if (state === 'pick') { MAP.timer -= dt; $('mapTimer').textContent = Math.floor(Math.max(0, MAP.timer) / 60) + ':' + String(Math.ceil(Math.max(0, MAP.timer)) % 60).padStart(2, '0'); if (MAP.timer <= 0) { autoPlace(); beginDeploy(); } return; }
+  if (state === 'pick') return;
   if (state === 'deploying') { let done = true; MAP.anim.forEach(d => { d.k += dt / 2.2; if (d.k < 1) done = false; }); drawMap(); if (done) finishDeploy(); return; }
   if (!G || state === 'title' || state === 'load' || state === 'report' || state === 'relocmap') return;
   if (state === 'liftoff') { updateLiftoff(dt); updateTruckSprite(); updateBoat(dt); updateSystems(now); updateLights(); updateFX(dt, now); render(); return; }

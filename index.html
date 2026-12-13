@@ -66,11 +66,11 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
   <h2>How to play</h2>
   <ol>
     <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your HPRS python removal systems (Smart Decoy Bunny traps).</li>
-    <li><b>Watch the lights.</b> Blue: waiting. Red: you are close. Flashing green: the AI camera has confirmed a python. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
+    <li><b>Watch the lights.</b> Blue: waiting. Red: you are close. Flashing green: the AI camera has confirmed a python, and a green Rewyld bunny signal lights up the sky above it. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
     <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
     <li><b>Capture.</b> When you reach a python, choose <b>Shoot</b> (rifle head shot from 24 meters, through a full-screen scope) or <b>Grab</b> (by hand, +25 points, but the target moves faster). Either way, tap the button when the <b>red dot</b> on top of its head, over the brain, is inside the target circle. Two missed shots or two bites and the python escapes. Then pith it once the same way within 10 seconds. If the pith clock runs out you still bag it, but for half points.</li>
     <li><b>Loose pythons</b> appear on land and in the water between alerts. Stop on one to catch it.</li>
-    <li><b>Wildlife</b> crosses your path: gators, bears, panthers, turtles and otters. Hit one and you stop dead.</li>
+    <li><b>Wildlife</b> crosses your path: gators, bears, panthers, turtles and otters, with a warning when one is ahead. Hit one and you stop dead.</li>
     <li><b>Storms</b> roll in some nights. Rain slows you down, and systems in low, wet ground flood and go quiet until it passes.</li>
     <li><b>Scoring.</b> Each python you remove earns:
       <ul style="margin:4px 0 0;padding-left:18px">
@@ -96,14 +96,14 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #mapc{flex:1 1 0;height:0;min-height:0;width:100%;touch-action:none}
 @media (max-height:520px){#map .top{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:4px}#map .sub{display:none!important}#map h2{font-size:16px}#map .bot{padding-top:4px}#map .legend{font-size:11px}#map #forecast{display:none}}
 #map .bot{display:flex;gap:10px;padding:8px 16px max(10px,env(safe-area-inset-bottom));align-items:center;flex-wrap:wrap}
-#map .bot #bAuto{margin-left:auto}
+#map .bot{flex-wrap:nowrap}#map .bot .legend{justify-content:center}
 #map .legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);flex:1 1 200px}
 #map .legend i{display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1b2a6b,#2e86c1,#f5a623,#ff6a00)}
 </style>
 <div id="map" class="screen">
   <div class="top"><h2 id="mapTitle">The Python Predictor Map</h2><span class="sub" id="mapSub">Tap 10 spots anywhere in the marsh. Tap a marker to remove it.</span><span class="stat" id="mapStat">0 / 10</span><span class="stat" id="mapTimer">1:30</span></div>
   <canvas id="mapc"></canvas>
-  <div class="bot"><span class="legend"><b style="color:#9d2117">■</b> Top 10% <b style="color:#91501e">■</b> Next 15% <b style="color:#9a9343">■</b> Next 25% <b style="color:#224e73">■</b> Next 25% · Rewyld python predictor</span><span id="forecast" style="font-size:13px;color:var(--dim)"></span><button id="bAuto" class="btn-ghost">Auto-place</button><button id="bMapCancel" class="btn-ghost hidden">Cancel</button><button id="bDeploy" class="btn-or" disabled>Deploy Systems</button></div>
+  <div class="bot"><button id="bAuto" class="btn-ghost">Auto-place</button><span class="legend"><b style="color:#9d2117">■</b> Top 10% <b style="color:#91501e">■</b> Next 15% <b style="color:#9a9343">■</b> Next 25% <b style="color:#224e73">■</b> Next 25% · Rewyld python predictor</span><span id="forecast" style="font-size:13px;color:var(--dim)"></span><button id="bMapCancel" class="btn-ghost hidden">Cancel</button><button id="bDeploy" class="btn-or" disabled>Deploy Systems</button></div>
 </div>
 
 <!-- HUD -->
@@ -117,9 +117,10 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #clock{text-align:right}
 #score small{display:block;font-size:11px;font-weight:600;color:var(--dim)}
 #mini{display:block;width:min(34vw,320px,46vh);aspect-ratio:1.3125}
-#alerts{position:absolute;left:max(12px,env(safe-area-inset-left));right:calc(max(16px,env(safe-area-inset-right)) + 240px);bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:row;align-items:flex-end;justify-content:flex-start;gap:8px}
-#alerts .al{flex:0 1 150px;min-width:0}
-@media (max-height:430px){#alerts .al span[style]{display:none}#alerts .al{font-size:11px;padding:4px 7px}#alerts{gap:5px;right:calc(max(16px,env(safe-area-inset-right)) + 210px)}}
+#alerts{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + min(34vw,320px,46vh)/1.3125 + 18px);width:calc(min(34vw,320px,46vh) + 8px);display:flex;flex-direction:column;gap:5px}
+#alerts .al{height:38px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;line-height:1;white-space:nowrap;overflow:hidden;border-left:4px solid #3ddc84;background:rgba(5,5,7,.86)}
+#alerts .al b{color:#fff}#alerts .al .d{color:#bbb;font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis}#alerts .al .t{order:9;font-weight:900;font-size:16px;color:#3ddc84;float:none}#alerts .al .ar{float:none;margin:0;order:-1;flex:none}
+@media (max-height:430px){#alerts .al{height:30px;font-size:12px}#alerts .al .t{font-size:14px}#alerts{gap:4px}}
 .al .ar{width:18px;height:18px;float:right;margin:1px 8px 0 0}
 .al{background:rgba(12,2,8,.82);border-left:4px solid var(--gr);border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.25}
 .al b{font-size:14px}
@@ -131,7 +132,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #hint{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 104px);transform:translateX(-50%);font-weight:800;color:var(--or);text-shadow:0 2px 8px #000;opacity:0;transition:opacity .2s}
 #speed{display:none!important;position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));min-width:60px;transform:translateX(-50%);font-weight:900;font-size:22px;text-align:center;line-height:1}
 #speed small{font-size:11px;color:var(--dim);font-weight:600}
-#hudBtns{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + min(34vw,320px,46vh)/1.3125 + 18px);display:flex;pointer-events:auto;width:calc(min(34vw,320px,46vh) + 8px)}
+#hudBtns{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;pointer-events:auto;width:calc(min(34vw,320px,46vh) + 8px)}
 #hudBtns #bPause{flex:1;min-height:40px;border-radius:12px;background:#050507;border:2px solid #444;color:#fff;font-weight:900;font-size:14px}
 #hudBtns button{font-size:13px;min-height:40px;padding:0 12px;width:100%}
 #hudBtns .row{display:flex;gap:8px}#hudBtns .row button{flex:1;padding:0 6px}
@@ -230,10 +231,10 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #bFire{z-index:5!important;position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:min(118px,24vh);height:min(118px,24vh);border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3a42,#0a0a0d);border:4px solid #e8741e;color:#ff8a2a;font-size:22px;font-weight:900;z-index:4;touch-action:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}
 #bFire:active{transform:scale(.94)}
 #hMark{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px dashed #3ddc84;box-shadow:0 0 12px #3ddc84;z-index:2;pointer-events:none}
-#tgt{position:fixed;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px rgba(0,0,0,.55),0 0 18px rgba(255,255,255,.5),inset 0 0 0 2px rgba(0,0,0,.4);z-index:3;pointer-events:none}
-#tgt::before,#tgt::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}#tgt::before{left:50%;top:-14%;width:3px;height:22%;margin-left:-1.5px;box-shadow:0 0 0 1px #0008, 0 calc(var(--h,1px)*0) 0 #fff}#tgt::after{top:50%;left:-14%;height:3px;width:22%;margin-top:-1.5px}
-#tgt.scopering{border-color:#ff3b3b;border-width:3px;box-shadow:0 0 0 2px rgba(0,0,0,.6)}#tgt.scopering::before,#tgt.scopering::after{display:none}
-#tgt.hit{border-color:#3ddc84}
+#tgt{position:fixed;transform:translate(-50%,-50%);z-index:3;pointer-events:none;background:none;border:none}
+#tgt svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px rgba(0,0,0,.9))}
+#tgt.scopering svg *{stroke:#ff3b3b}
+#tgt.hit svg *{stroke:#3ddc84}
 #dot{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ff2020;border:2px solid #fff;box-shadow:0 0 12px #ff2020;z-index:3;pointer-events:none;animation:bpulse .35s ease-in-out infinite alternate}
 #missN{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));font-weight:900;font-size:18px;color:#ff5a5a;text-shadow:0 2px 6px #000;z-index:4}
 #choose{position:absolute;left:50%;bottom:max(8vh,24px);transform:translateX(-50%);display:flex;gap:16px;z-index:5}
@@ -258,7 +259,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
   <div id="capRes"></div>
   <div id="scope" class="hidden"><svg><line x1="0" y1="50%" x2="46%" y2="50%" stroke="#000" stroke-width="4"/><line x1="54%" y1="50%" x2="100%" y2="50%" stroke="#000" stroke-width="4"/><line x1="50%" y1="0" x2="50%" y2="42%" stroke="#000" stroke-width="4"/><line x1="50%" y1="58%" x2="50%" y2="100%" stroke="#000" stroke-width="4"/><line x1="30%" y1="50%" x2="48.5%" y2="50%" stroke="#ff3b3b" stroke-width="1.5"/><line x1="51.5%" y1="50%" x2="70%" y2="50%" stroke="#ff3b3b" stroke-width="1.5"/><line x1="50%" y1="22%" x2="50%" y2="47.5%" stroke="#ff3b3b" stroke-width="1.5"/><line x1="50%" y1="52.5%" x2="50%" y2="78%" stroke="#ff3b3b" stroke-width="1.5"/><circle cx="50%" cy="50%" r="4" fill="#ff3b3b"/><line x1="38%" y1="49.2%" x2="38%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="30.799999999999997%" x2="50.6%" y2="30.799999999999997%" stroke="#000" stroke-width="2"/><line x1="42%" y1="49.2%" x2="42%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="37.2%" x2="50.6%" y2="37.2%" stroke="#000" stroke-width="2"/><line x1="46%" y1="49.2%" x2="46%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="43.6%" x2="50.6%" y2="43.6%" stroke="#000" stroke-width="2"/><line x1="54%" y1="49.2%" x2="54%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="56.4%" x2="50.6%" y2="56.4%" stroke="#000" stroke-width="2"/><line x1="58%" y1="49.2%" x2="58%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="62.8%" x2="50.6%" y2="62.8%" stroke="#000" stroke-width="2"/><line x1="62%" y1="49.2%" x2="62%" y2="50.8%" stroke="#000" stroke-width="2"/><line x1="49.4%" y1="69.2%" x2="50.6%" y2="69.2%" stroke="#000" stroke-width="2"/></svg><div id="ammo"></div></div>
   <button id="bFire" class="hidden">FIRE</button>
-  <div id="tgt" class="hidden"></div><div id="dot" class="hidden"></div><div id="missN"></div>
+  <div id="tgt" class="hidden"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="4"/><circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 5"/><path d="M50 -6V30M50 70V106M-6 50H30M70 50H106" stroke="#fff" stroke-width="3.5" fill="none"/></svg></div><div id="dot" class="hidden"></div><div id="missN"></div>
   <div id="choose" class="hidden"><button id="bShoot"><b>🎯</b>SHOOT<small>Rifle head shot</small></button><button id="bGrab"><b>🧤</b>GRAB<small>By hand · +25 points</small></button></div>
   <div id="capInfo" class="hidden"><b>How capture works</b><span><b>Shoot</b> or <b>grab</b>. Tap the button when the <b style="color:#ff4040">red dot</b> on its head is inside the target circle.<br>2 missed shots or 2 bites and the python escapes.<br>Then pith it once the same way. Grabbing by hand earns +25, but the target moves faster.</span><button id="bInfoOk">Got it</button></div>
   <div id="hMark" class="hidden"></div>
@@ -302,6 +303,6 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=28"></script>
+<script type="module" src="game.js?v=30"></script>
 </body>
 </html>
