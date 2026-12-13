@@ -501,7 +501,7 @@ function updateRace(dt) {
     if (dist < 8 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'loose', p }); return; }
     if (p.life <= 0 || p.life2 <= 0) { scene.remove(p.mesh); G.loose = null; if (p.seen) flashMsg('It slithered into the sawgrass', 1.3, '#ffcf8a'); } }
   // wildlife and cars
-  G.nextWild -= dt; if (G.nextWild <= 0) { const fx = Math.sin(veh.h), fz = Math.cos(veh.h), x = veh.x + fx * (130 + G.R() * 80), z = veh.z + fz * (130 + G.R() * 80); if (veh === truck && x > 40 && x < W - 40) { if (truckOK(x, z)) spawnWild(x, z, false); } else if (veh === boat && boatOK(x, z)) spawnWild(x, z, true); G.nextWild = 5 + G.R() * 5; }
+  G.nextWild -= dt; if (G.nextWild <= 0) { const fx = Math.sin(veh.h), fz = Math.cos(veh.h), x = veh.x + fx * (130 + G.R() * 80), z = veh.z + fz * (130 + G.R() * 80); if (veh === truck && x > 40 && x < W - 40) { if (truckOK(x, z)) spawnWild(x, z, false); } else if (veh === boat && boatOK(x, z)) spawnWild(x, z, true); G.nextWild = 15 + G.R() * 10; }
   for (const w of G.wild) { w.x += w.dx * dt; w.z += w.dz * dt; if (!w.warned && Math.hypot(veh.x - w.x, veh.z - w.z) < 150) { w.warned = true; flashMsg((WILD_ICON[w.kind] || '') + ' ' + w.name[0].toUpperCase() + w.name.slice(1) + ' ahead!', 1.3, '#ffcf8a'); } w.spr.position.set(w.x, w.water ? .05 : 0, w.z); w.t -= dt;
     if (Math.hypot(veh.x - w.x, veh.z - w.z) < w.r && Math.abs(veh.v) > 4) { hitPenalty(0, w.name); w.dead = true; } if (w.t <= 0) w.dead = true; }
   G.wild = G.wild.filter(w => { if (w.dead) scene.remove(w.spr); return !w.dead; });
