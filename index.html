@@ -200,8 +200,8 @@ body.portrait #mapLegend{font-size:10.5px!important;column-gap:8px!important;pad
       </ul>
       Example: a python at a system with 30 seconds left and no misses = 100 + 60 + 25 = <b>185</b>. Running out of time during the pith halves the points. Pythons that get away score nothing. Your best score is saved on this device.</li>
     <li><b>Rewyld bonus boxes</b> (flashing, with the white bunny logo) float over the roads, the levee and open water, Mario Kart style. <b>Blue</b> boxes give a turbo boost (for 3 seconds); <b>orange</b> boxes give +25 points. Each box comes back after 25 seconds.</li>
-    <li><b>Launch Drone 🛸:</b> when 3 systems are confirmed at once, a popup offers to send a drone from your truck bed or airboat to the furthest one. It hovers, flies out empty, bags the python and flies back with the bag hanging, for maximum points (270). You get 2 drones in Practice and 4 in the 1-Hour Challenge.</li>
-    <li><b>Replace / Add 🔧:</b> once a night one system breaks down. Tap Replace and a drone flies from Rewyld Home Base carrying a new system to swap it out. If nothing is broken, the same button adds an extra system at a top predicted spot. You get 2 in Practice and 4 in the 1-Hour Challenge, so save one for the breakdown.</li>
+    <li><b>Capture Drone 🛸:</b> whenever a system has a confirmed python, tap Drone to send a capture drone to the furthest one. It flies out, bags the python and flies back for maximum points (270). You get 2 per game.</li>
+    <li><b>Fix 🔧:</b> when a system breaks down, a popup asks “Smart Decoy System Down. Deploy a new one?” Tap Yes and a drone flies from Rewyld Home Base with a replacement. If you tap No, you can still tap Fix anytime while a system is down. You get 2 in Practice and 4 in the 1-Hour Challenge.</li>
   </ol>
   <p style="color:var(--dim);margin:0 0 14px"><b style="color:var(--ink)">Controls:</b> hold the green GO in the middle of the joystick to drive; the longer you hold it, the faster you go (up to 95 mph). Push it left or right to steer, and pull it down to reverse. Let go and the vehicle brakes on its own. When you reach a flashing green system, the vehicle stops for you. Tap a Rewyld billboard to visit rewyld.ai, or an Advertise Here billboard to email about advertising. Keyboard: up arrow GO, down arrow reverse, Space brake, left/right steer, E switch vehicles, P pause.</p>
   <button id="bHowClose" class="btn-or">Got it</button>
@@ -307,7 +307,7 @@ body.portrait #mapLegend{font-size:10.5px!important;column-gap:8px!important;pad
 <div id="touch">
 <div></div>
 <div class="grp"><div id="joy" aria-label="Steering"><i class="au"></i><i class="ad"></i><i class="al2"></i><i class="ar2"></i><div id="joyKnob">GO</div></div>
-<div id="col"><button id="bRep" disabled><b>🔧</b>Add (2)</button><button id="bDrone" disabled><b>🛸</b>Drone (1)</button><button id="bSwitch" class="hidden"><b>⇄</b>Switch</button><button id="bPause" aria-label="Pause"><b>❚❚</b>Pause</button><button id="bMusic2" aria-label="Play music on Spotify"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1DB954"/><path d="M6.2 9.3c3.9-1.2 8.4-.8 11.8 1.1M6.8 12.4c3.2-.9 6.9-.6 9.7 1M7.4 15.3c2.5-.7 5.3-.5 7.6.8" stroke="#000" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></button><button id="bMute2" aria-label="Sound on">🔊</button><div id="gears" style="display:none"><button class="gear sel" data-g="D">D</button><button class="gear" data-g="R">R</button></div></div></div>
+<div id="col"><button id="bRep" disabled><b>🔧</b>Fix (2)</button><button id="bDrone" disabled><b>🛸</b>Drone (1)</button><button id="bSwitch" class="hidden"><b>⇄</b>Switch</button><button id="bPause" aria-label="Pause"><b>❚❚</b>Pause</button><button id="bMusic2" aria-label="Play music on Spotify"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1DB954"/><path d="M6.2 9.3c3.9-1.2 8.4-.8 11.8 1.1M6.8 12.4c3.2-.9 6.9-.6 9.7 1M7.4 15.3c2.5-.7 5.3-.5 7.6.8" stroke="#000" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></button><button id="bMute2" aria-label="Sound on">🔊</button><div id="gears" style="display:none"><button class="gear sel" data-g="D">D</button><button class="gear" data-g="R">R</button></div></div></div>
 </div>
 
 <!-- capture -->
@@ -470,7 +470,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
   <label class="ck"><input type="checkbox" id="su_mk"> Send me Rewyld news and offers (optional)</label>
   <div id="suErr"></div><div class="btns"><button type="button" id="bSuCancel" class="btn-ghost">Cancel</button><button id="bSuGo" class="btn-or">Start the Challenge</button></div></form></div>
 <div id="lb" class="screen"><div class="card"><h2>Leaderboard</h2><p class="dim">1-Hour Challenge · best score per player</p><div id="lbList" class="lbwrap"></div><div class="btns"><button id="bLbClose" class="btn-or">Close</button></div></div></div>
-<div id="dq" class="screen"><div class="card"><h2>🛸 Launch a drone?</h2><p id="dqTxt" class="dim" style="font-size:15px;color:#ddd"></p><div class="btns"><button id="dqNo" class="btn-ghost">Not now</button><button id="dqGo" class="btn-or">Launch</button></div></div></div>
+<div id="dq" class="screen"><div class="card"><h2 id="dqTitle">🛸 Launch a drone?</h2><p id="dqTxt" class="dim" style="font-size:15px;color:#ddd"></p><div class="btns"><button id="dqNo" class="btn-ghost">Not now</button><button id="dqGo" class="btn-or">Launch</button></div></div></div>
 <div id="garage" class="screen"><div class="gwrap">
   <div class="ghead"><span id="garStep">Step 1 of 3</span><h2 id="garTitle">Pick Your Python Hunter</h2></div>
   <div id="garHunt"><div id="garCar"></div><button id="garHL" aria-label="Previous hunter">◀</button><button id="garHR" aria-label="Next hunter">▶</button><div class="ghn"><b id="garHName"></b><small id="garHDesc"></small></div></div>
@@ -487,6 +487,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=132g"></script>
+<script type="module" src="game.js?v=133g"></script>
 </body>
 </html>
