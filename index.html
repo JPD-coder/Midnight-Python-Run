@@ -51,6 +51,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
     <button id="bPractice" class="btn-or mode">Practice<small>8-minute night</small></button>
     <button id="bChallenge" class="btn-ghost mode" style="background:rgba(1,52,171,.9);border-color:#4f7cff;color:#fff">Challenge<small>1-hour night</small></button>
     <div class="row"><button id="bHow" class="btn-ghost">Rules</button><button id="bBoard" class="btn-ghost">Leaders</button><button id="bMute" class="btn-ghost" aria-label="Sound on">🔊</button></div>
+    <a id="bDonate" class="btn-ghost mode" href="https://rewyld.ai/donate" target="_blank" rel="noopener">Donate</a>
   </div>
 </div>
 
@@ -68,8 +69,8 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
   <ol>
     <li><b>Two modes.</b> <b>Practice</b> is an 8-minute night with no leaderboard. The <b>1-Hour Challenge</b> is the real game: everyone gets the same night each day, and your best score goes on the online leaderboard under your handle. You sign up once (name, email, phone, ZIP, handle); only the handle is shown.</li>
     <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your Smart Decoy Bunny python removal systems (Smart Decoy Bunny traps).</li>
-    <li><b>Watch the lights.</b> Blue: waiting. Red: you are close. Flashing green: the AI camera has confirmed a python, and a green Rewyld bunny signal lights up the sky above it. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
-    <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
+    <li><b>Watch the lights.</b> Blue: waiting. Red: something is near the trap. Flashing green: the AI camera has confirmed a python, and a green Rewyld bunny signal lights up the sky above it. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
+    <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. The airboat never slows down over grass or debris (up to 150 mph). Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
     <li><b>Capture.</b> When you reach a python, choose <b>Shoot</b> (rifle head shot from 24 meters, through a full-screen scope) or <b>Grab</b> (by hand, +25 points, but the target moves faster). Either way, tap the button when the <b>red dot</b> on top of its head, over the brain, is inside the target circle. Two missed shots or two bites and the python escapes. Then pith it once the same way within 10 seconds. If the pith clock runs out you still bag it, but for half points.</li>
     <li><b>Loose pythons</b> appear on land and in the water between alerts. Stop on one to catch it.</li>
     <li><b>Wildlife</b> crosses your path: gators, bears, panthers, turtles and otters, about one every 30 seconds, with a warning when one is ahead. Hit one and you stop dead.</li>
@@ -83,7 +84,8 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
       </ul>
       Example: a python at a system with 30 seconds left and no misses = 100 + 60 + 25 = <b>185</b>. Running out of time during the pith halves the points. Pythons that get away score nothing. Your best score is saved on this device.</li>
     <li><b>Rewyld bonus boxes</b> (flashing, with the white bunny logo) float over the roads, the levee and open water, Mario Kart style. <b>Blue</b> boxes give a turbo boost (about 170 mph for 3 seconds); <b>orange</b> boxes give +25 points. Each box comes back after 25 seconds.</li>
-    <li><b>Launch Drone:</b> when 3 systems are lit up at once, tap Launch Drone to send a drone from your truck bed or airboat to the furthest one. It captures that python for maximum points (270). You get 1 drone in Practice and 4 in the 1-Hour Challenge.</li>
+    <li><b>Launch Drone 🛸:</b> when 3 systems are confirmed at once, a popup offers to send a drone from your truck bed or airboat to the furthest one. It hovers, flies out empty, bags the python and flies back with the bag hanging, for maximum points (270). You get 2 drones in Practice and 4 in the 1-Hour Challenge.</li>
+    <li><b>Replace / Add 🔧:</b> once a night one system breaks down. Tap Replace and a drone flies from Rewyld Home Base carrying a new system to swap it out. If nothing is broken, the same button adds an extra system at a top predicted spot. You get 2 in Practice and 4 in the 1-Hour Challenge, so save one for the breakdown.</li>
   </ol>
   <p style="color:var(--dim);margin:0 0 14px"><b style="color:var(--ink)">Controls:</b> hold the green GO in the middle of the joystick to drive; the longer you hold it, the faster you go (up to 130 mph). Push it left or right to steer, and pull it down to reverse. Let go and the vehicle brakes on its own. When you reach a flashing green system, the vehicle stops for you. Tap a Rewyld billboard to visit rewyld.ai, or an Advertise Here billboard to email about advertising. Keyboard: up arrow GO, down arrow reverse, Space brake, left/right steer, E switch vehicles, P pause.</p>
   <button id="bHowClose" class="btn-or">Got it</button>
@@ -130,11 +132,12 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #clock{text-align:right}
 #score small{display:block;font-size:11px;font-weight:600;color:var(--dim)}
 #mini{display:block;width:min(40vw,400px,58vh);aspect-ratio:1.3125}
-#miniWrap{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
-#alerts{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));width:calc(min(40vw,400px,58vh) + 8px);display:flex;flex-direction:column;gap:5px}
+#miniWrap{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 132px)}
+#alerts{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));height:124px;justify-content:flex-start;width:calc(min(40vw,400px,58vh) + 8px);display:flex;flex-direction:column;gap:5px}
 #alerts .al{height:38px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;line-height:1;white-space:nowrap;overflow:hidden;border-left:4px solid #3ddc84;background:rgba(5,5,7,.86)}
 #alerts .al b{color:#fff}#alerts .al .d{color:#bbb;font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis}#alerts .al .t{order:9;font-weight:900;font-size:16px;color:#3ddc84;float:none}#alerts .al .ar{float:none;margin:0;order:-1;flex:none}
-@media (max-height:430px){#alerts .al{height:30px;font-size:12px}#alerts .al .t{font-size:14px}#alerts{gap:4px}}
+@media (max-height:430px){#alerts .al{height:30px;font-size:12px}#alerts .al .t{font-size:14px}#alerts{gap:4px;height:98px}#miniWrap{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 104px)}#mini{width:min(40vw,400px,46vh)!important}}
+#alerts .al.pre{border-left-color:#ff3030}#alerts .al.pre .t{color:#ff5050}
 .al .ar{width:18px;height:18px;float:right;margin:1px 8px 0 0}
 .al{background:rgba(12,2,8,.82);border-left:4px solid var(--gr);border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.25}
 .al b{font-size:14px}
@@ -173,6 +176,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #col button{width:72px;height:72px;min-height:72px;border-radius:50%;padding:4px;font-size:11px;font-weight:900;line-height:1.1;background:#050507;border:3px solid #0134ab;color:#7ea2ff;touch-action:none;box-shadow:0 4px 12px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #col button b{font-size:22px;line-height:1}
 #gears{display:contents}
+#col #bRep{color:#ffb35c;border-color:#b5520c}#col button:disabled{opacity:.4}#col #bRep.alert{animation:bpulse .5s ease-in-out infinite alternate;border-color:#ff5050;color:#ff8a8a}#col #bDrone{color:#3ddc84;border-color:#1f8f55}#col #bPause{color:#fff;border-color:#555}
 #touch button.on{filter:brightness(1.3);transform:scale(.96)}
 #joy{position:relative;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#26262c,#050507 70%);border:3px solid #e8741e;box-shadow:0 4px 14px rgba(0,0,0,.6);touch-action:none}
 #joy i{position:absolute;width:0;height:0;border:6px solid transparent}
@@ -182,12 +186,12 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #joy .ar2{top:50%;right:6px;margin-top:-6px;border-left:9px solid #3d72ff;border-right:0}
 #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3a42,#0a0a0d);border:2px solid #e8741e;box-shadow:0 4px 12px rgba(0,0,0,.7);display:grid;place-items:center;font-weight:900;font-size:16px;color:#ff8a2a;pointer-events:none}
 #joy.on{box-shadow:0 0 18px rgba(232,116,30,.6)}
-@media (max-height:430px){#col{gap:10px}#col button{width:64px;height:64px;min-height:64px;font-size:10px}#col button b{font-size:19px}#joy{width:98px;height:98px}#joyKnob{width:46px;height:46px;margin:-23px 0 0 -23px}}
+@media (max-height:430px){#col{gap:8px}#col button{width:60px;height:60px;min-height:60px;font-size:10px}#col button b{font-size:19px}#joy{width:98px;height:98px}#joyKnob{width:46px;height:46px;margin:-23px 0 0 -23px}}
 </style>
 <div id="touch">
 <div></div>
 <div class="grp"><div id="joy" aria-label="Steering"><i class="au"></i><i class="ad"></i><i class="al2"></i><i class="ar2"></i><div id="joyKnob">GO</div></div>
-<div id="col"><button id="bDrone" disabled><b>🛸</b>Drone (1)</button><button id="bSwitch" class="hidden"><b>⇄</b>Switch</button><button id="bPause" aria-label="Pause"><b>❚❚</b>Pause</button><div id="gears" style="display:none"><button class="gear sel" data-g="D">D</button><button class="gear" data-g="R">R</button></div></div></div>
+<div id="col"><button id="bRep" disabled><b>🔧</b>Add (2)</button><button id="bDrone" disabled><b>🛸</b>Drone (1)</button><button id="bSwitch" class="hidden"><b>⇄</b>Switch</button><button id="bPause" aria-label="Pause"><b>❚❚</b>Pause</button><div id="gears" style="display:none"><button class="gear sel" data-g="D">D</button><button class="gear" data-g="R">R</button></div></div></div>
 </div>
 
 <!-- capture -->
@@ -243,6 +247,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #ammo{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));font-size:26px;letter-spacing:4px;color:#f5a623;text-shadow:0 2px 6px #000}
 #bFire{display:grid!important;place-items:center;padding:0!important;text-align:center;line-height:1;letter-spacing:0;z-index:5!important;position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:min(118px,24vh);height:min(118px,24vh);border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3a42,#0a0a0d);border:4px solid #e8741e;color:#ff8a2a;font-size:22px;font-weight:900;z-index:4;touch-action:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}
 #bFire:active{transform:scale(.94)}
+#bFire{right:max(8px,env(safe-area-inset-right))!important;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 22vh)!important;width:min(96px,22vh)!important;height:min(96px,22vh)!important;font-size:19px!important;box-shadow:0 0 0 3px rgba(0,0,0,.55),0 6px 18px rgba(0,0,0,.7)!important}
 #hMark{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px dashed #3ddc84;box-shadow:0 0 12px #3ddc84;z-index:2;pointer-events:none}
 #tgt{position:fixed;transform:translate(-50%,-50%);z-index:3;pointer-events:none;background:none;border:none}
 #tgt svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px rgba(0,0,0,.9))}
@@ -311,6 +316,10 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #signup .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}#signup label{font-size:12px;font-weight:700;color:#ddd;display:flex;flex-direction:column;gap:3px}
 #signup input:not([type=checkbox]){background:#0b0610;border:1px solid rgba(255,255,255,.25);border-radius:10px;color:#fff;padding:9px 10px;font-size:15px}
 #signup label.ck{flex-direction:row;align-items:center;gap:8px;margin-top:8px;font-weight:600}#signup input[type=checkbox]{width:18px;height:18px}
+#signup select{background:#0b0610;border:1px solid rgba(255,255,255,.25);border-radius:10px;color:#fff;padding:9px 10px;font-size:15px}#signup input:not([type=checkbox]),#signup select{width:100%;min-width:0;box-sizing:border-box}
+#signup .intr{margin-top:10px;font-size:13px;color:#ddd}#signup .intr label.ck{display:inline-flex;margin:6px 14px 0 0}
+#signup .donl{display:block;margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(61,220,132,.12);border:1px solid #1f8f55;color:#9ff0c2;font-size:14px;font-weight:700;text-decoration:none;line-height:1.35}
+#bDonate{min-height:0!important;height:auto!important;padding:9px 12px!important;text-align:center;font-weight:800;font-size:16px;background:#1f8f55;border-color:#3ddc84;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center}
 #suErr{color:#ff7a7a;font-weight:700;font-size:13px;min-height:18px;margin-top:6px}.btns{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
 table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb td{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}table.lb tr.me td{color:#f5a623;font-weight:800}
 @media (max-width:520px){#signup .grid{grid-template-columns:1fr}}
@@ -331,9 +340,16 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 </style>
 <div id="signup" class="screen"><form id="suForm" class="card" autocomplete="on">
   <h2>Join the 1-Hour Challenge</h2><p class="dim">Sign up once to post your score on the leaderboard. Only your handle is shown publicly.</p>
-  <div class="grid"><label>Name<input id="su_name" autocomplete="name" maxlength="60"></label><label>Leaderboard handle<input id="su_handle" maxlength="16" placeholder="GladesHunter"></label>
-  <label>Email<input id="su_email" type="email" autocomplete="email" maxlength="100"></label><label>Phone<input id="su_phone" type="tel" autocomplete="tel" maxlength="20"></label>
-  <label>ZIP code<input id="su_zip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></label></div>
+  <div class="grid"><label>First name<input id="su_first" autocomplete="given-name" maxlength="80"></label><label>Last name<input id="su_last" autocomplete="family-name" maxlength="80"></label>
+  <label>Leaderboard handle<input id="su_handle" maxlength="30" placeholder="GladesHunter"></label><label>Email<input id="su_email" type="email" autocomplete="email" maxlength="254"></label>
+  <label>Phone<input id="su_phone" type="tel" autocomplete="tel" maxlength="25"></label><label>Street address (optional)<input id="su_addr" autocomplete="street-address" maxlength="150"></label>
+  <label>City<input id="su_city" autocomplete="address-level2" maxlength="80"></label><label>State<input id="su_state" autocomplete="address-level1" maxlength="40" placeholder="FL"></label>
+  <label>ZIP code<input id="su_zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"></label>
+  <label>Age range<select id="su_agebr"><option value="">Choose…</option><option>13–17</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45–54</option><option>55–64</option><option>65+</option></select></label>
+  <label>How did you hear about us?<select id="su_src"><option value="">Choose…</option><option>Friend or family</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>YouTube</option><option>News or article</option><option>University of Florida</option><option>Event</option><option>Search engine</option><option>Other</option></select></label>
+  <label>Do you fish, hunt or boat in the Everglades?<select id="su_out"><option value="">Choose…</option><option>Yes, often</option><option>Sometimes</option><option>Not yet</option></select></label></div>
+  <div class="intr"><b>I’m interested in</b> (optional)<label class="ck"><input type="checkbox" value="volunteering"> Volunteering</label><label class="ck"><input type="checkbox" value="python removal"> Python removal events</label><label class="ck"><input type="checkbox" value="donating"> Donating</label><label class="ck"><input type="checkbox" value="sponsoring"> Sponsoring or advertising</label></div>
+  <a class="donl" href="https://rewyld.ai/donate" target="_blank" rel="noopener">🌿 Want to learn more about how you can help save the Everglades from invasive Burmese pythons? <u>Click here</u></a>
   <label class="ck"><input type="checkbox" id="su_age"> I’m 13 or older</label>
   <label class="ck"><input type="checkbox" id="su_ok"> I agree that Rewyld stores this information to run the contest and leaderboard</label>
   <label class="ck"><input type="checkbox" id="su_mk"> Send me Rewyld news and offers (optional)</label>
@@ -347,6 +363,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=45"></script>
+<script type="module" src="game.js?v=49"></script>
 </body>
 </html>

@@ -100,7 +100,7 @@ const loader = new THREE.TextureLoader(); const TEX = {};
 const ASSETS = ['truck-rear', 'truck-rear-turn-left', 'truck-rear-turn-right', 'truck-rear-three-quarter', 'truck-side-driver', 'truck-side-passenger', 'truck-front', 'truck-front-three-quarter',
   'py-crossing', 'py-crossing-diagonal', 'py-warming-coiled', 'drone-carrying-side', 'drone-carrying-from-below', 'system',
   'wl-alligator', 'wl-black-bear', 'wl-florida-panther', 'wl-snapping-turtle', 'wl-river-otter', 'wl-tree-frog', 'sc-cabbage-palm', 'sc-cypress', 'sc-sawgrass', 'sc-processing-station',
-  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-head-raised'];
+  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-head-raised', 'py-at-system', 'drone-empty', 'drone-bag', 'spc-logo'];
 const PRELOAD_IMG = ['cap-ready', 'cap-neck', 'cap-grab', 'py-bagged', 'py-bagged-boat'];
 const MAPIMG = new Image();
 function canvasTex(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -187,19 +187,52 @@ function buildBillboards() {
   const post = new THREE.MeshStandardMaterial({ color: 0x222226, roughness: .6, metalness: .5 });
   const ad = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#13020c'; g.lineWidth = 14; g.strokeRect(12, 12, w - 24, h - 24); g.textAlign = 'center';
     g.fillStyle = '#13020c'; g.font = '900 128px Inter,Arial'; g.fillText('ADVERTISE', w / 2, 200); g.fillText('HERE', w / 2, 330); g.fillStyle = '#e8741e'; g.font = '800 40px Inter,Arial'; g.fillText('Reach every player in Midnight Python Run', w / 2, 410); });
-  const SPOTS = [[520, 'r'], [950, 'a'], [1480, 'r'], [1900, 'a'], [2360, 'r'], [2750, 'a'], [3150, 'r'], [3500, 'a'], [3820, 'r']];
+  const fsu = canvasTex(1024, 512, (g, w, h) => { g.drawImage(ad.image, 0, 0); g.save(); g.translate(560, 300); g.rotate(-.16); g.font = '900 150px "Marker Felt","Comic Sans MS",Impact,sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round';
+    g.shadowColor = 'rgba(255,120,20,.8)'; g.shadowBlur = 22; g.fillStyle = '#ff7a12'; g.fillText('FSU Who?', 0, 0); g.shadowBlur = 0; g.fillStyle = '#ff8a24'; for (let i = 0; i < 26; i++) { const x = -330 + i * 26 + Math.random() * 10, l = 20 + Math.random() * 90; g.fillRect(x, 8, 4 + Math.random() * 4, l); g.beginPath(); g.arc(x + 3, 8 + l, 5, 0, 7); g.fill(); }
+    for (let i = 0; i < 260; i++) { g.globalAlpha = .5; g.fillRect(-400 + Math.random() * 800, -150 + Math.random() * 230, 2, 2); } g.restore(); });
+  const gators = canvasTex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0021a5'); gr.addColorStop(1, '#00125c'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#fa4616'; g.fillRect(0, 380, w, 132); g.strokeStyle = '#fa4616'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12);
+    g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '900 150px Inter,Arial'; g.fillText('GO GATORS!', w / 2, 210); g.fillStyle = '#fa4616'; g.font = '900 54px Inter,Arial'; g.fillText('UNIVERSITY OF FLORIDA', w / 2, 300); g.fillStyle = '#fff'; g.font = '800 46px Inter,Arial'; g.fillText('Chomp the pythons 🐊', w / 2, 462); });
+  const partners = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, w, h); const pw = (w - 80) / 3; g.textAlign = 'center';
+    ['spc', 'The McCleery Lab', 'The Dutton Lab'].forEach((t, i) => { const x = 20 + i * (pw + 20); g.fillStyle = '#f4f1ea'; g.beginPath(); g.roundRect ? g.roundRect(x, 40, pw, 380, 22) : g.rect(x, 40, pw, 380); g.fill();
+      if (t === 'spc') { try { const im = TEX['spc-logo'].image, k = Math.min((pw - 16) / im.width, 340 / im.height); g.drawImage(im, x + pw / 2 - im.width * k / 2, 230 - im.height * k / 2, im.width * k, im.height * k); } catch (e) { } }
+      else { g.fillStyle = '#1b2a4a'; g.font = '700 30px Georgia,serif'; g.fillText('The', x + pw / 2, 170); g.font = '800 46px Georgia,serif'; g.fillText(t.split(' ')[1], x + pw / 2, 230); g.font = '700 36px Georgia,serif'; g.fillText('Lab', x + pw / 2, 285); g.fillStyle = '#e8741e'; g.fillRect(x + pw / 2 - 50, 312, 100, 6); } });
+    g.fillStyle = '#f5a623'; g.font = '900 40px Inter,Arial'; g.fillText('Proud Rewyld partners · www.rewyld.ai', w / 2, 482); });
+  const law = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#fff36b'; g.fillRect(0, 0, w, h); g.fillStyle = '#c40000'; g.fillRect(0, 0, w, 16); g.fillRect(0, h - 16, w, 16);
+    const E = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+    E(185, 520, 190, 190, '#3a3f58'); g.fillStyle = '#e8d9c4'; for (let i = -7; i <= 7; i++) g.fillRect(185 + i * 24 - 2, 345, 4, 200);
+    g.fillStyle = '#fffbe8'; g.beginPath(); g.moveTo(140, 345); g.lineTo(185, 430); g.lineTo(230, 345); g.fill();
+    g.fillStyle = '#7a2a8a'; g.beginPath(); g.moveTo(175, 360); g.lineTo(195, 360); g.lineTo(204, 470); g.lineTo(185, 490); g.lineTo(166, 470); g.fill();
+    E(185, 335, 120, 46, '#e9a888'); E(185, 318, 128, 44, '#f0b494'); // double chin
+    E(185, 225, 135, 128, '#f2b896'); E(72, 238, 20, 34, '#e9a888'); E(298, 238, 20, 34, '#e9a888');
+    g.fillStyle = 'rgba(70,50,40,.35)'; for (let i = 0; i < 140; i++) { const t = Math.random() * Math.PI, r = 95 + Math.random() * 30; g.fillRect(185 + Math.cos(t) * r * .9, 250 + Math.sin(t) * r * .55, 2, 2); }
+    g.strokeStyle = '#3a2412'; g.lineWidth = 5; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(80 + i * 8, 150 - i * 4); g.quadraticCurveTo(185, 92 - i * 2, 285 - i * 6, 150 - i * 5); g.stroke(); }
+    E(140, 215, 26, 17, '#fff'); E(230, 215, 26, 17, '#fff'); E(147, 218, 9, 9, '#000'); E(223, 218, 9, 9, '#000');
+    g.fillStyle = '#e9a888'; g.fillRect(112, 200, 56, 9); g.fillRect(202, 200, 56, 9);
+    g.strokeStyle = '#2a1a0e'; g.lineWidth = 8; g.beginPath(); g.moveTo(110, 186); g.lineTo(168, 198); g.moveTo(260, 186); g.lineTo(202, 198); g.stroke();
+    E(185, 255, 30, 24, '#e58f78'); E(118, 268, 26, 16, 'rgba(230,110,110,.45)'); E(252, 268, 26, 16, 'rgba(230,110,110,.45)');
+    g.fillStyle = '#6a1010'; g.beginPath(); g.ellipse(185, 298, 62, 28, 0, 0, Math.PI); g.fill(); g.fillStyle = '#f4e38a'; g.fillRect(140, 298, 90, 10); g.fillStyle = '#d4b84a'; g.fillRect(200, 298, 14, 10);
+    g.fillStyle = '#f2b896'; g.beginPath(); g.ellipse(282, 300, 9, 13, 0, 0, 7); g.fill();
+    E(300, 160, 9, 15, '#7fd4ff'); E(78, 190, 7, 12, '#7fd4ff'); E(312, 196, 6, 10, '#7fd4ff');
+    g.fillStyle = 'rgba(120,150,60,.55)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(320 + i * 6, 60 + i * 30); g.bezierCurveTo(345, 40 + i * 30, 330, 20 + i * 30, 352, i * 30); g.lineWidth = 3; g.strokeStyle = 'rgba(120,150,60,.6)'; g.stroke(); }
+    g.textAlign = 'left'; const X = 380, M = w - X - 26;
+    g.fillStyle = '#c40000'; g.font = '900 56px Impact,"Arial Black",Arial'; g.fillText('INJURED BY A PYTHON?', X, 100, M);
+    g.fillStyle = '#111'; g.font = '900 72px Impact,"Arial Black",Arial'; g.fillText('GET PAID TODAY!', X, 185, M);
+    g.font = '800 30px Arial'; g.fillText('CALL US AT', X, 250, M); g.fillStyle = '#c40000'; g.font = '900 92px Impact,"Arial Black",Arial'; g.fillText('867-5309', X, 335, M);
+    g.fillStyle = '#111'; g.font = 'italic 700 36px Georgia,serif'; g.fillText('Law Offices of', X, 400, M); g.font = '900 56px Georgia,serif'; g.fillText('Dumb & Dumber', X, 460, M); });
+  const FACES = { r: face, fsu, gators, partners, law, a: ad };
+  const SPOTS = [[520, 'r'], [950, 'law'], [1480, 'fsu'], [1900, 'gators'], [2360, 'r'], [2750, 'partners'], [3150, 'r'], [3500, 'a'], [3820, 'r']];
   (LOC.road ? SPOTS : []).forEach(([x, kind], i) => { const side = i % 2 ? 1 : -1, z = roadZ(x) + side * 15, grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = -Math.PI / 2 + side * .35; grp.scale.setScalar(1.45);
-    const fm = new THREE.MeshBasicMaterial({ map: kind === 'r' ? face : ad, toneMapped: false, color: kind === 'r' ? 0xd8d8d8 : 0xb8b8b8 });
+    const fm = new THREE.MeshBasicMaterial({ map: FACES[kind], toneMapped: false, color: kind === 'a' || kind === 'law' || kind === 'fsu' ? 0xb8b8b8 : 0xd8d8d8 });
     const p1 = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), fm); p1.position.y = 9; const p2 = p1.clone(); p2.rotation.y = Math.PI; p2.position.z = -.15;
     const back = new THREE.Mesh(new THREE.BoxGeometry(16.6, 8.6, .12), post); back.position.set(0, 9, -.08);
     const im = new THREE.MeshBasicMaterial({ map: info, transparent: true, toneMapped: false }); const i1 = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.7), im); i1.position.set(0, 3.9, .05); const i2 = i1.clone(); i2.rotation.y = Math.PI; i2.position.z = -.2;
     [-5, 5].forEach(px => { const pp = new THREE.Mesh(new THREE.BoxGeometry(.5, 9, .5), post); pp.position.set(px, 4.5, -.3); grp.add(pp); });
-    const lamp = glow(0xfff1d0, 2.2); lamp.position.set(0, 13.4, 1.6); grp.add(p1, p2, back, i1, i2, lamp); scene.add(grp); BILLS.push({ grp, kind, hit: [p1, p2, i1, i2], info: [i1, i2], im }); });
+    const lamp = glow(0xfff1d0, 2.2); lamp.position.set(0, 13.4, 1.6); grp.add(p1, p2, back, i1, i2, lamp); scene.add(grp); if (kind !== 'r' && kind !== 'a' && kind !== 'partners') { i1.visible = i2.visible = false; } BILLS.push({ grp, kind, hit: [p1, p2, i1, i2], info: [i1, i2], im }); });
   window.__billScreen = i => { const v = new THREE.Vector3(); BILLS[i].hit[0].getWorldPosition(v); v.project(camera); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
 }
 (() => { const rc = new THREE.Raycaster(), v = new THREE.Vector2();
   canvas.addEventListener('pointerdown', e => { if (state !== 'race' && state !== 'liftoff') return; const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); rc.setFromCamera(v, camera);
-    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && b.kind === 'a') location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else window.open('https://www.rewyld.ai', '_blank', 'noopener'); } }); })();
+    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && (b.kind === 'a' || b.kind === 'fsu')) location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else if (b && (b.kind === 'r' || b.kind === 'partners')) window.open('https://www.rewyld.ai', '_blank', 'noopener'); } }); })();
 const ITEMS = [];
 function buildItems() {
   const logo = TEX['mascot'].image, mk = (bg, edge) => canvasTex(256, 256, (g, w) => { g.fillStyle = bg; g.fillRect(0, 0, w, w); g.strokeStyle = edge; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, w - 16); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, w / 2, 92, 0, 7); g.fill(); try { g.drawImage(logo, 40, 40, 176, 176); } catch (e) { } });
@@ -355,7 +388,7 @@ function makeSystem(x, z, n) {
 function computeSpacing() { for (const a of G.systems) { a.near = 0; for (const b of G.systems) if (a !== b && Math.hypot(a.x - b.x, a.z - b.z) < 200) a.near++; } }
 function sysRate(sy, t) { if (!sy.online) return 0; const st = G.storm; let sf = 1; if (st) { if (t > st.t0 - NIGHT * .1 && t < st.t0) sf = 1.35; if (t >= st.t0 && t < st.t0 + st.dur) sf = sy.low ? 0 : .8; }
   const ph = t / NIGHT, pace = ph < .3 ? .9 : ph < .75 ? 1.35 : .9; return .0036 * trueA(sy.x, sy.z) / (1 + .6 * sy.near) * pace * sf; }
-function newAlert(sy) { if (G.alerts.length >= 3) return; G.alerts.push({ sy, rem: ALERT_T, len: pyLen(G.R) }); sy.alerts++; G.lastAlertT = G.t; sfx.alert(); }
+function newAlert(sy) { if (G.alerts.length >= 3 || !sy.online) return; G.alerts.push({ sy, rem: ALERT_T, len: pyLen(G.R), pre: 5 + G.R() * 4 }); sy.alerts++; G.lastAlertT = G.t; }
 
 /* ============ map screen ============ */
 const mapc = $('mapc'), mctx = mapc.getContext('2d');
@@ -422,13 +455,13 @@ $('bAuto').onclick = () => { audioInit(); autoPlace(); };
 /* ============ flow ============ */
 function clockStr(t) { const m = 20 * 60 + t / NIGHT * 9 * 60, hh = Math.floor(m / 60) % 24, mm = Math.floor(m % 60), h12 = ((hh + 11) % 12) + 1; return h12 + ':' + String(mm).padStart(2, '0') + (hh >= 12 ? ' PM' : ' AM'); }
 let PENDING = null;
-function pickLocation(mode) { PENDING = mode; const box = $('locGrid'); box.innerHTML = ''; LOCS.forEach(l => { const b = document.createElement('button'); b.className = 'loctile' + (l.id === LOC.id ? ' cur' : ''); b.style.backgroundImage = `url(img/${l.map}.webp?v=13)`;
+function pickLocation(mode) { PENDING = mode; const box = $('locGrid'); box.innerHTML = ''; LOCS.forEach(l => { const b = document.createElement('button'); b.className = 'loctile' + (l.id === LOC.id ? ' cur' : ''); b.style.backgroundImage = `url(img/${l.map}.webp?v=14)`;
     b.innerHTML = `<span class="ln"></span><span class="ls"></span>${l.boatOnly ? '<span class="lb">Airboat only</span>' : ''}`; b.querySelector('.ln').textContent = l.name; b.querySelector('.ls').textContent = l.sub;
     b.onclick = () => { try { localStorage.setItem('mpr-loc', l.id); } catch (e) { } show('locs', false); if (l.id === LOC.id) return mode === 'challenge' ? startChallenge() : startPractice(); location.href = location.pathname + '?loc=' + l.id + '&start=' + mode; }; box.appendChild(b); }); show('locs'); }
 function startPractice() { MODE = 'practice'; NIGHT = 480; beginNight((Math.random() * 1e9) | 0); }
 function startChallenge() { if (!getProfile()) return openSignup(); MODE = 'challenge'; NIGHT = 3600; const d = new Date(); beginNight(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); }
 function beginNight(seed) {
-  audioInit(); if (DRONE) { scene.remove(DRONE.sp, DRONE.lamp); DRONE = null; } G = newNight(seed); G.drones = MODE === 'challenge' ? 4 : 1; MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
+  audioInit(); if (DRONE) { scene.remove(DRONE.sp, DRONE.lamp); DRONE = null; } if (REP) { scene.remove(REP.sp, REP.lamp); REP = null; } G = newNight(seed); G.drones = MODE === 'challenge' ? 4 : 2; G.reps = MODE === 'challenge' ? 4 : 2; G.failAt = NIGHT * (.25 + Math.random() * .4); G.failed = false; MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
   $('mapTitle').textContent = 'Python Predictor Map'; document.querySelector('#map .kick').textContent = LOC.name.toUpperCase() + ', FL'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b>. Drones launch from Rewyld Home Base.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
   $('forecast').textContent = G.storm ? 'Forecast: storm around ' + clockStr(G.storm.t0) : 'Forecast: clear night';
   show('title', false); show('map'); state = 'pick'; requestAnimationFrame(() => { drawMap(); updMapUI(); });
@@ -510,7 +543,7 @@ function updateRace(dt) {
     if (wet && !paved && Math.abs(truck.v) > 6 && (!G.wetT || t - G.wetT > 4)) { G.wetT = t; flashMsg('Soft wet ground · the truck bogs down here', 1.4, '#9fc6ff'); }
     const { nx, nz } = drive(truck, dt, tmax, paved ? grip : grip * .85, 1.9); truck.brakeLight = input.brake && Math.abs(truck.v) > .5;
     if (truckOK(nx, nz)) { truck.x = nx; truck.z = nz; } else { truck.v *= .3; if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Water ahead · the truck gets stuck · switch to the airboat', 1.6, '#9fc6ff'); } } }
-  else { const water = isWater(boat.x, boat.z) || inCanal(boat.x, boat.z); const hard = onRoad(boat.x, boat.z) || onLevee(boat.x, boat.z) || onStation(boat.x, boat.z); const { nx, nz } = drive(boat, dt, water ? VMAX_BOAT_WATER : hard ? 26 : VMAX_BOAT_GRASS, grip * .9, 1.6);
+  else { const water = isWater(boat.x, boat.z) || inCanal(boat.x, boat.z); const hard = onRoad(boat.x, boat.z) || onLevee(boat.x, boat.z) || onStation(boat.x, boat.z); const { nx, nz } = drive(boat, dt, VMAX_BOAT_WATER, grip * .9, 1.6);
     if (boatOK(nx, nz)) { boat.x = nx; boat.z = nz; } else { boat.v *= .2; if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Edge of the map', 1.3, '#9fc6ff'); } } }
   if (switchCool > 0) switchCool -= dt; $('bSwitch').classList.toggle('hidden', !!LOC.boatOnly);
   // alerts
@@ -518,9 +551,9 @@ function updateRace(dt) {
   if (!G.firstForced && t > 16) { G.firstForced = true; if (!G.alerts.length) forceBestAlert(); }
   if (t - G.lastAlertT > 40 && G.alerts.length === 0) forceBestAlert();
   const lockedNow = G.penaltyT > 0;
-  { let near = null; for (const a of G.alerts) { if (a.drone) continue; const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (d < 26 + veh.v * veh.v / 110 && (!near || d < near.d)) near = { a, d }; }
+  { let near = null; for (const a of G.alerts) { if (a.drone || a.pre > 0) continue; const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (d < 26 + veh.v * veh.v / 110 && (!near || d < near.d)) near = { a, d }; }
     if (near && !lockedNow) { veh.v -= Math.sign(veh.v) * Math.min(Math.abs(veh.v), 60 * dt); if (!G.autoT || G.t - G.autoT > 3) { G.autoT = G.t; flashMsg('Python confirmed · stopping at System ' + near.a.sy.n, 1.2, '#3ddc84'); } } }
-  for (const a of G.alerts) { a.rem -= dt; a.dist = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (!a.drone && a.dist < 32 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'sys', a }); return; } }
+  for (const a of G.alerts) { if (a.pre > 0) { a.pre -= dt; if (a.pre <= 0) { sfx.alert(); flashMsg('Python confirmed at System ' + a.sy.n + '!', 1.4, '#3ddc84'); } a.dist = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); continue; } a.rem -= dt; a.dist = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (!a.drone && a.dist < 32 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'sys', a }); return; } }
   G.alerts = G.alerts.filter(a => { if (a.rem <= 0) { a.sy.lostN++; G.lost++; flashMsg('System ' + a.sy.n + ': python got away', 1.6, '#ff8a8a'); sfx.bad(); return false; } return true; });
   for (const sy of G.systems) { sy.flooded = !!storming && sy.low; if (sy.flooded) sy.everFlooded = true; }
   // loose pythons (road for truck, water for airboat)
@@ -578,13 +611,31 @@ function updateStorm(dt, on) {
 
 /* ============ capture ============ */
 let CAP = null; const capImg = $('capImg'), swipe = $('swipe'), fp = $('fp'), fpSnake = $('fpSnake'), fpBg = $('fpBg'), hands = $('hands'), meter = $('meter'), bull = $('bull');
+/* ---- system failure & replacement ---- */
+let REP = null;
+function failSystem() { const c = G.systems.filter(s => s.online && !G.alerts.some(a => a.sy === s)); if (!c.length) return; const sy = c[G.R() * c.length | 0]; sy.online = false; sy.broken = true; sy.led.visible = false; sy.beam.visible = false; sy.spr.material.color.setHex(0x553333); flashMsg('⚠ System ' + sy.n + ' went down! Tap Replace to swap it', 2.4, '#ff8a8a'); sfx.bad(); }
+function bestNewSpot() { let best = null; for (let k = 0; k < 400; k++) { const x = 100 + G.R() * (W - 200), z = 100 + G.R() * (H - 200); if (validSpot(x, z)) continue; if (G.systems.some(s => Math.hypot(s.x - x, s.z - z) < 260)) continue; const v = trueA(x, z); if (!best || v > best.v) best = { x, z, v }; } return best; }
+function updRepBtn() { const b = $('bRep'); if (!b || !G) return; const broken = G.systems.some(s => s.broken), txt = '<b>🔧</b>' + (broken ? 'Replace' : 'Add') + ' (' + G.reps + ')'; if (b.innerHTML !== txt) b.innerHTML = txt; b.disabled = !(G.reps > 0 && !REP); b.classList.toggle('alert', broken && G.reps > 0); }
+$('bRep').onclick = () => { if (!G || G.reps <= 0 || REP || state !== 'race') return; const broken = G.systems.find(s => s.broken); let tgt;
+  if (broken) tgt = { x: broken.x, z: broken.z, sy: broken }; else { const p = bestNewSpot(); if (!p) return flashMsg('No good spot for another system', 1.4); tgt = { x: p.x, z: p.z, sy: null }; }
+  G.reps--; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['drone-carrying-side'], color: 0xe8e4f0, fog: false })); sp.scale.set(6, 5.5, 1); sp.center.set(.5, .3); scene.add(sp);
+  REP = { sp, x: 340, z: roadZ(340) - 45, y: 3, tgt, phase: 'up', lamp: glow(0x3a7bff, 3) }; flashMsg(broken ? '🔧 Replacement drone launched from Home Base for System ' + broken.n : '🔧 Drone launched from Home Base with a new system', 2, '#7ea2ff'); sfx.tick(); updRepBtn(); };
+function updateRep(dt) { const d = REP; if (!d) return; const t = d.tgt;
+  if (d.phase === 'up') { d.y += 15 * dt; if (d.y > 40) d.phase = 'fly'; }
+  else if (d.phase === 'fly') { const dx = t.x - d.x, dz = t.z - d.z, L = Math.hypot(dx, dz), st = Math.min(L, 140 * dt); if (L > 1) { d.x += dx / L * st; d.z += dz / L * st; } else d.phase = 'down'; }
+  else if (d.phase === 'down') { d.y -= 16 * dt; if (d.y <= 2.6) {
+      if (t.sy) { t.sy.online = true; t.sy.broken = false; t.sy.spr.material.color.setHex(0xb0aab8); flashMsg('🔧 System ' + t.sy.n + ' is back online!', 2, '#7ea2ff'); }
+      else { const n = G.systems.length + 1, sy = makeSystem(t.x, t.z, n); G.systems.push(sy); flashMsg('🔧 New System ' + n + ' deployed!', 2, '#7ea2ff'); }
+      sfx.good(); d.sp.material.map = TEX['drone-empty']; d.sp.scale.set(6, 1.37, 1); d.sp.center.set(.5, .5); d.phase = 'home'; } }
+  else if (d.phase === 'home') { d.y += (40 - d.y) * Math.min(1, dt); const hx = 340, hz = roadZ(340) - 45, dx = hx - d.x, dz = hz - d.z, L = Math.hypot(dx, dz), st = Math.min(L, 160 * dt); if (L > 2) { d.x += dx / L * st; d.z += dz / L * st; } else { scene.remove(d.sp, d.lamp); REP = null; updRepBtn(); return; } }
+  d.sp.position.set(d.x, d.y, d.z); d.lamp.position.set(d.x, d.y - 1, d.z); }
 /* ---- drone launch: capture the furthest lit system automatically ---- */
 let DRONE = null;
-function droneTarget() { if (!G || G.alerts.length < 3) return null; let best = null; for (const a of G.alerts) { if (a.drone) continue; const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (!best || d > best.d) best = { a, d }; } return best; }
+function droneTarget() { if (!G || G.alerts.filter(a => !(a.pre > 0)).length < 3) return null; let best = null; for (const a of G.alerts) { if (a.drone || a.pre > 0) continue; const d = Math.hypot(veh.x - a.sy.x, veh.z - a.sy.z); if (!best || d > best.d) best = { a, d }; } return best; }
 function updDroneBtn() { const b = $('bDrone'); if (!b || !G) return; const t = droneTarget(), txt = '<b>🛸</b>Drone (' + G.drones + ')'; if (b.innerHTML !== txt) b.innerHTML = txt; b.disabled = !(G.drones > 0 && t && !DRONE); }
 $('bDrone').onclick = () => { const t = droneTarget(); if (!t || G.drones <= 0 || DRONE || state !== 'race') return; askDrone(t); };
 function askDrone(t) { state = 'paused'; $('dqTxt').textContent = '3 systems are lit! Send a drone to System ' + t.a.sy.n + ', ' + MI(t.d) + ' away (the furthest)? It captures the python for maximum points. You have ' + G.drones + ' left.'; show('dq'); $('dqGo').onclick = () => { show('dq', false); state = 'race'; launchDrone(t.a); }; $('dqNo').onclick = () => { show('dq', false); state = 'race'; }; }
-function launchDrone(a) { G.drones--; a.drone = true; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['drone-carrying-side'], color: 0xe8e4f0, fog: false })); sp.scale.set(5.5, 5, 1); scene.add(sp); const fx = Math.sin(veh.h), fz = Math.cos(veh.h);
+function launchDrone(a) { G.drones--; a.drone = true; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['drone-empty'], color: 0xe8e4f0, fog: false })); sp.scale.set(6, 1.37, 1); sp.center.set(.5, .5); scene.add(sp); const fx = Math.sin(veh.h), fz = Math.cos(veh.h);
   DRONE = { a, sp, x: veh.x - fx * 2, z: veh.z - fz * 2, y: veh === truck ? 3.5 : 2.5, t: 0, phase: 'lift', lamp: glow(0x3ddc84, 3), spd: 120 }; sfx.tick(); flashMsg('🛸 Drone lifting off for System ' + a.sy.n, 1.8, '#3ddc84'); updDroneBtn(); }
 function droneBox(html) { const b = $('droneBox'); b.innerHTML = html; b.classList.remove('hidden'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.add('hidden'), 4200); }
 function updateDrone(dt) { const d = DRONE; if (!d) return; d.t += dt; const a = d.a, fx = Math.sin(veh.h), fz = Math.cos(veh.h);
@@ -592,7 +643,7 @@ function updateDrone(dt) { const d = DRONE; if (!d) return; d.t += dt; const a =
     const tx = veh.x + fx * 12 + fz * 5, tz = veh.z + fz * 12 - fx * 5, ty = 7 + Math.sin(d.t * 3) * .5; d.x += (tx - d.x) * Math.min(1, dt * 2.5); d.z += (tz - d.z) * Math.min(1, dt * 2.5); d.y += (ty - d.y) * Math.min(1, dt * 2.2);
     if (d.phase === 'lift' && d.t > 1) { d.phase = 'hover'; d.ht = 0; } if (d.phase === 'hover' && (d.ht += dt) > 2.4) { if (!G.alerts.includes(a)) { d.phase = 'back'; } else { const L = Math.hypot(a.sy.x - d.x, a.sy.z - d.z); d.spd = clamp(L / Math.max(4, a.rem - 3), 110, 500); d.phase = 'fly'; flashMsg('🛸 Drone launched!', 1.2, '#3ddc84'); } } }
   else if (d.phase === 'fly') { d.y += (45 - d.y) * Math.min(1, dt * 1.5); if (!G.alerts.includes(a)) { d.phase = 'back'; } else { const dx = a.sy.x - d.x, dz = a.sy.z - d.z, L = Math.hypot(dx, dz), st = Math.min(L, d.spd * dt); if (L > 1) { d.x += dx / L * st; d.z += dz / L * st; } else d.phase = 'down'; } }
-  else if (d.phase === 'down') { d.y -= 22 * dt; if (d.y <= 4) { d.pts = 100 + Math.round(ALERT_T * 2) + 25 + 25; d.sys = a.sy.n; d.ok = true; G.caught++; a.sy.caps++; G.alerts = G.alerts.filter(q => q !== a); sfx.good(); flashMsg('🛸 Python captured at System ' + a.sy.n + '! Drone returning', 2, '#3ddc84'); d.phase = 'back'; d.spd = 160; } }
+  else if (d.phase === 'down') { d.y -= 22 * dt; if (d.y <= 4) { d.pts = 100 + Math.round(ALERT_T * 2) + 25 + 25; d.sys = a.sy.n; d.ok = true; G.caught++; a.sy.caps++; G.alerts = G.alerts.filter(q => q !== a); sfx.good(); flashMsg('🛸 Python captured at System ' + a.sy.n + '! Drone returning', 2, '#3ddc84'); d.phase = 'back'; d.spd = 160; d.sp.material.map = TEX['drone-bag']; d.sp.scale.set(6, 4.57, 1); d.sp.center.set(.5, .7); } }
   else if (d.phase === 'back') { const hx = veh.x + fx * 12 + fz * 5, hz = veh.z + fz * 12 - fx * 5; d.y += (8 - d.y) * Math.min(1, dt * .8); const dx = hx - d.x, dz = hz - d.z, L = Math.hypot(dx, dz), st = Math.min(L, Math.max(d.spd, Math.abs(veh.v) + 40) * dt); if (L > 6) { d.x += dx / L * st; d.z += dz / L * st; if (L < 260 && !d.seen) { d.seen = true; flashMsg('🛸 Drone returning', 1.4, '#3ddc84'); } } else { d.phase = 'land'; d.lt = 0; } }
   else if (d.phase === 'land') { d.lt += dt; const bx = veh.x - fx * 2, bz = veh.z - fz * 2, k = Math.min(1, dt * (d.lt < 1.6 ? 1.2 : 3)); const tx = d.lt < 1.6 ? veh.x + fx * 12 + fz * 5 : bx, tz = d.lt < 1.6 ? veh.z + fz * 12 - fx * 5 : bz, ty = d.lt < 1.6 ? 7 + Math.sin(d.t * 3) * .4 : (veh === truck ? 3.5 : 2.5); d.x += (tx - d.x) * k; d.z += (tz - d.z) * k; d.y += (ty - d.y) * k; if (d.lt < 2.6) { d.sp.position.set(d.x, d.y, d.z); d.lamp.position.set(d.x, d.y - 1.5, d.z); return; } else {
       scene.remove(d.sp, d.lamp); DRONE = null; if (d.ok) { G.score += d.pts; droneBox('<b>🛸 Drone mission complete</b><span>Python captured at System ' + d.sys + '</span><em>+' + d.pts + ' points</em>'); sfx.good(); } else droneBox('<b>🛸 Drone returned</b><span>That python was already handled.</span>'); updDroneBtn(); return; } }
@@ -620,8 +671,8 @@ function setCapStep(n) {
   if (n === 0) { $('choose').classList.remove('hidden'); $('capStep').innerHTML = 'Python confirmed!<small>Shoot it, or grab it by hand for +25</small>'; $('capBar').style.width = '100%'; if (!G.capInfo) { G.capInfo = true; $('capInfo').classList.remove('hidden'); } }
   if (n === 1) { tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); updMiss();
     if (CAP.mode === 'shoot') { bAct.textContent = 'FIRE'; tgt.className = 'scopering'; $('capStep').innerHTML = 'Line up the shot<small>Tap FIRE when the red dot is inside the ring</small>'; }
-    else { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = ''; fpBg.style.objectPosition = '50% 55%'; fpBg.src = 'img/cap-ready.webp?v=13'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; bAct.textContent = 'GRAB'; tgt.className = ''; $('capStep').innerHTML = 'Grab it<small>Tap GRAB when the red dot is inside the circle</small>'; } }
-  if (n === 3) { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = 'grabbed'; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-grab.webp?v=13'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; tgt.className = ''; tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); bAct.textContent = 'PITH'; $('capStep').innerHTML = 'Pith it<small>Tap PITH when the red dot is inside the circle · 10 s</small>'; }
+    else { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = ''; fpBg.style.objectPosition = '50% 55%'; fpBg.src = 'img/cap-ready.webp?v=14'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; bAct.textContent = 'GRAB'; tgt.className = ''; $('capStep').innerHTML = 'Grab it<small>Tap GRAB when the red dot is inside the circle</small>'; } }
+  if (n === 3) { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = 'grabbed'; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-grab.webp?v=14'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; tgt.className = ''; tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); bAct.textContent = 'PITH'; $('capStep').innerHTML = 'Pith it<small>Tap PITH when the red dot is inside the circle · 10 s</small>'; }
 }
 function updMiss() { $('ammo').textContent = ''; $('missN').textContent = CAP.misses ? '✕'.repeat(CAP.misses) + ' (2 = it escapes)' : ''; }
 function showX(on) { document.querySelectorAll('.xeye').forEach(x => x.classList.toggle('hidden', !on)); }
@@ -638,7 +689,7 @@ function act() {
     if (hit) { CAP.busy = true; CAP.rifle.dead = true; $('capStep').innerHTML = 'Head shot!'; sfx.good(); showX(true); placeEyes(); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; showX(false); setCapStep(3); } }, 1100); }
     else miss('Missed the shot!'); return; }
   if (CAP.step === 1) { CAP.busy = true; fpBg.className = 'reach';
-    if (hit) { sfx.thud(); setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = ''; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-neck.webp?v=13'; CAP.step = 2; setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; setCapStep(3); } }, 650); }, 280); }
+    if (hit) { sfx.thud(); setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = ''; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-neck.webp?v=14'; CAP.step = 2; setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; setCapStep(3); } }, 650); }, 280); }
     else setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = 'bite'; flashRed(); sfx.bad(); miss('Bitten!'); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; fpBg.className = ''; } }, 700); }, 200); return; }
   if (CAP.step === 3) { if (hit) { CAP.busy = true; sfx.thud(); flashWhite(.35); tgt.classList.add('hit'); setTimeout(() => CAP && !CAP.done && capEnd(true), 300); } else { sfx.bad(); flashCap('Not lined up · wait for the dot'); } }
 }
@@ -677,7 +728,7 @@ function rifleCamera(now) { const r = CAP.rifle, t = now * .001, st = CAP.step =
 function capEnd(ok, why, half) {
   CAP.done = true; CAP.endT = ok ? 2 : 1.6; [swipe, bull, $('pithN'), $('hMark'), $('scope'), bAct, tgt, dot, $('choose'), $('capInfo')].forEach(e => e.classList.add('hidden')); showX(false); fp.classList.add('hidden'); camera.fov = 62; camera.updateProjectionMatrix(); if (CAP.rifle && CAP.rifle.spr) scene.remove(CAP.rifle.spr); capImg.style.display = ''; const tg = CAP.target, sys = tg.kind === 'sys';
   if (ok) { const speed = sys ? Math.round(tg.a.rem * 2) : 0, clean = CAP.misses === 0 ? 25 : 0, hand = CAP.mode === 'grab' ? 25 : 0, pts = Math.round((100 + speed + clean + hand) * (half ? .5 : 1)); G.score += pts; G.caught++; if (sys) tg.a.sy.caps++; else G.looseCaught++;
-    capImg.src = veh === boat ? 'img/py-bagged-boat.webp?v=13' : 'img/py-bagged.webp?v=13'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Python bagged!'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${hand ? ' · by hand +25' : ''}${clean ? ' · clean capture +25' : ''}${half ? ' · half points (pith ran out of time)' : ''}</small>`; sfx.good(); }
+    capImg.src = veh === boat ? 'img/py-bagged-boat.webp?v=14' : 'img/py-bagged.webp?v=14'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Python bagged!'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${hand ? ' · by hand +25' : ''}${clean ? ' · clean capture +25' : ''}${half ? ' · half points (pith ran out of time)' : ''}</small>`; sfx.good(); }
   else { if (sys) tg.a.sy.lostN++; G.lost++; $('capStep').innerHTML = why; $('capRes').innerHTML = '<small>No points this time</small>'; sfx.bad(); }
 }
 $('cap').addEventListener('pointerdown', e => { if (!CAP) return; capTap(e); });
@@ -705,10 +756,10 @@ const LB = { db: null, uid: null, ready: null };
 LB.ready = (async () => { try { if (!window.claude || !window.claude.use) return; LB.db = await window.claude.use('db'); const u = await window.claude.use('user'); if (u) LB.uid = await u.id(); } catch (e) { } })();
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function getProfile() { try { return JSON.parse(localStorage.getItem('mpr-profile') || 'null'); } catch (e) { return null; } }
-function openSignup() { show('signup'); const p = getProfile() || {}; ['name', 'email', 'phone', 'zip', 'handle'].forEach(k => { $('su_' + k).value = p[k] || ''; }); $('suErr').textContent = ''; }
+function openSignup() { show('signup'); const p = getProfile() || {}; ['first', 'last', 'email', 'phone', 'addr', 'city', 'state', 'zip', 'handle', 'agebr', 'src', 'out'].forEach(k => { $('su_' + k).value = p[k] || (k === 'first' && p.name ? p.name.split(' ')[0] : k === 'last' && p.name ? p.name.split(' ').slice(1).join(' ') : ''); }); document.querySelectorAll('#signup .intr input').forEach(c => c.checked = (p.interests || []).includes(c.value)); $('suErr').textContent = ''; }
 $('bSuCancel').onclick = () => show('signup', false);
-$('suForm').onsubmit = async e => { e.preventDefault(); const v = k => $('su_' + k).value.trim(), p = { name: v('name'), email: v('email'), phone: v('phone').replace(/\D/g, ''), zip: v('zip'), handle: v('handle') };
-  const err = !p.name ? 'Enter your name.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email) ? 'Enter a valid email.' : p.phone.length < 10 ? 'Enter a 10-digit phone number.' : !/^\d{5}$/.test(p.zip) ? 'Enter a 5-digit ZIP code.' : !/^[A-Za-z0-9_]{3,16}$/.test(p.handle) ? 'Handle: 3–16 letters, numbers or _.' : !$('su_age').checked ? 'Please confirm you are 13 or older.' : !$('su_ok').checked ? 'Please agree to the terms to play.' : '';
+$('suForm').onsubmit = async e => { e.preventDefault(); const v = k => $('su_' + k).value.trim(), p = { first: v('first'), last: v('last'), name: (v('first') + ' ' + v('last')).trim(), email: v('email'), phone: v('phone').replace(/\D/g, ''), addr: v('addr'), city: v('city'), state: v('state'), zip: v('zip'), handle: v('handle'), agebr: v('agebr'), src: v('src'), out: v('out'), interests: [...document.querySelectorAll('#signup .intr input:checked')].map(c => c.value) };
+  const err = !p.first ? 'Enter your first name.' : !p.last ? 'Enter your last name.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email) ? 'Enter a valid email.' : p.phone.length < 10 ? 'Enter a 10-digit phone number.' : !/^\d{5}(-?\d{4})?$/.test(p.zip) ? 'Enter a 5-digit ZIP code.' : !/^[A-Za-z0-9_ .-]{3,30}$/.test(p.handle) ? 'Handle: 3–30 letters, numbers, spaces or _ . -' : !$('su_age').checked ? 'Please confirm you are 13 or older.' : !$('su_ok').checked ? 'Please agree to the terms to play.' : '';
   if (err) { $('suErr').textContent = err; return; }
   try { localStorage.setItem('mpr-profile', JSON.stringify(p)); } catch (e) { }
   $('bSuGo').disabled = true; await LB.ready; try { if (LB.db && LB.uid) await LB.db.doc('signups/' + LB.uid).set({ ...p, marketingOk: !!$('su_mk').checked, at: Date.now() }); } catch (e) { }
@@ -729,8 +780,8 @@ const mini = $('mini'), mx = mini.getContext('2d'), arrow = $('nav').querySelect
 function drawHUD(dt) {
 
   { const left = Math.max(0, NIGHT - G.t), mm = Math.floor(left / 60), ss = String(Math.floor(left % 60)).padStart(2, '0'); $('score').innerHTML = G.score + `<small>${G.caught} python${G.caught === 1 ? '' : 's'} · ${mm}:${ss} left</small>`; } $('speed').innerHTML = Math.min(G.boostT > 0 ? 190 : veh === boat ? 150 : 100, Math.round(Math.abs(veh.v) * 2.237)) + '<br><small>mph</small>';
-  const al = G.alerts.slice().sort((a, b) => a.rem - b.rem);
-  $('alerts').innerHTML = al.map(a => `<div class="al"><span class="t">${Math.ceil(a.rem)}s</span><svg class="ar" viewBox="0 0 40 40" style="transform:rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#3ddc84" stroke="#062" stroke-width="2"/></svg><b>System ${a.sy.n}</b> <span class="d">${MI(a.dist || 0)}</span></div>`).join('');
+  const al = G.alerts.slice().sort((a, b) => (a.pre > 0) - (b.pre > 0) || a.rem - b.rem);
+  $('alerts').innerHTML = al.map(a => a.pre > 0 ? `<div class="al pre"><span class="t">…</span><b>System ${a.sy.n}</b> <span class="d">something near</span></div>` : `<div class="al"><span class="t">${Math.ceil(a.rem)}s</span><svg class="ar" viewBox="0 0 40 40" style="transform:rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#3ddc84" stroke="#062" stroke-width="2"/></svg><b>System ${a.sy.n}</b> <span class="d">${MI(a.dist || 0)}</span></div>`).join('');
   if (false) { const a = al[0]; arrow.style.transform = `rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)`; $('navTxt').textContent = 'System ' + a.sy.n + ' · ' + Math.round(a.dist || 0) + ' m'; $('nav').classList.remove('hidden'); }
   else if (G.loose && G.loose.seen) { arrow.style.transform = `rotate(${-(Math.atan2(G.loose.x - veh.x, G.loose.z - veh.z) - veh.h)}rad)`; $('navTxt').textContent = 'Loose python · ' + MI(Math.hypot(G.loose.x - veh.x, G.loose.z - veh.z)); $('nav').classList.remove('hidden'); }
   else $('nav').classList.add('hidden');
@@ -740,7 +791,7 @@ function drawHUD(dt) {
   mx.setTransform(dpr, 0, 0, dpr, 0, 0); mx.globalAlpha = .85; mx.drawImage(MAPIMG, 0, 0, w, h); mx.globalAlpha = 1; const X = x => (1 - x / W) * w, Y = z => (1 - z / H) * h;
   mx.strokeStyle = LOC.road ? '#d8b878' : 'rgba(0,0,0,0)'; mx.lineWidth = 1.5; mx.beginPath(); for (let x = 0; x <= W; x += 100) x ? mx.lineTo(X(x), Y(roadZ(x))) : mx.moveTo(X(x), Y(roadZ(x))); mx.stroke(); if (!LOC.levee) mx.strokeStyle = 'rgba(0,0,0,0)'; mx.beginPath(); mx.moveTo(X(LEV_X), Y(roadZ(LEV_X))); mx.lineTo(X(LEV_X), Y(LEV_TOP)); mx.stroke();
   const blink = (performance.now() / 300 | 0) % 2;
-  G.systems.forEach(sy => { const a = G.alerts.find(q => q.sy === sy); mx.fillStyle = !sy.online ? '#666' : a ? (blink ? '#3ddc84' : '#0a5') : sy.flooded ? '#9fc6ff' : '#fff'; mx.beginPath(); mx.arc(X(sy.x), Y(sy.z), a ? 5 : 3.4, 0, 7); mx.fill(); if (a) { mx.strokeStyle = '#3ddc84'; mx.lineWidth = 2; mx.beginPath(); mx.arc(X(sy.x), Y(sy.z), 7 + (performance.now() / 90 % 9), 0, 7); mx.stroke(); } mx.font = '800 11px Inter,Arial'; mx.lineWidth = 2.5; mx.strokeStyle = 'rgba(0,0,0,.85)'; mx.strokeText(String(sy.n), X(sy.x) + 4, Y(sy.z) - 3); mx.fillStyle = a ? '#3ddc84' : '#fff'; mx.fillText(String(sy.n), X(sy.x) + 4, Y(sy.z) - 3); });
+  G.systems.forEach(sy => { const a = G.alerts.find(q => q.sy === sy); mx.fillStyle = !sy.online ? '#666' : a ? (blink ? '#3ddc84' : '#0a5') : sy.flooded ? '#9fc6ff' : '#fff'; mx.beginPath(); mx.arc(X(sy.x), Y(sy.z), a ? 5 : 3.4, 0, 7); if (sy.broken) mx.fillStyle = '#ff5050'; mx.fill(); if (a) { mx.strokeStyle = '#3ddc84'; mx.lineWidth = 2; mx.beginPath(); mx.arc(X(sy.x), Y(sy.z), 7 + (performance.now() / 90 % 9), 0, 7); mx.stroke(); } mx.font = '800 11px Inter,Arial'; mx.lineWidth = 2.5; mx.strokeStyle = 'rgba(0,0,0,.85)'; mx.strokeText(String(sy.n), X(sy.x) + 4, Y(sy.z) - 3); mx.fillStyle = a ? '#3ddc84' : '#fff'; mx.fillText(String(sy.n), X(sy.x) + 4, Y(sy.z) - 3); });
   if (al.length) { const s0 = al[0].sy; mx.setLineDash([4, 3]); mx.strokeStyle = 'rgba(61,220,132,.9)'; mx.lineWidth = 2; mx.beginPath(); mx.moveTo(X(veh.x), Y(veh.z)); mx.lineTo(X(s0.x), Y(s0.z)); mx.stroke(); mx.setLineDash([]); }
   if (DRONE) { mx.fillStyle = '#3ddc84'; mx.beginPath(); mx.arc(X(DRONE.x), Y(DRONE.z), 4, 0, 7); mx.fill(); }
   if (G.loose) { mx.fillStyle = '#f5a623'; mx.fillRect(X(G.loose.x) - 2, Y(G.loose.z) - 2, 4, 4); }
@@ -751,10 +802,10 @@ function drawHUD(dt) {
 /* system visuals */
 function updateSystems(now) {
   const blink = Math.sin(now * .012) > 0;
-  for (const sy of G.systems) { const a = G.alerts.find(q => q.sy === sy), p = sy.spr.position; sy.led.position.set(p.x, .78, p.z); sy.lab.position.set(p.x, 3.1, p.z);
+  for (const sy of G.systems) { const a0 = G.alerts.find(q => q.sy === sy), pre = a0 && a0.pre > 0, a = pre ? null : a0, p = sy.spr.position; const want = a ? 'coil' : 'sys'; if (sy.look !== want) { sy.look = want; if (a) { sy.spr.material.map = TEX['py-at-system']; sy.spr.scale.set(2.3, 2.85, 1); } else { sy.spr.material.map = TEX['system']; sy.spr.scale.set(1.25, 2.3, 1); } } sy.led.position.set(p.x, .78, p.z); sy.lab.position.set(p.x, 3.1, p.z);
     const dist = Math.hypot(veh.x - p.x, veh.z - p.z);
     sy.bat.visible = !!a && state !== 'capture'; if (a) { sy.bat.material.opacity = .75 + Math.sin(now * .006) * .2; sy.led.material.color.setHex(0x3ddc84); sy.led.visible = blink; sy.led.scale.setScalar(2.4); sy.beam.visible = true; sy.beam.material.color.setHex(0x3ddc84); sy.beam.material.opacity = blink ? 1 : .55; sy.beam.scale.set(9, 140, 1); sy.beam.position.set(p.x, 0, p.z); }
-    else { sy.beam.visible = sy.online; sy.beam.position.set(p.x, 0, p.z); sy.beam.material.color.setHex(dist < 45 ? 0xff3030 : 0x3a7bff); sy.beam.material.opacity = .45; sy.beam.scale.set(3, 45, 1); sy.led.visible = sy.online; sy.led.material.color.setHex(dist < 45 ? 0xff3030 : 0x3a7bff); sy.led.scale.setScalar(.9); }
+    else { sy.beam.visible = sy.online; sy.beam.position.set(p.x, 0, p.z); sy.beam.material.color.setHex(pre ? 0xff3030 : 0x3a7bff); sy.beam.material.opacity = pre ? .7 : .45; sy.beam.scale.set(pre ? 5 : 3, pre ? 70 : 45, 1); sy.led.visible = sy.online; sy.led.material.color.setHex(pre ? 0xff3030 : 0x3a7bff); sy.led.scale.setScalar(.9); }
     const cd = Math.hypot(camera.position.x - p.x, camera.position.z - p.z), k = Math.max(1.2, cd * .045); sy.lab.scale.set(2 * k, k, 1); sy.lab.visible = sy.online; sy.lab.material.color.setHex(a ? 0x3ddc84 : 0xffffff); }
   RAMPGLOW.forEach(g => g.material.opacity = .5 + .5 * Math.sin(now * .004));
 }
@@ -817,8 +868,8 @@ function loop(now) {
   if (G.msgT > 0) { G.msgT -= dt; if (G.msgT <= 0) $('msg').style.opacity = 0; }
   if (state === 'race') updateRace(dt); if (state === 'capture') updateCapture(dt);
   if (state === 'capture' && CAP && CAP.cam) { updateTruckSprite(); updateBoat(dt); updateSystems(now); updateLights(); if (rifleOn() || (CAP.step === 0 && CAP.rifle)) { rifleCamera(now); vehVis(false); } else captureCamera(now); } else { updateCamera(dt, false); updateTruckSprite(); updateBoat(dt); updateSystems(now); updateLights(); }
-  updateFX(dt, now); updateItems(dt, now); updateDrone(dt); updDroneBtn();
-  if (state === 'race' && G.drones > 0 && !DRONE && G.alerts.length >= 3 && !G.askedTrio) { G.askedTrio = true; const t = droneTarget(); if (t) { askDrone(t); return; } } if (G.alerts.length < 3) G.askedTrio = false;
+  updateFX(dt, now); updateItems(dt, now); updateDrone(dt); updDroneBtn(); updateRep(dt); updRepBtn(); if (!G.failed && G.t > G.failAt) { G.failed = true; failSystem(); }
+  if (state === 'race' && G.drones > 0 && !DRONE && G.alerts.filter(a => !(a.pre > 0)).length >= 3 && !G.askedTrio) { G.askedTrio = true; const t = droneTarget(); if (t) { askDrone(t); return; } } if (G.alerts.length < 3) G.askedTrio = false;
   if (AU.engG) { AU.engG.gain.value = state === 'race' ? .035 + Math.abs(veh.v) / 40 * .05 : .015; AU.eng.frequency.value = (veh === boat ? 70 : 38) + Math.abs(veh.v) * 2.6 + (input.gear === 'D' ? 10 : 0); }
   render(); if (state === 'race' || state === 'capture' || state === 'paused') drawHUD(dt);
 }
@@ -826,10 +877,10 @@ function loop(now) {
 /* load */
 function load() {
   let done = 0; const total = ASSETS.length + PRELOAD_IMG.length + 3, tick = () => { done++; $('loadbar').style.width = (done / total * 100) + '%'; if (done === total) ready(); };
-  ASSETS.forEach(n => { TEX[n] = loader.load('img/' + n + '.webp?v=13', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; tick(); }, undefined, tick); });
-  PRELOAD_IMG.forEach(n => { const i = new Image(); i.onload = i.onerror = tick; i.src = 'img/' + n + '.webp?v=13'; });
-  MAPIMG.onload = MAPIMG.onerror = tick; MAPIMG.src = 'img/' + LOC.map + '.webp?v=13';
-  const ri = new Image(); ri.onload = () => { const c = document.createElement('canvas'); c.width = GW; c.height = GH; const g = c.getContext('2d'); g.drawImage(ri, 0, 0); const d = g.getImageData(0, 0, GW, GH).data; RISK = new Uint8Array(GW * GH); for (let i = 0; i < GW * GH; i++) RISK[i] = d[i * 4]; tick(); }; ri.onerror = tick; ri.src = 'img/' + LOC.risk + '.png?v=13';
+  ASSETS.forEach(n => { TEX[n] = loader.load('img/' + n + '.webp?v=14', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; tick(); }, undefined, tick); });
+  PRELOAD_IMG.forEach(n => { const i = new Image(); i.onload = i.onerror = tick; i.src = 'img/' + n + '.webp?v=14'; });
+  MAPIMG.onload = MAPIMG.onerror = tick; MAPIMG.src = 'img/' + LOC.map + '.webp?v=14';
+  const ri = new Image(); ri.onload = () => { const c = document.createElement('canvas'); c.width = GW; c.height = GH; const g = c.getContext('2d'); g.drawImage(ri, 0, 0); const d = g.getImageData(0, 0, GW, GH).data; RISK = new Uint8Array(GW * GH); for (let i = 0; i < GW * GH; i++) RISK[i] = d[i * 4]; tick(); }; ri.onerror = tick; ri.src = 'img/' + LOC.risk + '.png?v=14';
   const ti = new Image(); ti.onload = ti.onerror = tick; ti.src = 'img/title-wide.jpg';
 }
 function ready() {
@@ -837,7 +888,7 @@ function ready() {
   truck.x = 300; truck.z = roadZ(300); veh = truck; if (LOC.boatOnly) { const p = nearestBoatPoint(340, roadZ(340) - 45); boat.x = p.x; boat.z = p.z; veh = boat; truck.x = truck.z = -9999; } updateCamera(0, true); show('load', false); show('title'); state = 'title'; requestAnimationFrame(loop); { const st = new URLSearchParams(location.search).get('start'); if (st === 'practice') setTimeout(startPractice, 50); else if (st === 'challenge') setTimeout(startChallenge, 50); }
 }
 addEventListener('resize', () => { if (state === 'pick' || state === 'relocmap') drawMap(); });
-window.__pc = { get CAP() { return CAP; }, aimHead() { CAP.rifle.freeze = true; }, act, chooseMode, get G() { return G; }, get state() { return state; }, get veh() { return veh; }, truck, boat, input, startPractice, autoPlace, beginDeploy, doSwitch,
+window.__pc = { BILLS, roadZ, get CAP() { return CAP; }, aimHead() { CAP.rifle.freeze = true; }, act, chooseMode, get G() { return G; }, get state() { return state; }, get veh() { return veh; }, truck, boat, input, startPractice, autoPlace, beginDeploy, doSwitch,
   forceAlert(i = 0) { newAlert(G.systems[i]); }, setGear, shift, teleport(x, z, h, which) { const v = which === 'boat' ? boat : truck; veh = v; v.x = x; v.z = z; v.h = h ?? v.h; v.v = 0; updateCamera(0, true); }, roadZ,
   capTap, capEnd, setCapStep: n => setCapStep(n), spawnWild, spawnLoose, endNight };
 load();
