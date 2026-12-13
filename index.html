@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Midnight Python Run</title>
-<meta name="claude:search" content="Midnight Python Run is a 3D night-time racing game set in the Everglades. Drones drop ten HPRS Smart Decoy Bunny systems where players choose on a python predictor map, then race a pickup truck on dirt roads or an airboat deep in the marsh to each confirmed Burmese python within 60 seconds and complete a timed capture. Practice mode runs an eight-minute night with storms, wildlife and a report card.">
+<meta name="claude:search" content="Midnight Python Run is a 3D night-time racing game set in the Everglades. Drones drop ten Smart Decoy Bunny systems where players choose on a python predictor map, then race a pickup truck on dirt roads or an airboat deep in the marsh to each confirmed Burmese python within 60 seconds and complete a timed capture. Practice mode runs an eight-minute night with storms, wildlife and a report card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +42,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #title .mode small{font-weight:600;opacity:.75}
 #title .row{display:flex;gap:8px}
 #title .row button{flex:1;padding:0 4px;font-size:12px;white-space:nowrap;background:rgba(10,8,20,.6)}#title .row button{flex:1 1 0;min-width:0}#title .row #bMute{font-size:15px}#title .mode{height:56px;min-height:56px}
+@media (orientation:portrait){#map #forecast{display:none}#map .howto{font-size:15px}}
 @media (orientation:portrait){#title .panel{left:max(10px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:min(200px,31vw);min-width:118px}#title .mode{padding:8px 10px}#title .row{flex-direction:column}}
 @media (max-height:500px) and (orientation:landscape){#title .panel button{min-height:38px}#title .mode{padding:6px 12px;height:50px;min-height:50px}}
 </style>
@@ -66,7 +67,7 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
   <h2>How to play</h2>
   <ol>
     <li><b>Two modes.</b> <b>Practice</b> is an 8-minute night with no leaderboard. The <b>1-Hour Challenge</b> is the real game: everyone gets the same night each day, and your best score goes on the online leaderboard under your handle. You sign up once (name, email, phone, ZIP, handle); only the handle is shown.</li>
-    <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your HPRS python removal systems (Smart Decoy Bunny traps).</li>
+    <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your Smart Decoy Bunny python removal systems (Smart Decoy Bunny traps).</li>
     <li><b>Watch the lights.</b> Blue: waiting. Red: you are close. Flashing green: the AI camera has confirmed a python, and a green Rewyld bunny signal lights up the sky above it. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
     <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
     <li><b>Capture.</b> When you reach a python, choose <b>Shoot</b> (rifle head shot from 24 meters, through a full-screen scope) or <b>Grab</b> (by hand, +25 points, but the target moves faster). Either way, tap the button when the <b>red dot</b> on top of its head, over the brain, is inside the target circle. Two missed shots or two bites and the python escapes. Then pith it once the same way within 10 seconds. If the pith clock runs out you still bag it, but for half points.</li>
@@ -93,21 +94,22 @@ button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 #map .top{display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 16px 8px max(16px,env(safe-area-inset-left));flex-wrap:wrap}
 #map h2{margin:0;font-size:20px;font-weight:900}
 #map .sub{color:var(--dim);font-size:13px;flex:1 1 220px}
-#map .howto{display:flex;align-items:center;gap:14px;padding:0 max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));font-size:17px;line-height:1.3;color:#f2eee8}#map .howto span{flex:1}#map .howto b{color:#f5a623}#map .howto button{flex:none;min-height:44px;padding:0 20px;font-size:16px;border:2px solid #f5a623;color:#f5a623}
+#map .howto{display:flex;gap:12px;align-items:baseline;padding:0 max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));font-size:17px;line-height:1.3;color:#f2eee8}#map .howto b{color:#f5a623}#map #forecast{color:var(--dim);font-size:13px;white-space:nowrap}
 #map .stat{font-weight:800;color:var(--or)}
-#mapc{flex:1 1 0;height:0;min-height:0;width:100%;touch-action:none}
-@media (max-height:520px){#map .top{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:4px}#map .sub{display:none!important}#map .howto{font-size:14px;padding-bottom:4px}#map .howto button{min-height:36px;font-size:14px;padding:0 14px}#map h2{font-size:16px}#map .bot{padding-top:4px}#map .legend{font-size:11px;gap:10px;padding-top:3px}#map .legend .lt{display:none}#map #forecast{display:none}}
+#mapWrap{position:relative;flex:1 1 0;min-height:0;width:100%}#mapc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#mapLegend{position:absolute;display:flex;flex-direction:column;gap:5px;background:rgba(14,12,18,.88);border-radius:16px;padding:10px 14px;font-size:14px;font-weight:600;color:#e8e6ea;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}#mapLegend b{font-size:15px;font-weight:900;color:#fff;margin-bottom:2px}#mapLegend span{display:flex;align-items:center;gap:9px;white-space:nowrap}#mapLegend i{width:14px;height:14px;border-radius:50%;flex:none}
+#map .short{display:none}#map .mbtn{min-width:150px;min-height:44px;padding:0 16px;font-size:15px}
+@media (max-height:520px){#map .top{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px;gap:10px}#map h2,#map .howto{display:none!important}#map .short{display:block;font-size:14px;color:#f2eee8}#map .sub{display:none!important}#map h2{font-size:16px}#map .howto{font-size:13px;padding-bottom:5px}#map #forecast{display:none}#map .mbtn{min-width:124px;min-height:36px;font-size:13px}#mapLegend{font-size:11px;padding:7px 10px;gap:3px;border-radius:12px}#mapLegend b{font-size:12px}#mapLegend i{width:10px;height:10px}}
 #map .bot{display:flex;gap:10px;padding:8px 16px max(10px,env(safe-area-inset-bottom));align-items:center;flex-wrap:wrap}
 #map .bot{flex-wrap:nowrap}#map .bot #forecast{flex:1;text-align:center}#map .bot #bDeploy{margin-left:auto}
 #map .legend{display:flex;justify-content:center;align-items:center;gap:14px;font-size:13px;color:#ddd;padding:6px 12px 0;white-space:nowrap}#map .legend b{font-size:15px;margin-right:3px}
 #map .legend i{display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1b2a6b,#2e86c1,#f5a623,#ff6a00)}
 </style>
 <div id="map" class="screen">
-  <div class="top"><h2 id="mapTitle">The Python Predictor Map</h2><span class="stat" id="mapStat">0 / 10</span><span class="stat hidden" id="mapTimer"></span></div>
-  <div class="howto"><span id="mapSub">Tap the map to place your 10 HPRS systems (tap one again to remove it), or tap <b>Auto-place</b> to have them placed for you.</span><button id="bAuto" class="btn-ghost">Auto-place</button></div>
-  <canvas id="mapc"></canvas>
-  <div class="legend"><span><b style="color:#d42a1c">■</b> Top 10%</span><span><b style="color:#c4692a">■</b> Next 15%</span><span><b style="color:#c9c05a">■</b> Next 25%</span><span><b style="color:#3a78b0">■</b> Next 25%</span><span class="lt">· Rewyld python predictor</span></div>
-  <div class="bot"><span id="forecast" style="font-size:13px;color:var(--dim)"></span><button id="bMapCancel" class="btn-ghost hidden">Cancel</button><button id="bDeploy" class="btn-or" disabled>Deploy Systems</button></div>
+  <div class="top"><h2 id="mapTitle">The Python Predictor Map</h2><span class="stat" id="mapStat">0 / 10</span><span class="stat hidden" id="mapTimer"></span><span class="short">Tap the map to place your Smart Decoy Bunny systems</span><span style="flex:1"></span><button id="bAuto" class="btn-ghost mbtn">Auto-place</button><button id="bMapCancel" class="btn-ghost mbtn hidden">Cancel</button><button id="bDeploy" class="btn-or mbtn" disabled>Deploy Systems</button></div>
+  <div class="howto"><span id="mapSub">Tap the map to place your 10 Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b> to have them placed for you.</span><span id="forecast"></span></div>
+  <div id="mapWrap"><canvas id="mapc"></canvas>
+    <div id="mapLegend"><b>Catch Probability</b><span><i style="background:#e0342a"></i>Top 10% (Best Spots)</span><span><i style="background:#d0712c"></i>Next 15% (High)</span><span><i style="background:#c3b84c"></i>Next 25%</span><span><i style="background:#2f7fc1"></i>Next 25% (Low)</span></div></div>
 </div>
 
 <!-- HUD -->
@@ -326,6 +328,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 <div id="rot" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none" class="chip">Turn your phone sideways for the best view</div>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=35"></script>
+<script type="module" src="game.js?v=36"></script>
 </body>
 </html>

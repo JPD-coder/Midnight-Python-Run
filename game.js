@@ -176,7 +176,7 @@ function buildBillboards() {
   const m = TEX['mascot'].image, wm = TEX['wordmark'].image;
   const face = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#050505'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f5a623'; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
     try { g.drawImage(m, 40, 56, 400, 400); g.fillStyle = '#f4f1ea'; g.beginPath(); g.roundRect ? g.roundRect(462, 96, 536, 182, 22) : g.rect(462, 96, 536, 182); g.fill(); g.drawImage(wm, 470, 110, 520, 154); } catch (e) { }
-    g.fillStyle = '#fff'; g.font = '800 46px Inter,Arial'; g.fillText('Smart Decoy Bunny', 482, 340); g.fillStyle = '#9fc6ff'; g.font = '700 34px Inter,Arial'; g.fillText('AI python removal · HPRS', 482, 396); g.fillStyle = '#f5a623'; g.font = '800 34px Inter,Arial'; g.fillText('rewyld.com', 482, 452); });
+    g.fillStyle = '#fff'; g.font = '800 46px Inter,Arial'; g.fillText('Smart Decoy Bunny', 482, 340); g.fillStyle = '#9fc6ff'; g.font = '700 34px Inter,Arial'; g.fillText('AI python removal system', 482, 396); g.fillStyle = '#f5a623'; g.font = '800 34px Inter,Arial'; g.fillText('rewyld.com', 482, 452); });
   const info = canvasTex(512, 96, (g, w, h) => { g.fillStyle = '#3ddc84'; g.beginPath(); g.roundRect ? g.roundRect(4, 4, w - 8, h - 8, 40) : g.rect(4, 4, w - 8, h - 8); g.fill(); g.fillStyle = '#062'; g.font = '900 44px Inter,Arial'; g.textAlign = 'center'; g.fillText('👆 TAP FOR MORE INFO', w / 2, 64); });
   const post = new THREE.MeshStandardMaterial({ color: 0x222226, roughness: .6, metalness: .5 });
   const ad = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#13020c'; g.lineWidth = 14; g.strokeRect(12, 12, w - 24, h - 24); g.textAlign = 'center';
@@ -355,7 +355,7 @@ function newAlert(sy) { if (G.alerts.length >= 3) return; G.alerts.push({ sy, re
 /* ============ map screen ============ */
 const mapc = $('mapc'), mctx = mapc.getContext('2d');
 const MAP = { mode: 'pick', spots: [], timer: 90, sel: null, target: null, toast: '', toastT: 0, anim: null };
-function mapGeom() { const w = mapc.clientWidth, h = mapc.clientHeight, ar = W / H; let mw = w - 16, mh = mw / ar; if (mh > h - 8) { mh = h - 8; mw = mh * ar; } const ox = (w - mw) / 2, oy = (h - mh) / 2;
+function mapGeom() { const w = mapc.clientWidth, h = mapc.clientHeight, ar = W / H; let mw = w, mh = mw / ar; if (mh > h) { mh = h; mw = mh * ar; } const ox = (w - mw) / 2, oy = (h - mh) / 2;
   return { w, h, ox, oy, mw, mh, X: x => ox + (1 - x / W) * mw, Y: z => oy + (1 - z / H) * mh, x: px => (1 - (px - ox) / mw) * W, z: py => (1 - (py - oy) / mh) * H }; }
 function drawMap() {
   const dpr = Math.min(devicePixelRatio || 1, 2), w = mapc.clientWidth, h = mapc.clientHeight; if (mapc.width !== (w * dpr | 0) || mapc.height !== (h * dpr | 0)) { mapc.width = w * dpr | 0; mapc.height = h * dpr | 0; }
@@ -367,7 +367,8 @@ function drawMap() {
   g.font = '800 11px Inter'; g.textAlign = 'center';
   const tag = (t, x, y, c = '#fff') => { const tw = g.measureText(t).width + 10; g.fillStyle = 'rgba(10,2,8,.75)'; g.fillRect(x - tw / 2, y - 9, tw, 16); g.fillStyle = c; g.fillText(t, x, y + 3); };
   tag('Dirt road', M.X(1500), M.Y(roadZ(1500)) + 18, '#e8cf9a'); tag('Levee road', M.X(LEV_X), M.Y(1900), '#e8cf9a');
-  g.font = '800 11px Inter'; tag('Rewyld Station', M.X(360), M.Y(roadZ(360) - 60), '#f5a623'); tag('Open water · airboat only', M.X(2500), M.Y(2700), '#9fc6ff'); tag('Truck on dry land · airboat anywhere', w / 2, M.oy + M.mh - 12, '#fff');
+  g.font = '800 11px Inter'; tag('Rewyld Station', M.X(360), M.Y(roadZ(360) - 60), '#f5a623'); tag('Open water · airboat only', M.X(2500), M.Y(2700), '#9fc6ff'); 
+  { const L = $('mapLegend'); L.style.right = Math.max(6, w - (M.ox + M.mw) + 10) + 'px'; L.style.bottom = Math.max(6, h - (M.oy + M.mh) + 10) + 'px'; }
   const list = MAP.mode === 'pick' ? MAP.spots : G.systems;
   list.forEach((p, i) => { const x = M.X(p.x), y = M.Y(p.z), sel = MAP.mode === 'reloc' && MAP.sel === p; g.beginPath(); g.arc(x, y, sel ? 12 : 10, 0, 7); g.fillStyle = sel ? '#3ddc84' : '#13020c'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = sel ? '#fff' : '#f5f5f5'; g.stroke(); g.fillStyle = sel ? '#03210f' : '#fff'; g.font = '900 11px Inter'; g.textBaseline = 'middle'; g.fillText(String(p.n || i + 1), x, y + .5); g.textBaseline = 'alphabetic'; });
   if (MAP.mode === 'reloc' && MAP.sel && MAP.target) { const x = M.X(MAP.target.x), y = M.Y(MAP.target.z); g.strokeStyle = '#3ddc84'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(M.X(MAP.sel.x), M.Y(MAP.sel.z)); g.lineTo(x, y); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(x, y, 10, 0, 7); g.lineWidth = 3; g.stroke(); }
@@ -402,7 +403,7 @@ function startPractice() { MODE = 'practice'; NIGHT = 480; beginNight((Math.rand
 function startChallenge() { if (!getProfile()) return openSignup(); MODE = 'challenge'; NIGHT = 3600; const d = new Date(); beginNight(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); }
 function beginNight(seed) {
   audioInit(); G = newNight(seed); MAP.mode = 'pick'; MAP.spots = []; MAP.timer = 90; MAP.anim = null;
-  $('mapTitle').textContent = 'The Python Predictor Map'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' HPRS systems (tap one again to remove it), or tap <b>Auto-place</b> to have them placed for you.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
+  $('mapTitle').textContent = 'The Python Predictor Map'; $('mapSub').innerHTML = 'Tap the map to place your ' + NSYS + ' Smart Decoy Bunny systems (tap one again to remove it), or tap <b>Auto-place</b> to have them placed for you.'; $('bAuto').classList.remove('hidden'); $('bMapCancel').classList.add('hidden'); $('mapTimer').classList.add('hidden');
   $('forecast').textContent = G.storm ? 'Forecast: storm around ' + clockStr(G.storm.t0) : 'Forecast: clear night';
   show('title', false); show('map'); state = 'pick'; requestAnimationFrame(() => { drawMap(); updMapUI(); });
 }
@@ -412,7 +413,7 @@ $('bDeploy').onclick = () => { if (MAP.mode === 'pick') beginDeploy(); else conf
 $('bMapCancel').onclick = () => { show('map', false); state = 'race'; };
 
 function beginDeploy() { // drones fly out on the map, then the night starts
-  state = 'deploying'; MAP.anim = MAP.spots.map((p, i) => ({ x: p.x, z: p.z, k: -i * .12 })); $('bDeploy').disabled = true; $('bAuto').disabled = true; $('mapSub').textContent = 'Ten Rewyld drones are dropping off your HPRS systems…'; sfx.tick();
+  state = 'deploying'; MAP.anim = MAP.spots.map((p, i) => ({ x: p.x, z: p.z, k: -i * .12 })); $('bDeploy').disabled = true; $('bAuto').disabled = true; $('mapSub').textContent = 'Ten Rewyld drones are dropping off your Smart Decoy Bunny systems…'; sfx.tick();
 }
 function finishDeploy() {
   MAP.anim = null; $('bAuto').disabled = false; show('map', false);
