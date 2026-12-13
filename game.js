@@ -221,7 +221,7 @@ function buildBillboards() {
     g.font = '800 30px Arial'; g.fillText('CALL US AT', X, 250, M); g.fillStyle = '#c40000'; g.font = '900 92px Impact,"Arial Black",Arial'; g.fillText('867-5309', X, 335, M);
     g.fillStyle = '#111'; g.font = 'italic 700 36px Georgia,serif'; g.fillText('Law Offices of', X, 400, M); g.font = '900 56px Georgia,serif'; g.fillText('Dumb & Dumber', X, 460, M); });
   const FACES = { btb: TEX['bb-btb'], sfwmd: TEX['bb-sfwmd'], hire: TEX['bb-hire'], bball: TEX['bb-bball'], uf: TEX['bb-uf'], r: face, gators: TEX['bb-gators'] || gators, law: TEX['bb-law'] || law, a: ad };
-  const SPOTS = [[520, 'sfwmd'], [950, 'law'], [1480, 'uf'], [1900, 'gators'], [2360, 'bball'], [2750, 'a'], [3150, 'hire'], [3500, 'a'], [3820, 'btb']];
+  const SPOTS = [[520, 'sfwmd'], [950, 'law'], [1480, 'uf'], [1900, 'gators'], [2360, 'bball'], [2750, 'a'], [3150, 'hire'], [3500, 'a'], [3820, 'btb'], [4080, 'r']];
   (LOC.road ? SPOTS : []).forEach(([x, kind], i) => { const side = i % 2 ? 1 : -1, z = roadZ(x) + side * 15, grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = -Math.PI / 2 + side * .35; grp.scale.setScalar(1.45);
     const fm = new THREE.MeshBasicMaterial({ map: FACES[kind], toneMapped: false, color: kind === 'a' || kind === 'law' || kind === 'fsu' ? 0xb8b8b8 : 0xd8d8d8 });
     const p1 = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), fm); p1.position.y = 9; const p2 = p1.clone(); p2.rotation.y = Math.PI; p2.position.z = -.15;
