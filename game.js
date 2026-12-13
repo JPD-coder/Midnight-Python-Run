@@ -194,6 +194,22 @@ function buildBillboards() {
 (() => { const rc = new THREE.Raycaster(), v = new THREE.Vector2();
   canvas.addEventListener('pointerdown', e => { if (state !== 'race' && state !== 'liftoff') return; const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); rc.setFromCamera(v, camera);
     const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && b.kind === 'a') location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else window.open('https://www.rewyld.com', '_blank', 'noopener'); } }); })();
+const ITEMS = [];
+function buildItems() {
+  const tex = canvasTex(128, 128, (g, w) => { const gr = g.createLinearGradient(0, 0, w, w); ['#ff4d4d', '#f5a623', '#ffe14d', '#3ddc84', '#4da3ff', '#b36bff'].forEach((c, i, a) => gr.addColorStop(i / (a.length - 1), c)); g.fillStyle = gr; g.fillRect(0, 0, w, w); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(8, 8, w - 16, w - 16); g.fillStyle = '#fff'; g.strokeStyle = '#13020c'; g.lineWidth = 8; g.font = '900 92px Inter,Arial'; g.textAlign = 'center'; g.strokeText('?', w / 2, 98); g.fillText('?', w / 2, 98); });
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: .92, toneMapped: false }), geo = new THREE.BoxGeometry(3.4, 3.4, 3.4);
+  const spots = []; for (let x = 540; x < W - 100; x += 240) spots.push([x, roadZ(x) + ((x / 240 | 0) % 3 - 1) * 3]);
+  for (let z = roadZ(LEV_X) + 200; z < LEV_TOP; z += 300) spots.push([LEV_X, z]);
+  const R = rng(77); let n = 0; while (n < 14) { const x = 200 + R() * (W - 400), z = 200 + R() * (H - 400); if (isWater(x, z)) { spots.push([x, z]); n++; } }
+  window.__items = ITEMS; spots.forEach(([x, z]) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, 3.4, z); const g = glow(0xffffff, 6); g.position.set(x, 2, z); scene.add(m, g); ITEMS.push({ m, g, x, z, off: 0 }); });
+}
+function updateItems(dt, now) { if (!G) return; if (G.boostT > 0) { G.boostT -= dt; } const t = now * .001;
+  const fovT = G.boostT > 0 ? 74 : 62; if (state === 'race' && Math.abs(camera.fov - fovT) > .1) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
+  for (const it of ITEMS) { if (it.off > 0) { it.off -= dt; it.m.visible = it.g.visible = it.off <= 0; continue; }
+    it.m.rotation.set(t * .7, t * 1.3, 0); it.m.position.y = 3.4 + Math.sin(t * 2 + it.x) * .4; it.g.position.y = it.m.position.y;
+    if (state === 'race' && Math.hypot(veh.x - it.x, veh.z - it.z) < 6.5) { it.off = 25; it.m.visible = it.g.visible = false; sfx.good();
+      if (G.alerts.length && G.R() < .4) { G.alerts.forEach(a => a.rem = Math.min(ALERT_T, a.rem + 10)); flashMsg('⏱ +10 seconds on your alerts!', 1.6, '#4da3ff'); }
+      else { G.boostT = 3.2; flashMsg('⚡ TURBO BOOST!', 1.4, '#ffe14d'); } } } }
 function buildSky() {
   const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uStorm: { value: 0 } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -445,6 +461,7 @@ $('bSwitch').onclick = doSwitch;
 /* ============ race update ============ */
 const pyLen = R => +(6 + Math.pow(R(), 1.6) * 12).toFixed(1);
 function drive(v, dt, vmax, grip, steerRate) {
+  if (G.boostT > 0) { vmax *= 1.25; if (input.go && input.gear === 'D') v.v += 12 * dt; }
   const locked = G.penaltyT > 0, steerIn = locked ? 0 : clamp(input.l - input.r + (isFinite(input.axis) ? input.axis : 0), -1, 1); v.steer = lerp(v.steer, steerIn, clamp(dt * 8, 0, 1));
   if (!locked && input.brake) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), 30 * dt); else if (!locked && input.go && input.gear === 'D') v.v += (v.v < 0 ? 26 : v.v < 25 ? 15 : 9) * dt; else if (!locked && input.go && input.gear === 'R') v.v -= (v.v > 0 ? 26 : 7) * dt; else v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), (v === boat ? 5 : 3) * dt);
   if (v.v > vmax) v.v = Math.max(vmax, v.v - 22 * dt); v.v = Math.max(v.v, -8);
@@ -561,12 +578,12 @@ function capTap(e) {
   if (!CAP || CAP.done) return;
   if (CAP.step === 1) { if (!e || e.clientX == null) fire(); return; }
   if (CAP.step === 3 && !CAP.busy) { const b = bull.getBoundingClientRect(), m = $('hMark').getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - (m.left + m.width / 2), b.top + b.height / 2 - (m.top + m.height / 2));
-    if (d < b.width * .4) { CAP.hits++; bull.classList.remove('hit'); void bull.offsetWidth; bull.classList.add('hit'); sfx.thud(); const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .3; setTimeout(() => { fl.style.transition = 'opacity .3s'; fl.style.opacity = 0; }, 60); $('pithN').textContent = 'Pith: ' + CAP.hits + ' / 2'; if (CAP.hits >= 2) setTimeout(() => CAP && !CAP.done && capEnd(true), 250); }
+    if (d < b.width * .5) { CAP.hits++; bull.classList.remove('hit'); void bull.offsetWidth; bull.classList.add('hit'); sfx.thud(); const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .3; setTimeout(() => { fl.style.transition = 'opacity .3s'; fl.style.opacity = 0; }, 60); $('pithN').textContent = 'Pith: ' + CAP.hits + ' / 2'; if (CAP.hits >= 2) setTimeout(() => CAP && !CAP.done && capEnd(true), 250); }
     else { sfx.bad(); flashCap('Not lined up · wait for it to cross the head'); } }
 }
 function flashCap(t) { $('capRes').innerHTML = '<small>' + t + '</small>'; clearTimeout(CAP.fT); CAP.fT = setTimeout(() => { if (CAP && !CAP.done) $('capRes').innerHTML = ''; }, 1000); }
 function updateCapture(dt) {
-  if (CAP.done) { CAP.endT -= dt; if (CAP.endT <= 0) { if (CAP.sy) CAP.sy.tufts.forEach(t => t.visible = true); if (CAP.rifle && CAP.rifle.spr) scene.remove(CAP.rifle.spr); camera.fov = 62; camera.updateProjectionMatrix(); $('scope').classList.add('hidden'); show('cap', false); show('hud'); $('touch').style.display = 'flex'; setGear('D'); head.intensity = 5.5; state = 'race'; CAP = null; G.penaltyT = 0; } return; }
+  if (CAP.done) { CAP.endT -= dt; if (CAP.endT <= 0) { if (CAP.sy) CAP.sy.tufts.forEach(t => t.visible = true); if (CAP.rifle && CAP.rifle.spr) scene.remove(CAP.rifle.spr); vehVis(true); camera.fov = 62; camera.updateProjectionMatrix(); $('scope').classList.add('hidden'); show('cap', false); show('hud'); $('touch').style.display = 'flex'; setGear('D'); head.intensity = 5.5; state = 'race'; CAP = null; G.penaltyT = 0; } return; }
   CAP.phase += dt; const p = CAP.phase, r = CAP.rifle;
   if (r && CAP.step <= 2) { // snake weaves, ducks, rises
     if (!r.dead) { r.duckT -= dt; if (r.duckT <= 0) { r.ducking = 1.2; r.duckT = 2.4 + Math.random() * 1.6; } if (r.ducking > 0) r.ducking -= dt; r.duck += ((r.ducking > 0 ? 1 : 0) - r.duck) * Math.min(1, dt * 7); }
@@ -576,9 +593,10 @@ function updateCapture(dt) {
   if (CAP.busy && CAP.step === 1) return;
   CAP.st -= dt; $('capBar').style.width = clamp(CAP.st / STAGE_T[CAP.step] * 100, 0, 100) + '%';
   if (CAP.st <= 0) return CAP.step === 3 ? capEnd(true, null, true) : capEnd(false, 'Too slow · it got away');
-  if (CAP.step === 3) { const [hx, hy] = IMGXY(HEAD[0], HEAD[1]), sp = 1 + CAP.hits * .35, W = innerWidth, H = innerHeight; const m = $('hMark'); m.style.left = hx + 'px'; m.style.top = Math.max(hy, 110) + 'px';
+  if (CAP.step === 3) { const [hx, hy] = IMGXY(HEAD[0], HEAD[1]), sp = 1 + CAP.hits * .2, W = innerWidth, H = innerHeight; const m = $('hMark'); m.style.left = hx + 'px'; m.style.top = Math.max(hy, 110) + 'px';
     bull.style.left = hx + Math.sin(p * 1.7 * sp) * W * .16 + Math.sin(p * 3.9 * sp) * W * .03 + 'px'; bull.style.top = Math.max(hy, 110) + Math.sin(p * 2.3 * sp + 1) * H * .13 + 'px'; }
 }
+function vehVis(on) { [truckSprite, truck.shadow, boatObj, boatObj.shadow, boatObj.lamp, ...boatObj.tails, ...tGlows, FX.beam].forEach(o => { if (o) o.visible = on; }); }
 function rifleCamera(now) { const r = CAP.rifle, t = now * .001, steady = r.freeze ? 0 : r.hold ? .4 : 1; r.kick *= Math.pow(.02, 1 / 60);
   const sx = (Math.sin(t * .9) * .42 + Math.sin(t * 2.3) * .14) * steady, sy = (Math.sin(t * 1.3) * .26 + Math.cos(t * 2.9) * .09) * steady + r.kick * .9;
   const aimBase = _w.copy(r.base).setY(HS * .76); const look = aimBase.clone().addScaledVector(r.R, r.ax + sx); look.y += r.ay + sy;
@@ -591,7 +609,7 @@ const _w = new THREE.Vector3();
   $('bFire').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fire(); }); })();
 function capEnd(ok, why, half) {
   CAP.done = true; CAP.endT = ok ? 2 : 1.6; swipe.classList.add('hidden'); bull.classList.add('hidden'); $('pithN').classList.add('hidden'); $('hMark').classList.add('hidden'); $('scope').classList.add('hidden'); $('bFire').classList.add('hidden'); showX(false); fp.classList.add('hidden'); camera.fov = 62; camera.updateProjectionMatrix(); if (CAP.rifle && CAP.rifle.spr) scene.remove(CAP.rifle.spr); capImg.style.display = ''; const tg = CAP.target, sys = tg.kind === 'sys';
-  if (ok) { const speed = sys ? Math.round(tg.a.rem * 2) : 0, clean = CAP.misses === 0 ? 25 : 0, pts = Math.round((100 + Math.round(CAP.len * 10) + speed + clean) * (half ? .5 : 1)); G.score += pts; G.caught++; if (sys) tg.a.sy.caps++; else G.looseCaught++;
+  if (ok) { const speed = sys ? Math.round(tg.a.rem * 2) : 0, clean = CAP.misses === 0 ? 25 : 0, pts = Math.round((100 + speed + clean) * (half ? .5 : 1)); G.score += pts; G.caught++; if (sys) tg.a.sy.caps++; else G.looseCaught++;
     capImg.src = veh === boat ? 'img/py-bagged-boat.webp?v=13' : 'img/py-bagged.webp?v=13'; capImg.style.transform = 'translate(-50%,-50%)'; $('capStep').innerHTML = 'Python bagged!'; $('capRes').innerHTML = `+${pts} points<small>${CAP.len} ft Burmese python${sys ? ' · speed bonus ' + speed : ' · loose python'}${clean ? ' · clean capture +25' : ''}${half ? ' · half points (pith ran out of time)' : ''}</small>`; sfx.good(); }
   else { if (sys) tg.a.sy.lostN++; G.lost++; $('capStep').innerHTML = why; $('capRes').innerHTML = '<small>No points this time</small>'; sfx.bad(); }
 }
@@ -708,8 +726,8 @@ function loop(now) {
   if (state === 'liftoff') { updateLiftoff(dt); updateTruckSprite(); updateBoat(dt); updateSystems(now); updateLights(); updateFX(dt, now); render(); return; }
   if (G.msgT > 0) { G.msgT -= dt; if (G.msgT <= 0) $('msg').style.opacity = 0; }
   if (state === 'race') updateRace(dt); if (state === 'capture') updateCapture(dt);
-  if (state === 'capture' && CAP && CAP.cam) { updateTruckSprite(); updateBoat(dt); updateSystems(now); updateLights(); if (CAP.rifle && CAP.step <= 2) rifleCamera(now); else captureCamera(now); } else { updateCamera(dt, false); updateTruckSprite(); updateBoat(dt); updateSystems(now); updateLights(); }
-  updateFX(dt, now);
+  if (state === 'capture' && CAP && CAP.cam) { updateTruckSprite(); updateBoat(dt); updateSystems(now); updateLights(); if (CAP.rifle && CAP.step <= 2) { rifleCamera(now); vehVis(false); } else captureCamera(now); } else { updateCamera(dt, false); updateTruckSprite(); updateBoat(dt); updateSystems(now); updateLights(); }
+  updateFX(dt, now); updateItems(dt, now);
   if (AU.engG) { AU.engG.gain.value = state === 'race' ? .035 + Math.abs(veh.v) / 40 * .05 : .015; AU.eng.frequency.value = (veh === boat ? 70 : 38) + Math.abs(veh.v) * 2.6 + (input.gear === 'D' ? 10 : 0); }
   render(); if (state === 'race' || state === 'capture' || state === 'paused') drawHUD(dt);
 }
@@ -724,7 +742,7 @@ function load() {
   const ti = new Image(); ti.onload = ti.onerror = tick; ti.src = 'img/title-wide.jpg';
 }
 function ready() {
-  buildWorld(); buildVehicles(); buildRain(); buildFX(); buildBillboards(); setTitleBg(); resize();
+  buildWorld(); buildVehicles(); buildRain(); buildFX(); buildBillboards(); buildItems(); setTitleBg(); resize();
   truck.x = 300; truck.z = roadZ(300); veh = truck; updateCamera(0, true); show('load', false); show('title'); state = 'title'; requestAnimationFrame(loop);
 }
 addEventListener('resize', () => { if (state === 'pick' || state === 'relocmap') drawMap(); });
