@@ -360,9 +360,9 @@ function buildVehicles() {
   boatObj.lamp = glow(0xfff4d8, 1.6); boatObj.tails = [glow(0xff2a2a, .9), glow(0xff2a2a, .9)];
 }
 function rampPos(i) { const x = RAMPS[i]; return { tx: x, tz: roadZ(x) + 2.5, bx: x, bz: roadZ(x) + 18 }; }
-const WHEELF = {}, WHEELSPEC = { 'side-driver': { disks: [[155, 350], [627, 350]], r: 50, n: 6 }, 'side-passenger': { disks: [[138, 350], [613, 350]], r: 50, n: 6 }, rear: { bands: [[15, 55], [320, 365]], y0: 335, y1: 418, n: 4 } };
+const WHEELF = {}, WHEELSPEC = { 'side-driver': { disks: [[155, 350], [627, 350]], r: 50, n: 6 }, 'side-passenger': { disks: [[138, 350], [613, 350]], r: 50, n: 6 }, rear: { bands: [[15, 55], [322, 365]], y0: 350, y1: 418, n: 4 } };
 const WHEELSPEC_LEGACY = { 'side-driver': { disks: [[170, 328], [653, 328]], r: 80, n: 6 }, 'side-passenger': { disks: [[141, 330], [617, 330]], r: 80, n: 6 }, rear: { bands: [[2, 58], [334, 390]], y0: 296, y1: 418, n: 4 } };
-function wheelFrames(view) { const ck = view + paintKey('truck') + truckAcc().join(','); if (WHEELF[ck] !== undefined) return WHEELF[ck]; const sp = (GARAGE ? WHEELSPEC : WHEELSPEC_LEGACY)[view], img = vehImg('truck', view); if (!sp || !img || !img.complete || !img.width) return null; const out = [];
+function wheelFrames(view) { const ck = view + paintKey('truck') + truckAcc().join(','); if (WHEELF[ck] !== undefined) return WHEELF[ck]; const sp = (GARAGE ? WHEELSPEC : WHEELSPEC_LEGACY)[view], img = vehImg('truck', view); if (!sp || !img || img.complete === false || !img.width) return null; const out = [];
   for (let f = 0; f < sp.n; f++) { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
     if (sp.disks) sp.disks.forEach(([cx, cy]) => { g.save(); g.beginPath(); g.arc(cx, cy, sp.r, 0, 7); g.clip(); g.clearRect(cx - sp.r, cy - sp.r, sp.r * 2, sp.r * 2); g.translate(cx, cy); g.rotate(f * Math.PI * 2 / 36); g.drawImage(img, -cx, -cy); g.restore(); });
     else sp.bands.forEach(([x0, x1]) => { const h = sp.y1 - sp.y0, sh = Math.round(f * 24 / sp.n); if (!sh) return; const band = document.createElement('canvas'); band.width = x1 - x0; band.height = h; band.getContext('2d').drawImage(img, x0, sp.y0, x1 - x0, h, 0, 0, x1 - x0, h); g.clearRect(x0, sp.y0, x1 - x0, h); g.drawImage(band, 0, 0, x1 - x0, h - sh, x0, sp.y0 + sh, x1 - x0, h - sh); g.drawImage(band, 0, h - sh, x1 - x0, sh, x0, sp.y0, x1 - x0, sh); });
@@ -688,10 +688,10 @@ function nearestRoadPoint(x, z) { const cx = clamp(x, 20, W - 20), rz = roadZ(cx
 function nearestLandPoint(x, z) { if (truckOK(x, z)) return { x, z }; for (let r = 6; r < 600; r += 6) for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (truckOK(px, pz)) return { x: px, z: pz, far: r > 40 }; } const p = nearestRoadPoint(x, z); p.far = true; return p; }
 function nearestBoatPoint(x, z, h) { for (let r = 10; r < 200; r += 6) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (boatOK(px, pz)) return { x: px, z: pz }; } return { x, z: z + 18 }; }
 let switchCool = 0;
-function doSwitch() { if (LOC.boatOnly) { flashMsg('Remote area · airboat only', 1.4, '#9fc6ff'); return; }
+function doSwitch() { if (LOC.boatOnly) { void ('Remote area · airboat only', 1.4, '#9fc6ff'); return; }
   if (state !== 'race' || switchCool > 0) return; switchCool = 1.2; setGear('D');
-  if (veh === truck) { boat.x = truck.x; boat.z = truck.z; boat.h = truck.h; boat.v = 0; truck.v = 0; veh = boat; flashMsg('Airboat · go anywhere in the marsh', 1.6, '#9fc6ff'); }
-  else { const p = nearestLandPoint(boat.x, boat.z); truck.x = p.x; truck.z = p.z; truck.h = boat.h; if (p.far) flashMsg('Nearest dry land for the truck', 1.4); truck.v = 0; boat.v = 0; veh = truck; if (!p.far) flashMsg('Truck · fastest on the dirt roads, stays out of the water', 1.6); }
+  if (veh === truck) { boat.x = truck.x; boat.z = truck.z; boat.h = truck.h; boat.v = 0; truck.v = 0; veh = boat; void ('Airboat · go anywhere in the marsh', 1.6, '#9fc6ff'); }
+  else { const p = nearestLandPoint(boat.x, boat.z); truck.x = p.x; truck.z = p.z; truck.h = boat.h; if (p.far) void ('Nearest dry land for the truck', 1.4); truck.v = 0; boat.v = 0; veh = truck; if (!p.far) void ('Truck · fastest on the dirt roads, stays out of the water', 1.6); }
   window.__steerMode && __steerMode(); updateCamera(0, true); sfx.tick();
 }
 $('bSwitch').onclick = doSwitch;
@@ -711,11 +711,11 @@ function updateRace(dt) {
   G.t += dt; const t = G.t, st = G.storm, storming = st && t >= st.t0 && t < st.t0 + st.dur;
   if (G.penaltyT > 0) G.penaltyT -= dt; const grip = storming ? .8 : 1;
   if (veh === truck) { const paved = onRoad(truck.x, truck.z) || onLevee(truck.x, truck.z) || onStation(truck.x, truck.z), wet = !paved && nearWater(truck.x, truck.z, 14), tmax = paved ? (storming ? 43 : VMAX_ROAD) : wet ? (has('tires') ? VMAX_ROAD * .95 : 36) : (storming ? 41 : has('lift') ? VMAX_ROAD : 45.5);
-    if (wet && !paved && Math.abs(truck.v) > 6 && (!G.wetT || t - G.wetT > 4)) { G.wetT = t; flashMsg('Soft wet ground · the truck bogs down here', 1.4, '#9fc6ff'); }
+    if (wet && !paved && Math.abs(truck.v) > 6 && (!G.wetT || t - G.wetT > 4)) { G.wetT = t; void ('Soft wet ground · the truck bogs down here', 1.4, '#9fc6ff'); }
     const { nx, nz } = drive(truck, dt, tmax, paved ? grip : grip * .85, 1.9); truck.wph = ((truck.wph || 0) + Math.sign(truck.v) * Math.min(Math.abs(truck.v) * 1.2, 26) * dt + 60) % 60; truck.brakeLight = input.brake && Math.abs(truck.v) > .5;
-    if (hitObstacle(truck, nx, nz)) { } else if (truckOK(nx, nz) || (has('snorkel') && snorkelOK(nx, nz))) { truck.x = nx; truck.z = nz; } else { turnAround(truck); if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Water ahead · the truck gets stuck · switch to the airboat', 1.6, '#9fc6ff'); } } }
+    if (hitObstacle(truck, nx, nz)) { } else if (truckOK(nx, nz) || (has('snorkel') && snorkelOK(nx, nz))) { truck.x = nx; truck.z = nz; } else { turnAround(truck); if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; void ('Water ahead · the truck gets stuck · switch to the airboat', 1.6, '#9fc6ff'); } } }
   else { const water = isWater(boat.x, boat.z) || inCanal(boat.x, boat.z); const hard = onRoad(boat.x, boat.z) || onLevee(boat.x, boat.z) || onStation(boat.x, boat.z); const { nx, nz } = drive(boat, dt, VMAX_BOAT_WATER, grip * .9, 1.6);
-    if (hitObstacle(boat, nx, nz)) { } else if (boatOK(nx, nz)) { boat.x = nx; boat.z = nz; } else { turnAround(boat); if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; flashMsg('Edge of Assigned Territory', 1.3, '#9fc6ff'); } } }
+    if (hitObstacle(boat, nx, nz)) { } else if (boatOK(nx, nz)) { boat.x = nx; boat.z = nz; } else { turnAround(boat); if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; void ('Edge of Assigned Territory', 1.3, '#9fc6ff'); } } }
   if (switchCool > 0) switchCool -= dt; $('bSwitch').classList.toggle('hidden', !!LOC.boatOnly);
   // alerts
   if (t - G.lastAlertT > 14) for (const sy of G.systems) { if (G.alerts.some(a => a.sy === sy)) continue; if (G.R() < sysRate(sy, t) * dt) { newAlert(sy); break; } }
@@ -736,7 +736,7 @@ function updateRace(dt) {
     if (p.life <= 0 || p.life2 <= 0) { scene.remove(p.mesh); G.loose = null; if (p.seen) flashMsg('It slithered into the sawgrass', 1.3, '#ffcf8a'); } }
   // wildlife and cars
   G.nextWild -= dt; if (G.nextWild <= 0) { const fx = Math.sin(veh.h), fz = Math.cos(veh.h), x = veh.x + fx * (130 + G.R() * 80), z = veh.z + fz * (130 + G.R() * 80); if (veh === truck && x > 40 && x < W - 40) { if (truckOK(x, z)) spawnWild(x, z, false); } else if (veh === boat && boatOK(x, z)) spawnWild(x, z, true); G.nextWild = 30; }
-  for (const w of G.wild) { w.x += w.dx * dt; w.z += w.dz * dt; if (!w.warned && Math.hypot(veh.x - w.x, veh.z - w.z) < 150) { w.warned = true; flashMsg((WILD_ICON[w.kind] || '') + ' ' + w.name[0].toUpperCase() + w.name.slice(1) + ' ahead!', 1.3, '#ffcf8a'); } w.spr.position.set(w.x, w.water ? .05 : 0, w.z); w.t -= dt;
+  for (const w of G.wild) { w.x += w.dx * dt; w.z += w.dz * dt; if (!w.warned && Math.hypot(veh.x - w.x, veh.z - w.z) < 150) { w.warned = true; void ((WILD_ICON[w.kind] || '') + ' ' + w.name[0].toUpperCase() + w.name.slice(1) + ' ahead!', 1.3, '#ffcf8a'); } w.spr.position.set(w.x, w.water ? .05 : 0, w.z); w.t -= dt;
     if (BIGWILD.includes(w.kind) && Math.hypot(veh.x - w.x, veh.z - w.z) < w.r && Math.abs(veh.v) > 4) { hitPenalty(0, w.name); w.dead = true; } if (w.t <= 0) w.dead = true; }
   G.wild = G.wild.filter(w => { if (w.dead) scene.remove(w.spr); return !w.dead; });
   if (false) { const dir = Math.sin(truck.h) >= 0 ? 1 : -1, x = truck.x + dir * (420 + G.R() * 150); if (x > 30 && x < W - 30) spawnCar(x, -dir); G.nextCar = 20 + G.R() * 24; }
@@ -780,7 +780,7 @@ function updateStorm(dt, on) {
   if (AU.rainG) AU.rainG.gain.value = stormLevel * .12;
   if (on && stormLevel > .5) { nextBolt -= dt; if (nextBolt <= 0) { nextBolt = 3 + Math.random() * 6; const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .25; hemi.intensity = 3; GRADE.uniforms.uFlash.value = .35; setTimeout(() => { fl.style.transition = 'opacity .5s'; fl.style.opacity = 0; hemi.intensity = .9; GRADE.uniforms.uFlash.value = 0; }, 110); setTimeout(sfx.thunder, 400 + Math.random() * 1500); } }
   if (G && on && !G.stormMsg) { G.stormMsg = 1; flashMsg('Storm rolling in · low spots are flooding', 2.4, '#9fc6ff'); }
-  if (G && !on && G.stormMsg === 1 && G.storm && G.t > G.storm.t0 + G.storm.dur) { G.stormMsg = 2; flashMsg('Storm passing · pythons come out to warm up', 2.4, '#ffcf8a'); }
+  if (G && !on && G.stormMsg === 1 && G.storm && G.t > G.storm.t0 + G.storm.dur) { G.stormMsg = 2; void ('Storm passing · pythons come out to warm up', 2.4, '#ffcf8a'); }
 }
 
 /* ============ capture ============ */
@@ -1101,4 +1101,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 139'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 140'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
