@@ -333,7 +333,7 @@ let G = null;
 const input = { l: 0, r: 0, axis: 0, brake: 0, go: 0, gear: 'D' };
 function newNight(seed) {
   const R = rng(seed); const noise = []; for (let i = 0; i < 5; i++) noise.push({ fx: .0008 + R() * .003, fz: .0008 + R() * .003, p: R() * 6, a: .1 + R() * .12 });
-  const storm = R() < .6 ? { t0: NIGHT * (.35 + R() * .25), dur: NIGHT * (.2 + R() * .08) } : null;
+  const storm = (R(), { t0: (R(), MODE === 'challenge' ? 1200 : 180), dur: NIGHT * (.2 + R() * .08) });
   return { drones: 0, seed, R, noise, storm, t: 0, systems: [], alerts: [], score: 0, caught: 0, looseCaught: 0, lost: 0, reloc: 2, relocs: [], loose: null, nextLoose: 22, wild: [], nextWild: 12, cars: [], nextCar: 20, frogs: [], penaltyT: 0, msgT: 0, lastAlertT: -10, firstForced: false };
 }
 function nightNoise(x, z) { let n = 1; for (const q of G.noise) n += q.a * Math.sin(x * q.fx + q.p) * Math.cos(z * q.fz - q.p); return n; }
@@ -688,7 +688,7 @@ function nearestRoadPoint(x, z) { const cx = clamp(x, 20, W - 20), rz = roadZ(cx
 function nearestLandPoint(x, z) { if (truckOK(x, z)) return { x, z }; for (let r = 6; r < 600; r += 6) for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (truckOK(px, pz)) return { x: px, z: pz, far: r > 40 }; } const p = nearestRoadPoint(x, z); p.far = true; return p; }
 function nearestBoatPoint(x, z, h) { for (let r = 10; r < 200; r += 6) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (boatOK(px, pz)) return { x: px, z: pz }; } return { x, z: z + 18 }; }
 let switchCool = 0;
-function doSwitch() { if (LOC.boatOnly) { void ('Remote area · airboat only', 1.4, '#9fc6ff'); return; }
+function doSwitch() { if (LOC.boatOnly) { flashMsg('Remote area · airboat only', 1.4, '#9fc6ff'); return; }
   if (state !== 'race' || switchCool > 0) return; switchCool = 1.2; setGear('D');
   if (veh === truck) { boat.x = truck.x; boat.z = truck.z; boat.h = truck.h; boat.v = 0; truck.v = 0; veh = boat; void ('Airboat · go anywhere in the marsh', 1.6, '#9fc6ff'); }
   else { const p = nearestLandPoint(boat.x, boat.z); truck.x = p.x; truck.z = p.z; truck.h = boat.h; if (p.far) void ('Nearest dry land for the truck', 1.4); truck.v = 0; boat.v = 0; veh = truck; if (!p.far) void ('Truck · fastest on the dirt roads, stays out of the water', 1.6); }
@@ -751,7 +751,7 @@ function updateRace(dt) {
 }
 function forceBestAlert() { const free = G.systems.filter(s => s.online && !s.flooded && !G.alerts.some(a => a.sy === s)); if (!free.length) return; let tot = 0; free.forEach(s => tot += trueA(s.x, s.z)); let r = G.R() * tot; for (const s of free) { r -= trueA(s.x, s.z); if (r <= 0) return newAlert(s); } newAlert(free[0]); }
 // Blocked by water or the map edge: slide along it instead of spinning the vehicle around. Only the true edge of the map turns you back.
-function blocked(v, nx, nz, ok) { if (v.x < 90 || v.x > W - 90 || v.z < 90 || v.z > H - 90) return turnAround(v); if (ok(nx, v.z)) { v.x = nx; v.v *= .97; } else if (ok(v.x, nz)) { v.z = nz; v.v *= .97; } else v.v = Math.abs(v.v) > 4 ? v.v * .5 : 0; }
+function blocked(v, nx, nz, ok) { const say = m => { if (!G.edgeT || G.t - G.edgeT > 4) { G.edgeT = G.t; flashMsg(m, 1.5, '#9fc6ff'); } }; if (v.x < 90 || v.x > W - 90 || v.z < 90 || v.z > H - 90) { say('Edge of Assigned Territory'); return turnAround(v); } if (v === truck) say('Water ahead · switch to the airboat'); if (ok(nx, v.z)) { v.x = nx; v.v *= .97; } else if (ok(v.x, nz)) { v.z = nz; v.v *= .97; } else v.v = Math.abs(v.v) > 4 ? v.v * .5 : 0; }
 function turnAround(v) { const edge = v.x < 90 || v.x > W - 90 || v.z < 90 || v.z > H - 90; let h = edge ? Math.atan2(W / 2 - v.x, H / 2 - v.z) : v.h + Math.PI; v.h = h; v.steer = 0; v.v = Math.min(Math.abs(v.v), 10) * .6; const ok = v === boat ? boatOK : truckOK; for (let k = 1; k <= 6; k++) { const x = v.x + Math.sin(h) * k * 3, z = v.z + Math.cos(h) * k * 3; if (ok(x, z)) { v.x = x; v.z = z; break; } } }
 function hitObstacle(v, nx, nz) { for (const o of OBST) { const dx = nx - o.x, dz = nz - o.z; if (Math.abs(dx) > o.r + 1.5 || Math.abs(dz) > o.r + 1.5) continue; const d = Math.hypot(dx, dz); if (d < o.r + 1.2) { const d0 = Math.hypot(v.x - o.x, v.z - o.z); if (d0 > d || d0 < .01) { if (Math.abs(v.v) > 4 && (!G.treeT || G.t - G.treeT > 1)) { G.treeT = G.t; hitPenalty(0, o.what); } else v.v = 0; const ux = (v.x - o.x) / (d0 || 1), uz = (v.z - o.z) / (d0 || 1); v.x = o.x + ux * (o.r + 2.4); v.z = o.z + uz * (o.r + 2.4); return true; } } } return false; }
 function hitPenalty(sec, what) { G.penaltyT = .6; veh.v = has('bullbar') && veh === truck ? veh.v * .5 : 0; setGear('D'); sfx.thud(); }
@@ -782,7 +782,7 @@ function updateStorm(dt, on) {
   if (AU.rainG) AU.rainG.gain.value = stormLevel * .12;
   if (on && stormLevel > .5) { nextBolt -= dt; if (nextBolt <= 0) { nextBolt = 3 + Math.random() * 6; const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .25; hemi.intensity = 3; GRADE.uniforms.uFlash.value = .35; setTimeout(() => { fl.style.transition = 'opacity .5s'; fl.style.opacity = 0; hemi.intensity = .9; GRADE.uniforms.uFlash.value = 0; }, 110); setTimeout(sfx.thunder, 400 + Math.random() * 1500); } }
   if (G && on && !G.stormMsg) { G.stormMsg = 1; flashMsg('Storm rolling in · low spots are flooding', 2.4, '#9fc6ff'); }
-  if (G && !on && G.stormMsg === 1 && G.storm && G.t > G.storm.t0 + G.storm.dur) { G.stormMsg = 2; void ('Storm passing · pythons come out to warm up', 2.4, '#ffcf8a'); }
+  if (G && !on && G.stormMsg === 1 && G.storm && G.t > G.storm.t0 + G.storm.dur) { G.stormMsg = 2; flashMsg('Storm passing · pythons come out to warm up', 2.4, '#ffcf8a'); }
 }
 
 /* ============ capture ============ */
@@ -1103,4 +1103,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 141'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 142'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
