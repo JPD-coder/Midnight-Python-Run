@@ -713,9 +713,9 @@ function updateRace(dt) {
   if (veh === truck) { const paved = onRoad(truck.x, truck.z) || onLevee(truck.x, truck.z) || onStation(truck.x, truck.z), wet = !paved && nearWater(truck.x, truck.z, 14), tmax = paved ? (storming ? 43 : VMAX_ROAD) : wet ? (has('tires') ? VMAX_ROAD * .95 : 36) : (storming ? 41 : has('lift') ? VMAX_ROAD : 45.5);
     if (wet && !paved && Math.abs(truck.v) > 6 && (!G.wetT || t - G.wetT > 4)) { G.wetT = t; void ('Soft wet ground · the truck bogs down here', 1.4, '#9fc6ff'); }
     const { nx, nz } = drive(truck, dt, tmax, paved ? grip : grip * .85, 1.9); truck.wph = ((truck.wph || 0) + Math.sign(truck.v) * Math.min(Math.abs(truck.v) * 1.2, 26) * dt + 60) % 60; truck.brakeLight = input.brake && Math.abs(truck.v) > .5;
-    if (hitObstacle(truck, nx, nz)) { } else if (truckOK(nx, nz) || (has('snorkel') && snorkelOK(nx, nz))) { truck.x = nx; truck.z = nz; } else { turnAround(truck); if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; void ('Water ahead · the truck gets stuck · switch to the airboat', 1.6, '#9fc6ff'); } } }
+    if (hitObstacle(truck, nx, nz)) { } else if (truckOK(nx, nz) || (has('snorkel') && snorkelOK(nx, nz))) { truck.x = nx; truck.z = nz; } else blocked(truck, nx, nz, (x, z) => truckOK(x, z) || (has('snorkel') && snorkelOK(x, z))); }
   else { const water = isWater(boat.x, boat.z) || inCanal(boat.x, boat.z); const hard = onRoad(boat.x, boat.z) || onLevee(boat.x, boat.z) || onStation(boat.x, boat.z); const { nx, nz } = drive(boat, dt, VMAX_BOAT_WATER, grip * .9, 1.6);
-    if (hitObstacle(boat, nx, nz)) { } else if (boatOK(nx, nz)) { boat.x = nx; boat.z = nz; } else { turnAround(boat); if (!G.edgeT || t - G.edgeT > 2.5) { G.edgeT = t; void ('Edge of Assigned Territory', 1.3, '#9fc6ff'); } } }
+    if (hitObstacle(boat, nx, nz)) { } else if (boatOK(nx, nz)) { boat.x = nx; boat.z = nz; } else blocked(boat, nx, nz, boatOK); }
   if (switchCool > 0) switchCool -= dt; $('bSwitch').classList.toggle('hidden', !!LOC.boatOnly);
   // alerts
   if (t - G.lastAlertT > 14) for (const sy of G.systems) { if (G.alerts.some(a => a.sy === sy)) continue; if (G.R() < sysRate(sy, t) * dt) { newAlert(sy); break; } }
@@ -750,6 +750,8 @@ function updateRace(dt) {
   updateRelocs(dt); updateStorm(dt, storming); if (t >= NIGHT) endNight();
 }
 function forceBestAlert() { const free = G.systems.filter(s => s.online && !s.flooded && !G.alerts.some(a => a.sy === s)); if (!free.length) return; let tot = 0; free.forEach(s => tot += trueA(s.x, s.z)); let r = G.R() * tot; for (const s of free) { r -= trueA(s.x, s.z); if (r <= 0) return newAlert(s); } newAlert(free[0]); }
+// Blocked by water or the map edge: slide along it instead of spinning the vehicle around. Only the true edge of the map turns you back.
+function blocked(v, nx, nz, ok) { if (v.x < 90 || v.x > W - 90 || v.z < 90 || v.z > H - 90) return turnAround(v); if (ok(nx, v.z)) { v.x = nx; v.v *= .97; } else if (ok(v.x, nz)) { v.z = nz; v.v *= .97; } else v.v = Math.abs(v.v) > 4 ? v.v * .5 : 0; }
 function turnAround(v) { const edge = v.x < 90 || v.x > W - 90 || v.z < 90 || v.z > H - 90; let h = edge ? Math.atan2(W / 2 - v.x, H / 2 - v.z) : v.h + Math.PI; v.h = h; v.steer = 0; v.v = Math.min(Math.abs(v.v), 10) * .6; const ok = v === boat ? boatOK : truckOK; for (let k = 1; k <= 6; k++) { const x = v.x + Math.sin(h) * k * 3, z = v.z + Math.cos(h) * k * 3; if (ok(x, z)) { v.x = x; v.z = z; break; } } }
 function hitObstacle(v, nx, nz) { for (const o of OBST) { const dx = nx - o.x, dz = nz - o.z; if (Math.abs(dx) > o.r + 1.5 || Math.abs(dz) > o.r + 1.5) continue; const d = Math.hypot(dx, dz); if (d < o.r + 1.2) { const d0 = Math.hypot(v.x - o.x, v.z - o.z); if (d0 > d || d0 < .01) { if (Math.abs(v.v) > 4 && (!G.treeT || G.t - G.treeT > 1)) { G.treeT = G.t; hitPenalty(0, o.what); } else v.v = 0; const ux = (v.x - o.x) / (d0 || 1), uz = (v.z - o.z) / (d0 || 1); v.x = o.x + ux * (o.r + 2.4); v.z = o.z + uz * (o.r + 2.4); return true; } } } return false; }
 function hitPenalty(sec, what) { G.penaltyT = .6; veh.v = has('bullbar') && veh === truck ? veh.v * .5 : 0; setGear('D'); sfx.thud(); }
@@ -1101,4 +1103,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 140'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 141'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
