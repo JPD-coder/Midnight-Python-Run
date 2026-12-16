@@ -159,6 +159,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 .fb-q{margin-top:12px}.fb-q>span{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.fb-o{display:flex;gap:8px;flex-wrap:wrap}.fb-o button{flex:1 1 0;min-width:64px;min-height:40px;border-radius:10px;border:1.5px solid #4a4254;background:#0c0a10;color:#ece8f0;font-weight:700;font-size:13px}.fb-o button.on{background:#f5a623;border-color:#f5a623;color:#1b0a00}
 .fb-note{color:#ff9b8f;font-size:13px;min-height:18px;margin:8px 0 0}.fb-thanks{text-align:center;padding:36px 10px}.fb-thanks b{display:block;font-size:28px;color:#f5a623}.fb-thanks span{color:#cfc9d6}
 #pause .fb-btn{margin-top:4px}</style>
+<style id="fire-left">html body #bFire{right:calc(max(8px,env(safe-area-inset-right)) + 9vw)!important;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 18vh)!important;width:min(108px,26vh)!important;height:min(108px,26vh)!important;font-size:21px!important;box-shadow:0 0 0 3px #fff,0 0 0 7px rgba(0,0,0,.6),0 8px 22px rgba(0,0,0,.75)!important}</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -210,7 +211,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
     <li><b>Two modes.</b> <b>Practice</b> is an 8-minute night with no leaderboard. The <b>1-Hour Challenge</b> is the real game: everyone gets the same night each day, and your best score goes on the online leaderboard under your handle. You sign up once (name, email, phone, ZIP, handle); only the handle is shown.</li>
     <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your Smart Decoy Bunny python removal systems (Smart Decoy Bunny traps).</li>
     <li><b>Watch the lights.</b> Blue: waiting. Red: something is near the trap. Flashing green: the AI camera has confirmed a python, and a green Rewyld bunny signal lights up the sky above it. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
-    <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. The airboat never slows down over grass or debris (up to 114 mph). Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
+    <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. The airboat never slows down over grass or debris (up to 100 mph). Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
     <li><b>Build your ride.</b> Before each night, pick your python hunter, paint your truck and airboat with the color wheel and pick 1 starting upgrade: engine, nitro, mud tires, lift kit, LED light bar, snorkel, big prop or sport steering. Black Rewyld bunny cubes in the field unlock another upgrade each, on the spot. They sit in the same places for every player.</li>
     <li><b>Capture.</b> When you reach a python, choose <b>Shoot</b> (rifle head shot from 24 meters, through a full-screen scope) or <b>Grab</b> (by hand, +25 points, but the target moves faster). Either way, tap the button when the target is centered on its head. Two missed shots or two bites and the python escapes. Then pith it once the same way within 10 seconds. If the pith clock runs out you still bag it, but for half points.</li>
     <li><b>Loose pythons</b> appear on land and in the water between alerts. Stop on one to catch it.</li>
@@ -228,7 +229,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
     <li><b>Capture Drone 🛸:</b> whenever a system has a confirmed python, tap Drone to send a capture drone to the furthest one. It flies out, bags the python and flies back for maximum points (270). You get 2 per game.</li>
     <li><b>Fix 🔧:</b> when a system breaks down, a popup asks “Smart Decoy System Down. Deploy a new one?” Tap Yes and a drone flies from Rewyld Home Base with a replacement. If you tap No, you can still tap Fix anytime while a system is down. You get 2 in Practice and 4 in the 1-Hour Challenge.</li>
   </ol>
-  <p style="color:var(--dim);margin:0 0 14px"><b style="color:var(--ink)">Controls:</b> hold the green GO in the middle of the joystick to drive; the longer you hold it, the faster you go (up to 114 mph). Push it left or right to steer, and pull it down to reverse. Let go and the vehicle brakes on its own. When you reach a flashing green system, the vehicle stops for you. Tap a Rewyld billboard to visit rewyld.ai, or an Advertise Here billboard to email about advertising. Keyboard: up arrow GO, down arrow reverse, Space brake, left/right steer, E switch vehicles, P pause.</p>
+  <p style="color:var(--dim);margin:0 0 14px"><b style="color:var(--ink)">Controls:</b> hold the green GO in the middle of the joystick to drive; the longer you hold it, the faster you go (up to 100 mph). Push it left or right to steer, and pull it down to reverse. Let go and the vehicle brakes on its own. When you reach a flashing green system, the vehicle stops for you. Tap a Rewyld billboard to visit rewyld.ai, or an Advertise Here billboard to email about advertising. Keyboard: up arrow GO, down arrow reverse, Space brake, left/right steer, E switch vehicles, P pause.</p>
   <button id="bHowClose" class="btn-or">Got it</button>
 </div></div>
 
@@ -515,6 +516,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=145g"></script>
+<script type="module" src="game.js?v=146g"></script>
 </body>
 </html>
