@@ -979,7 +979,7 @@ async function liveRank(el) { await LB.ready; let rows = null, online = false; t
   el.innerHTML = `<p class="lg-rank">Right now you are <b>#${rank}</b> of ${all.length}${mine && mine.score > G.score ? ' · your best posted score is ' + mine.score : ''}</p><table class="lb"><thead><tr><th>#</th><th>Handle</th><th>Pythons</th><th>Score</th></tr></thead><tbody>${all.slice(0, 20).map((r, i) => `<tr class="${r.now ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.handle || 'Player')}${r.now ? ' (this game)' : ''}</td><td>${+r.caught || 0}</td><td><b>${+r.score || 0}</b></td></tr>`).join('')}</tbody></table><p class="lg-note">${online ? 'Online leaderboard · your score posts when the game ends' : 'Saved on this device (the online leaderboard isn’t available here)'}</p>`; }
 $('bLog').onclick = openLog; $('bLogClose').onclick = closeLog;
 /* ============ play tracker and feedback (stored on Railway; only the live GitHub game reports) ============ */
-const BUILD = '146', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
+const BUILD = '147', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
 const PID = (() => { try { let v = localStorage.getItem('mpr-pid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('mpr-pid', v); } return v; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 12); } })();
 function track(ev, extra) { if (!RELAY) return; try { fetch(RELAY + '/hit', { method: 'POST', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ id: PID, ev, mode: MODE, loc: LOC.name, hunter: GAR.hunter, build: BUILD }, extra || {})) }).catch(() => { }); } catch (e) { } }
 const FBQ = [['rating', 'Overall, how would you rate the game?', ['1', '2', '3', '4', '5']], ['driving', 'Driving and steering', ['Too loose', 'Just right', 'Too stiff']], ['speed', 'Vehicle speed', ['Too slow', 'Just right', 'Too fast']], ['capture', 'Capturing pythons', ['Too easy', 'Just right', 'Too hard']], ['clear', 'Was it clear what to do?', ['Yes', 'Mostly', 'No']], ['again', 'Would you play again?', ['Yes', 'Maybe', 'No']]];
@@ -1039,8 +1039,8 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 function captureCamera(now) { const c = CAP.cam, t = now * .001; camera.position.set(c.p.x + Math.sin(t * 1.3) * .05, c.p.y + Math.sin(t * 1.9) * .04, c.p.z + Math.cos(t * 1.1) * .05); camera.lookAt(c.l);
   head.position.copy(camera.position); head.target.position.copy(c.l); if (CAP.sy) { CAP.sy.beam.visible = false; CAP.sy.lab.visible = false; CAP.sy.led.visible = true; CAP.sy.led.material.color.setHex(0x3ddc84); } }
 function updateCamera(dt, snap) { if (camera.near !== .1) { camera.near = .1; camera.updateProjectionMatrix(); }
-  const fx = Math.sin(veh.h), fz = Math.cos(veh.h), isT = veh === truck, back = isT ? 16.5 : 18, hgt = isT ? 13.2 : 12.2;
-  const tp = new THREE.Vector3(veh.x - fx * back, hgt, veh.z - fz * back), tl = new THREE.Vector3(veh.x + fx * 16, isT ? 2.6 : 1.8, veh.z + fz * 16);
+  const fx = Math.sin(veh.h), fz = Math.cos(veh.h), isT = veh === truck, back = isT ? 17.5 : 19, hgt = isT ? 15.2 : 14;
+  const tp = new THREE.Vector3(veh.x - fx * back, hgt, veh.z - fz * back), tl = new THREE.Vector3(veh.x + fx * 18, isT ? 2.4 : 1.6, veh.z + fz * 18);
   if (snap) { camPos.copy(tp); camLook.copy(tl); } else { camPos.lerp(tp, clamp(dt * 10, 0, 1)); camLook.lerp(tl, clamp(dt * 14, 0, 1)); } camera.position.copy(camPos); camera.lookAt(camLook);
 }
 function updateLights() {
@@ -1120,4 +1120,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 146'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 147'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
