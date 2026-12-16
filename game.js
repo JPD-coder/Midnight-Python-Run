@@ -581,7 +581,10 @@ function drawMap() {
   { const sx = M.X(360), sy = M.Y(roadZ(360) - 45), r = 15; g.fillStyle = '#fff'; g.strokeStyle = '#e8741e'; g.lineWidth = 3; g.beginPath(); g.arc(sx, sy, r, 0, 7); g.fill(); g.stroke(); try { g.save(); g.beginPath(); g.arc(sx, sy, r - 1.5, 0, 7); g.clip(); g.drawImage(TEX['mascot'].image, sx - r, sy - r, r * 2, r * 2); g.restore(); } catch (e) { } }
   g.font = '800 11px Inter'; tag('Rewyld Home Base', M.X(360) - 24, M.Y(roadZ(360) - 45) - 26, '#f5a623'); { let wx = 2500, wz = 2700; if (!isWater(wx, wz)) { wx = -1; for (let z = H - 300; z > 300 && wx < 0; z -= 100) for (let x = 600; x < W - 600; x += 100) if (isWater(x, z) && isWater(x + 150, z) && isWater(x - 150, z)) { wx = x; wz = z; break; } } if (wx > 0 && !(LOC.id >= 6)) tag('Open water · airboat only', M.X(wx), M.Y(wz), '#9fc6ff'); } 
   
-  { const L = $('mapLegend'); L.style.left = (M.ox + M.mw / 2) + 'px'; L.style.top = (M.oy + M.mh + 5) + 'px'; }
+  { const L = $('mapLegend'); L.style.left = (M.ox + M.mw / 2) + 'px'; L.style.top = (M.oy + M.mh + 5) + 'px';
+    const pb = $('bPredict'), ph = 50, below = M.oy + M.mh + 5 + L.offsetHeight + 12; pb.classList.toggle('hidden', MAP.mode !== 'pick' || state === 'deploying');
+    if (below + ph + 8 <= mapc.clientHeight) { const pw = Math.min(440, mapc.clientWidth - 32); pb.style.width = pw + 'px'; pb.style.left = (mapc.clientWidth - pw) / 2 + 'px'; pb.style.top = below + 'px'; }
+    else { const mc = document.querySelector('#map .mcard').getBoundingClientRect(), pw = Math.max(170, Math.min(mc.width, M.ox - 20)); pb.style.width = pw + 'px'; pb.style.left = Math.max(10, mc.left) + 'px'; pb.style.top = Math.max(mc.bottom + 10, M.oy + M.mh - ph - 6) + 'px'; } }
   { const band = M.ox, side = band >= 150, mc = document.querySelector('#map .mcard'), mb = document.querySelector('#map .mbtns'), lg = $('mapLegend'); document.getElementById('map').classList.toggle('bands', side);
     if (side) { const bw = Math.min(band - 16, 360) + 'px'; mc.style.width = bw; mb.style.width = bw; } else { mc.style.width = mb.style.width = ''; } }
   const list = MAP.mode === 'pick' ? MAP.spots : G.systems;
@@ -676,20 +679,27 @@ function finishDeploy() {
   // opening python on the road ahead
   if (LOC.boatOnly) { const p = nearestBoatPoint(340, roadZ(340) - 45); boat.x = p.x; boat.z = p.z; boat.h = Math.PI / 2; veh = boat; truck.x = -9999; truck.z = -9999; let q = null; for (let k = 0; k < 80 && !q; k++) { const x = boat.x + 60 + k * 6, z = boat.z + (k % 7 - 3) * 8; if (isWater(x, z)) q = { x, z }; } q && spawnLoose(q.x, q.z, true); }
   else spawnLoose(420, roadZ(420) + 1, true);
-  show('hud'); $('hudBtns').classList.remove('hidden'); $('speed').classList.remove('hidden'); $('touch').style.display = 'flex'; window.__steerMode && __steerMode(); setGear('D');
-  updateCamera(0, true); state = 'race'; track('start'); layNests(); apeInit(); seedGators(); seedFlamingos();  resize();
+  $('speed').classList.remove('hidden'); window.__steerMode && __steerMode(); startLiftoff(); resize();
 }
 let LIFT = null;
+const LIFT_T = 5;
 function startLiftoff() {
-  const sx = 340, sz = roadZ(340) - 45; LIFT = { t: 0, skip: false, drones: G.systems.map((sy, i) => { const d = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['drone-carrying-side'], color: 0xd0ccd8, fog: false, transparent: true })); d.scale.set(4.6, 4.2, 1); const ox = (i % 4 - 1.5) * 5, oz = ((i / 4 | 0) - 1) * 5; d.position.set(sx + ox, 2.5, sz + oz); scene.add(d); return { spr: d, sy, x0: sx + ox, z0: sz + oz, delay: i * .12 }; }) };
-  state = 'liftoff'; show('hud', false); $('msg').style.opacity = 0;
+  const sx = 340, sz = roadZ(340) - 45; LIFT = { t: 0, skip: false, sx, sz, a0: Math.atan2(G.systems.reduce((a, s) => a + s.x - sx, 0), G.systems.reduce((a, s) => a + s.z - sz, 0)), drones: G.systems.map((sy, i) => { const d = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX['drone-carrying-side'], color: 0xd8d4e0, fog: false, transparent: true })); d.scale.set(4.6, 4.2, 1); const ox = (i % 5 - 2) * 4.2, oz = ((i / 5 | 0) - .5) * 5; d.position.set(sx + ox, 1.5, sz + oz); scene.add(d); const lamp = glow(i % 2 ? 0x3ddc84 : 0xff4040, 1.4); scene.add(lamp); return { spr: d, lamp, sy, x0: sx + ox, z0: sz + oz, delay: i * .16, ph: i * 1.7 }; }) };
+  state = 'liftoff'; show('hud', false); $('msg').style.opacity = 0; $('touch').style.display = 'none'; $('hudBtns').classList.add('hidden'); $('liftUI').classList.remove('hidden'); $('liftBar').style.width = '0%';
+  try { tone(140, 1.6, 'sawtooth', .035); tone(210, 1.4, 'sawtooth', .03, .5); tone(320, 1.2, 'triangle', .04, 1.2); } catch (e) {}
 }
 function updateLiftoff(dt) {
-  LIFT.t += dt * (LIFT.skip ? 5 : 1); const t = LIFT.t, sx = 340, sz = roadZ(340) - 45;
-  camera.position.set(sx - 38, 9 + t * 3.5, sz - 34); camera.lookAt(sx, 6 + t * 5, sz);
-  for (const d of LIFT.drones) { const k = Math.max(0, t - d.delay); const up = Math.min(k, 1.6) * 14; const out = Math.max(0, k - 1.6); const dx = d.sy.x - d.x0, dz = d.sy.z - d.z0, L = Math.hypot(dx, dz) || 1;
-    d.spr.position.set(d.x0 + dx / L * out * 45, 2.5 + up + out * 6, d.z0 + dz / L * out * 45); d.spr.material.opacity = clamp(1 - (out - 1.2) / 1.2, 0, 1); }
-  if (t > 4.2) { LIFT.drones.forEach(d => scene.remove(d.spr)); LIFT = null; show('hud'); $('touch').style.display = 'flex'; $('hudBtns').classList.remove('hidden'); setGear('D'); updateCamera(0, true); state = 'race'; track('start'); layNests(); apeInit(); seedGators(); seedFlamingos(); resize(); }
+  LIFT.t += dt * (LIFT.skip ? 6 : 1); const t = LIFT.t, sx = LIFT.sx, sz = LIFT.sz, now = performance.now() * .001; let cx = 0, cy = 0, cz = 0;
+  for (const d of LIFT.drones) { const k = Math.max(0, t - d.delay), rise = Math.min(k / 1.3, 1), ease = rise * rise * (3 - 2 * rise), out = Math.max(0, k - 1.5), dx = d.sy.x - d.x0, dz = d.sy.z - d.z0, L = Math.hypot(dx, dz) || 1, go = out * out * 26 + out * 18, wob = Math.sin(now * 7 + d.ph) * .35 * (1 - Math.min(out, 1));
+    const x = d.x0 + dx / L * go + wob, y = 1.5 + ease * 15 + out * 9 + Math.sin(now * 5 + d.ph) * .3, z = d.z0 + dz / L * go; d.spr.position.set(x, y, z); d.spr.material.rotation = wob * .12; d.spr.material.opacity = clamp(1.6 - out / 1.6, 0, 1);
+    d.lamp.position.set(x, y - 1.6, z); d.lamp.visible = ((now * 4 + d.ph) % 1) < .5 && d.spr.material.opacity > .2; cx += x; cy += y; cz += z; }
+  const n = LIFT.drones.length; cx /= n; cy /= n; cz /= n;
+  // camera: low orbit around Home Base while they lift, then pull up behind the swarm as it heads out
+  const a = LIFT.a0 + Math.PI * .8 - Math.min(t, 2.4) * .55, r = 30 - Math.min(t, 2.4) * 2, k2 = clamp((t - 2.2) / 2.8, 0, 1), e2 = k2 * k2 * (3 - 2 * k2);
+  const p1x = sx + Math.sin(a) * r, p1z = sz + Math.cos(a) * r, p1y = 4 + Math.min(t, 2.4) * 4, bx = sx - Math.sin(LIFT.a0) * 40, bz = sz - Math.cos(LIFT.a0) * 40;
+  camera.position.set(lerp(p1x, bx, e2), lerp(p1y, 34, e2), lerp(p1z, bz, e2)); camera.lookAt(lerp(sx, cx, .5 + e2 * .5), lerp(8 + Math.min(t, 2) * 3, cy, e2 * .8), lerp(sz, cz, .5 + e2 * .5));
+  $('liftBar').style.width = clamp(t / LIFT_T * 100, 0, 100) + '%';
+  if (t > LIFT_T) { LIFT.drones.forEach(d => scene.remove(d.spr, d.lamp)); LIFT = null; $('liftUI').classList.add('hidden'); show('hud'); $('touch').style.display = 'flex'; $('hudBtns').classList.remove('hidden'); setGear('D'); updateCamera(0, true); state = 'race'; track('start'); layNests(); apeInit(); seedGators(); seedFlamingos(); resize(); }
 }
 canvas.addEventListener('pointerdown', () => { if (state === 'liftoff' && LIFT) LIFT.skip = true; });
 function flashMsg(t, dur = 1.8, color = '#fff') { $('msg').textContent = t; $('msg').style.color = color; $('msg').style.opacity = 1; if (G) G.msgT = dur; }
@@ -1088,7 +1098,7 @@ async function liveRank(el) { await LB.ready; let rows = null, online = false; t
   el.innerHTML = `<p class="lg-rank">Right now you are <b>#${rank}</b> of ${all.length}${mine && mine.score > G.score ? ' · your best posted score is ' + mine.score : ''}</p><table class="lb"><thead><tr><th>#</th><th>Handle</th><th>Pythons</th><th>Score</th></tr></thead><tbody>${all.slice(0, 20).map((r, i) => `<tr class="${r.now ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.handle || 'Player')}${r.now ? ' (this game)' : ''}</td><td>${+r.caught || 0}</td><td><b>${+r.score || 0}</b></td></tr>`).join('')}</tbody></table><p class="lg-note">${online ? 'Online leaderboard · your score posts when the game ends' : 'Saved on this device (the online leaderboard isn’t available here)'}</p>`; }
 $('bLog').onclick = openLog; $('bLogClose').onclick = closeLog;
 /* ============ play tracker and feedback (stored on Railway; only the live GitHub game reports) ============ */
-const BUILD = '175', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
+const BUILD = '176', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
 const PID = (() => { try { let v = localStorage.getItem('mpr-pid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('mpr-pid', v); } return v; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 12); } })();
 function track(ev, extra) { if (!RELAY) return; try { fetch(RELAY + '/hit', { method: 'POST', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ id: PID, ev, mode: MODE, loc: LOC.name, hunter: GAR.hunter, build: BUILD }, extra || {})) }).catch(() => { }); } catch (e) { } }
 const FBQ = [['rating', 'Overall, how would you rate the game?', ['1', '2', '3', '4', '5']], ['driving', 'Driving and steering', ['Too loose', 'Just right', 'Too stiff']], ['speed', 'Vehicle speed', ['Too slow', 'Just right', 'Too fast']], ['capture', 'Capturing pythons', ['Too easy', 'Just right', 'Too hard']], ['clear', 'Was it clear what to do?', ['Yes', 'Mostly', 'No']], ['again', 'Would you play again?', ['Yes', 'Maybe', 'No']]];
@@ -1267,4 +1277,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 175'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 176'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
