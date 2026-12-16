@@ -122,7 +122,7 @@ const loader = new THREE.TextureLoader(); const TEX = {};
 const ASSETS = ['truck-rear', 'truck-rear-turn-left', 'truck-rear-turn-right', 'truck-rear-three-quarter', 'truck-side-driver', 'truck-side-passenger', 'truck-front', 'truck-front-three-quarter',
   'py-crossing', 'py-crossing-diagonal', 'py-warming-coiled', 'drone-carrying-side', 'drone-carrying-from-below', 'system',
   'wl-alligator', 'wl-black-bear', 'wl-florida-panther', 'wl-snapping-turtle', 'wl-river-otter', 'wl-tree-frog', 'sc-cabbage-palm', 'sc-cypress', 'sc-sawgrass', 'sc-processing-station',
-  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-full', 'py-at-system', 'drone-empty', 'drone-bag', 'bb-law', 'bb-gators', 'bb-uf', 'bb-bball', 'bb-hire', 'bb-sfwmd', 'bb-btb', 'trap-py-a2', 'trap-py-b2', 'trap-py-c2', 'logo-white', 'logo-new', 'stk-rear', 'stk-rear-turn-left', 'stk-rear-turn-right', 'stk-rear-three-quarter', 'stk-side-driver', 'stk-side-passenger', 'stk-front', 'stk-front-three-quarter', 'stk-front-three-quarter-bb', 'ape-1', 'ape-2', 'ape-3', 'ape-4'];
+  'boat-rear', 'boat-rear-spray', 'boat-rear-turn-left', 'boat-rear-turn-right', 'boat-rear-three-quarter-left', 'boat-side-left', 'boat-side-right', 'boat-front', 'boat-front-three-quarter-left', 'mascot', 'wordmark', 'py-full', 'py-at-system', 'drone-empty', 'drone-bag', 'bb-law', 'bb-gators', 'bb-uf', 'bb-bball', 'bb-hire', 'bb-sfwmd', 'bb-btb', 'trap-py-a2', 'trap-py-b2', 'trap-py-c2', 'logo-white', 'logo-new', 'stk-rear', 'stk-rear-turn-left', 'stk-rear-turn-right', 'stk-rear-three-quarter', 'stk-side-driver', 'stk-side-passenger', 'stk-front', 'stk-front-three-quarter', 'stk-front-three-quarter-bb', 'ape-1', 'ape-2', 'ape-3', 'ape-4', 'wl-gator-head', 'wl-flamingos'];
 const PRELOAD_IMG = ['cap-ready', 'cap-neck', 'cap-grab', 'py-bagged', 'py-bagged-boat'];
 const MAPIMG = new Image();
 function canvasTex(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -674,7 +674,7 @@ function finishDeploy() {
   if (LOC.boatOnly) { const p = nearestBoatPoint(340, roadZ(340) - 45); boat.x = p.x; boat.z = p.z; boat.h = Math.PI / 2; veh = boat; truck.x = -9999; truck.z = -9999; let q = null; for (let k = 0; k < 80 && !q; k++) { const x = boat.x + 60 + k * 6, z = boat.z + (k % 7 - 3) * 8; if (isWater(x, z)) q = { x, z }; } q && spawnLoose(q.x, q.z, true); }
   else spawnLoose(420, roadZ(420) + 1, true);
   show('hud'); $('hudBtns').classList.remove('hidden'); $('speed').classList.remove('hidden'); $('touch').style.display = 'flex'; window.__steerMode && __steerMode(); setGear('D');
-  updateCamera(0, true); state = 'race'; track('start'); layNests(); apeInit();  resize();
+  updateCamera(0, true); state = 'race'; track('start'); layNests(); apeInit(); seedGators(); seedFlamingos();  resize();
 }
 let LIFT = null;
 function startLiftoff() {
@@ -686,7 +686,7 @@ function updateLiftoff(dt) {
   camera.position.set(sx - 38, 9 + t * 3.5, sz - 34); camera.lookAt(sx, 6 + t * 5, sz);
   for (const d of LIFT.drones) { const k = Math.max(0, t - d.delay); const up = Math.min(k, 1.6) * 14; const out = Math.max(0, k - 1.6); const dx = d.sy.x - d.x0, dz = d.sy.z - d.z0, L = Math.hypot(dx, dz) || 1;
     d.spr.position.set(d.x0 + dx / L * out * 45, 2.5 + up + out * 6, d.z0 + dz / L * out * 45); d.spr.material.opacity = clamp(1 - (out - 1.2) / 1.2, 0, 1); }
-  if (t > 4.2) { LIFT.drones.forEach(d => scene.remove(d.spr)); LIFT = null; show('hud'); $('touch').style.display = 'flex'; $('hudBtns').classList.remove('hidden'); setGear('D'); updateCamera(0, true); state = 'race'; track('start'); layNests(); apeInit(); resize(); }
+  if (t > 4.2) { LIFT.drones.forEach(d => scene.remove(d.spr)); LIFT = null; show('hud'); $('touch').style.display = 'flex'; $('hudBtns').classList.remove('hidden'); setGear('D'); updateCamera(0, true); state = 'race'; track('start'); layNests(); apeInit(); seedGators(); seedFlamingos(); resize(); }
 }
 canvas.addEventListener('pointerdown', () => { if (state === 'liftoff' && LIFT) LIFT.skip = true; });
 function flashMsg(t, dur = 1.8, color = '#fff') { $('msg').textContent = t; $('msg').style.color = color; $('msg').style.opacity = 1; if (G) G.msgT = dur; }
@@ -760,9 +760,10 @@ function updateRace(dt) {
   // wildlife and cars
   G.nextWild -= dt; if (G.nextWild <= 0) { const fx = Math.sin(veh.h), fz = Math.cos(veh.h), x = veh.x + fx * (130 + G.R() * 80), z = veh.z + fz * (130 + G.R() * 80); if (veh === truck && x > 40 && x < W - 40) { if (truckOK(x, z)) spawnWild(x, z, false); } else if (veh === boat && boatOK(x, z)) spawnWild(x, z, true); G.nextWild = 30; }
   G.nextGator = (G.nextGator === undefined ? 20 : G.nextGator) - dt; if (G.nextGator <= 0) { const fx = Math.sin(veh.h), fz = Math.cos(veh.h), x = veh.x + fx * (120 + G.R() * 90), z = veh.z + fz * (120 + G.R() * 90), water = veh === boat; if (x > 40 && x < W - 40 && (water ? boatOK(x, z) : truckOK(x, z))) { spawnWild(x, z, water, true); G.nextGator = water ? 30 : 75; } else G.nextGator = 6; }
-  for (const w of G.wild) { w.x += w.dx * dt; w.z += w.dz * dt; if (!w.warned && Math.hypot(veh.x - w.x, veh.z - w.z) < 150) { w.warned = true; void ((WILD_ICON[w.kind] || '') + ' ' + w.name[0].toUpperCase() + w.name.slice(1) + ' ahead!', 1.3, '#ffcf8a'); } w.spr.position.set(w.x, w.water ? .05 : 0, w.z); w.t -= dt;
+  for (const w of G.wild) { { const nx = w.x + w.dx * dt, nz = w.z + w.dz * dt; if (wetAt(nx, nz) !== !!w.water && wetAt(w.x, w.z) === !!w.water) { w.dx = -w.dx; w.dz = -w.dz; } else { w.x = nx; w.z = nz; } } if (!w.warned && Math.hypot(veh.x - w.x, veh.z - w.z) < 150) { w.warned = true; void ((WILD_ICON[w.kind] || '') + ' ' + w.name[0].toUpperCase() + w.name.slice(1) + ' ahead!', 1.3, '#ffcf8a'); } w.spr.position.set(w.x, w.water ? .05 : 0, w.z); w.t -= dt;
     if (BIGWILD.includes(w.kind) && Math.hypot(veh.x - w.x, veh.z - w.z) < w.r && Math.abs(veh.v) > 4) { hitPenalty(0, w.name); w.dead = true; } if (w.t <= 0) w.dead = true; }
   G.wild = G.wild.filter(w => { if (w.dead) scene.remove(w.spr); return !w.dead; });
+  if (G.heads && (G.headT = (G.headT || 0) - dt) <= 0) { G.headT = 4; if (G.wild.filter(w => w.still).length < G.heads) for (let t = 0; t < 60; t++) { const x = 80 + G.R() * (W - 160), z = 80 + G.R() * (H - 160); if (wetAt(x, z) && wetAt(x + 6, z) && wetAt(x - 6, z) && Math.hypot(x - veh.x, z - veh.z) > 350) { spawnWild(x, z, true, true, true); break; } } }
   if (false) { const dir = Math.sin(truck.h) >= 0 ? 1 : -1, x = truck.x + dir * (420 + G.R() * 150); if (x > 30 && x < W - 30) spawnCar(x, -dir); G.nextCar = 20 + G.R() * 24; }
   for (const c of G.cars) { c.x += c.dir * 18 * dt; const z = roadZ(c.x) + (c.dir > 0 ? -2.4 : 2.4), hd = Math.atan2(c.dir, c.dir * roadDZ(c.x)); c.z = z; c.body.position.set(c.x, .8, z); c.body.rotation.y = hd;
     const fx = Math.sin(hd), fz = Math.cos(hd); c.g1.position.set(c.x + fx * 2.3 + fz * .8, .8, z + fz * 2.3 - fx * .8); c.g2.position.set(c.x + fx * 2.3 - fz * .8, .8, z + fz * 2.3 + fx * .8);
@@ -782,12 +783,19 @@ function hitPenalty(sec, what) { G.penaltyT = .6; veh.v = has('bullbar') && veh 
 const BIGWILD = ['alligator', 'black-bear', 'florida-panther'];
 const WILD = [['alligator', 'an alligator', 4.2, .9, 3], ['black-bear', 'a black bear', 2.6, 2.2, 2.6], ['florida-panther', 'a Florida panther', 2.6, 3.2, 2.5], ['snapping-turtle', 'a snapping turtle', .9, .45, 1.6], ['river-otter', 'a river otter', 1.4, 1.8, 1.8]];
 const WILD_ICON = { 'alligator': '🐊', 'black-bear': '🐻', 'florida-panther': '🐆', 'snapping-turtle': '🐢', 'river-otter': '🦦' };
-function spawnWild(x, z, water, gator) {
-  const k = gator ? WILD[0] : water ? WILD[[0, 0, 4, 3][G.R() * 4 | 0]] : WILD[[0, 1, 2, 3, 4][G.R() * 5 | 0]]; const tex = TEX['wl-' + k[0]], img = tex.image, w = k[2] * 4.3;
-  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffffff })); spr.center.set(.5, water ? .3 : 0); spr.scale.set(w, w * img.height / img.width, 1); scene.add(spr);
+const wetAt = (x, z) => isWater(x, z) || inCanal(x, z);
+function spawnWild(x, z, water, gator, still) {
+  water = wetAt(x, z); const k = gator ? WILD[0] : water ? WILD[[0, 0, 4, 3][G.R() * 4 | 0]] : WILD[[0, 1, 2, 3, 4][G.R() * 5 | 0]]; const head = water && k[0] === 'alligator', tex = TEX[head ? 'wl-gator-head' : 'wl-' + k[0]], img = tex.image, w = head ? 15 : k[2] * 4.3;
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffffff })); spr.center.set(.5, head ? .22 : water ? .3 : 0); spr.scale.set(w, w * img.height / img.width, 1); scene.add(spr);
   const dir = G.R() < .5 ? 1 : -1, px = Math.cos(veh.h) * dir, pz = -Math.sin(veh.h) * dir, sp = Math.max(k[3], 1.4) * (water ? .8 : 1), sx = x - px * 14, sz = z - pz * 14;
-  G.wild.push({ kind: k[0], name: k[1], x: sx, z: sz, dx: px * sp, dz: pz * sp, r: k[4] * 2.4, spr, water, t: 28 / sp + 3, warned: false });
+  if (still) { const a = G.R() * Math.PI * 2, v = .25 + G.R() * .5; G.wild.push({ kind: k[0], name: k[1], x, z, dx: Math.cos(a) * v, dz: Math.sin(a) * v, r: 4.5, spr, water: true, head: true, still: true, t: 1e9, warned: true }); return; }
+  G.wild.push({ kind: k[0], name: k[1], x: (wetAt(sx, sz) === water ? sx : x), z: (wetAt(sx, sz) === water ? sz : z), dx: px * sp * (head ? .45 : 1), dz: pz * sp * (head ? .45 : 1), r: head ? 4.5 : k[4] * 2.4, spr, water, head, t: 28 / sp + 3, warned: false });
 }
+// flamingo flocks wading in the shallows (water next to land); scenery only
+function seedFlamingos() { if (!G) return; (G.birds || []).forEach(b => scene.remove(b)); G.birds = []; const want = LOC.boatOnly ? 12 : 8, tex = TEX['wl-flamingos'], im = tex.image; for (let t = 0; t < 6000 && G.birds.length < want; t++) { const x = 100 + G.R() * (W - 200), z = 100 + G.R() * (H - 200); if (!isWater(x, z) || ![[60, 0], [-60, 0], [0, 60], [0, -60]].some(([a, b]) => !wetAt(x + a, z + b)) || onRoad(x, z) || G.birds.some(b => Math.hypot(b.position.x - x, b.position.z - z) < 300) || G.systems.some(s => Math.hypot(s.x - x, s.z - z) < 40)) continue;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xf0e8f0 })), w = 26 + G.R() * 8; sp.center.set(.5, .16); sp.scale.set(w * (G.R() < .5 ? -1 : 1), w * im.height / im.width, 1); sp.position.set(x, .1, z); scene.add(sp); G.birds.push(sp); } }
+// gator heads resting in the open water and canals all night
+function seedGators() { if (!G) return; G.heads = LOC.boatOnly ? 46 : 34; for (let n = 0, t = 0; n < G.heads && t < 4000; t++) { const x = 80 + G.R() * (W - 160), z = 80 + G.R() * (H - 160); if (!wetAt(x, z) || !wetAt(x + 6, z) || !wetAt(x - 6, z) || Math.hypot(x - veh.x, z - veh.z) < 120 || G.systems.some(s => Math.hypot(s.x - x, s.z - z) < 30)) continue; spawnWild(x, z, true, true, true); n++; } }
 function spawnLoose(x, z, opening) {
   const kind = G.R() < .65 || opening ? (G.R() < .5 ? 'py-crossing' : 'py-crossing-diagonal') : 'py-warming-coiled', tex = TEX[kind], img = tex.image, len = kind === 'py-warming-coiled' ? 7.6 : 10.8;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(len, len * img.height / img.width * (kind === 'py-warming-coiled' ? 1.8 : 2.4)), new THREE.MeshBasicMaterial({ map: tex, color: 0xd8ccb8, transparent: true, alphaTest: .3, depthWrite: false }));
@@ -1077,7 +1085,7 @@ async function liveRank(el) { await LB.ready; let rows = null, online = false; t
   el.innerHTML = `<p class="lg-rank">Right now you are <b>#${rank}</b> of ${all.length}${mine && mine.score > G.score ? ' · your best posted score is ' + mine.score : ''}</p><table class="lb"><thead><tr><th>#</th><th>Handle</th><th>Pythons</th><th>Score</th></tr></thead><tbody>${all.slice(0, 20).map((r, i) => `<tr class="${r.now ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.handle || 'Player')}${r.now ? ' (this game)' : ''}</td><td>${+r.caught || 0}</td><td><b>${+r.score || 0}</b></td></tr>`).join('')}</tbody></table><p class="lg-note">${online ? 'Online leaderboard · your score posts when the game ends' : 'Saved on this device (the online leaderboard isn’t available here)'}</p>`; }
 $('bLog').onclick = openLog; $('bLogClose').onclick = closeLog;
 /* ============ play tracker and feedback (stored on Railway; only the live GitHub game reports) ============ */
-const BUILD = '172', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
+const BUILD = '173', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
 const PID = (() => { try { let v = localStorage.getItem('mpr-pid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('mpr-pid', v); } return v; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 12); } })();
 function track(ev, extra) { if (!RELAY) return; try { fetch(RELAY + '/hit', { method: 'POST', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ id: PID, ev, mode: MODE, loc: LOC.name, hunter: GAR.hunter, build: BUILD }, extra || {})) }).catch(() => { }); } catch (e) { } }
 const FBQ = [['rating', 'Overall, how would you rate the game?', ['1', '2', '3', '4', '5']], ['driving', 'Driving and steering', ['Too loose', 'Just right', 'Too stiff']], ['speed', 'Vehicle speed', ['Too slow', 'Just right', 'Too fast']], ['capture', 'Capturing pythons', ['Too easy', 'Just right', 'Too hard']], ['clear', 'Was it clear what to do?', ['Yes', 'Mostly', 'No']], ['again', 'Would you play again?', ['Yes', 'Maybe', 'No']]];
@@ -1120,7 +1128,7 @@ async function openShare() { show('shareScr'); const im = $('shImg'); im.removeA
   $('shGo').onclick = async () => { try { await navigator.share({ files: [file], text }); } catch (e) { } };
   $('shSave').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = 'midnight-python-run.png'; document.body.appendChild(a); a.click(); a.remove(); }; }
 $('shClose').onclick = () => show('shareScr', false);
-function cleanup() { if (!G) return; G.systems.forEach(s => { scene.remove(s.spr, s.led, s.beam, s.lab, s.bat); s.tufts.forEach(t => scene.remove(t)); }); G.wild.forEach(w => scene.remove(w.spr)); (G.nestList || []).forEach(n => scene.remove(n.spr)); (G.apes || []).forEach(a => a.live && scene.remove(a.live.spr)); $('nestChip').classList.add('hidden'); G.cars.forEach(c => scene.remove(c.body, c.g1, c.g2)); G.frogs.forEach(f => scene.remove(f)); G.relocs.forEach(r => scene.remove(r.spr)); if (G.loose) scene.remove(G.loose.mesh); stormLevel = 0; }
+function cleanup() { if (!G) return; G.systems.forEach(s => { scene.remove(s.spr, s.led, s.beam, s.lab, s.bat); s.tufts.forEach(t => scene.remove(t)); }); G.wild.forEach(w => scene.remove(w.spr)); (G.birds || []).forEach(b => scene.remove(b)); (G.nestList || []).forEach(n => scene.remove(n.spr)); (G.apes || []).forEach(a => a.live && scene.remove(a.live.spr)); $('nestChip').classList.add('hidden'); G.cars.forEach(c => scene.remove(c.body, c.g1, c.g2)); G.frogs.forEach(f => scene.remove(f)); G.relocs.forEach(r => scene.remove(r.spr)); if (G.loose) scene.remove(G.loose.mesh); stormLevel = 0; }
 
 /* ============ HUD ============ */
 const mini = $('mini'), mx = mini.getContext('2d'), arrow = $('nav').querySelector('svg');
@@ -1256,4 +1264,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 172'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 173'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
