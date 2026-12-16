@@ -203,6 +203,19 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 #apeWin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(10px,2.4vh);min-height:0;width:100%}
 .ape-ban{text-align:center;padding:min(10px,2.2vh) 26px;background:linear-gradient(180deg,rgba(14,11,18,.96),rgba(8,6,12,.94));border:3px solid #f5a623;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.7);animation:nestPop .35s ease-out;transform:none!important}.ape-ban b{display:block;font-size:clamp(26px,6.4vh,50px);line-height:1;font-weight:900;color:#f5a623;letter-spacing:2px;text-shadow:0 3px 0 #7a3c00}.ape-ban span{display:block;margin-top:4px;font-size:clamp(16px,4.6vh,30px);font-weight:900;color:#fff}.ape-ban em{display:block;margin-top:2px;font-style:normal;font-size:clamp(14px,3.8vh,22px);font-weight:900;color:#3ddc84}
 #apeN{color:#ffd54a;white-space:nowrap}.ape-frames{display:flex;gap:min(26px,4vw);align-items:center;min-height:0}.pf{margin:0;text-align:center;background:#f7f4ec;padding:min(8px,1.8vh) min(8px,1.8vh) 0;box-shadow:0 8px 20px rgba(0,0,0,.75);border-radius:2px}.pf .ph{height:min(40vh,270px);aspect-ratio:4/5;box-sizing:border-box;background:linear-gradient(180deg,#0d1730 0%,#1a2b47 55%,#22331c 56%,#0e180d 100%);overflow:hidden}.pf:nth-child(1){transform:rotate(-4deg)}.pf:nth-child(2){transform:translateY(-4px) rotate(1.5deg)}.pf:nth-child(3){transform:rotate(4deg)}.pf img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}.pf.full{background:none;padding:0;box-shadow:none;position:relative;filter:drop-shadow(0 8px 14px rgba(0,0,0,.75))}.pf.full img{display:block;width:auto;height:calc(min(40vh,270px) + min(60px,15vh));object-fit:contain}.pf.full figcaption{position:absolute;left:0;right:0;bottom:4%;padding:0!important}.pf figcaption{padding:min(5px,1.2vh) 0 min(8px,1.8vh);font-family:"Bradley Hand","Marker Felt","Comic Sans MS",cursive;font-weight:700;font-size:clamp(12px,3.6vh,17px);color:#1a1a1a}</style>
+<style id="cam-css">.ape-cam{position:relative;flex:1;min-height:0;overflow:hidden}.cam{position:absolute;left:38%;top:0;height:122%;aspect-ratio:1672/941;transform:translateX(-50%)}.cam-ph{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))}
+.cam-scr{position:absolute;left:40.8%;top:12.3%;width:18.4%;height:57.1%;overflow:hidden;border-radius:2%;background:linear-gradient(180deg,#0a1530 0%,#1a2c4c 50%,#26381e 51%,#101b0e 100%);z-index:1}.cam-scr::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 76% 12%,rgba(255,255,230,.5) 0 3%,transparent 4%),linear-gradient(180deg,transparent 45%,rgba(0,0,0,.25))}
+.cam-scr #apeImg{position:absolute;left:50%;bottom:3%;height:88%;width:90%;margin-left:-45%;object-fit:contain;object-position:50% 100%;filter:brightness(.95) drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+#bShut{position:absolute;left:54.2%;top:71.2%;width:3.7%;aspect-ratio:1;border-radius:50%;border:none;background:transparent;padding:0;z-index:3;cursor:pointer}</style>
+<style id="board-css">#apeWin{position:relative;border-radius:14px;box-sizing:border-box;border:6px solid #3a2412;box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 8px 24px rgba(0,0,0,.6);background-color:#7a5533;background-image:radial-gradient(rgba(40,22,8,.45) 1px,transparent 1.6px),radial-gradient(rgba(255,226,170,.16) 1px,transparent 1.6px),radial-gradient(ellipse at 50% 40%,rgba(255,200,120,.18),transparent 70%);background-size:7px 7px,11px 11px,100% 100%;background-position:0 0,3px 5px,0 0;overflow:hidden;justify-content:flex-start!important;padding-top:min(8px,1.6vh)}
+#apeWin .ape-ban{transform:rotate(-1.5deg)!important;z-index:4}
+#apeWin .stamp{position:absolute;right:2.5%;top:44%;transform:rotate(12deg);border:3px solid rgba(200,30,30,.85);color:rgba(210,35,35,.9);font-weight:900;font-size:clamp(11px,3.4vh,18px);letter-spacing:2px;padding:2px 10px;border-radius:6px;text-transform:uppercase;z-index:5;mix-blend-mode:multiply;background:rgba(255,255,255,.05)}
+#apeWin .stamp2{right:auto;left:2.5%;top:14%;transform:rotate(-10deg);font-size:clamp(10px,3vh,15px)}
+#apeWin .print{position:absolute;font-size:clamp(16px,5vh,30px);opacity:.55;filter:grayscale(1) brightness(.3);z-index:0}
+#apeWin .pf .ph{height:min(34vh,250px)}#apeWin .pf.full img{height:calc(min(34vh,250px) + min(52px,13vh))}#apeWin .ape-frames{gap:0;margin-top:min(6px,1.2vh);z-index:2}
+#apeWin .pf{position:relative;margin:0 -.3vw}#apeWin .pf::before{content:"";position:absolute;left:50%;top:-8px;width:44%;height:16px;transform:translateX(-50%) rotate(-4deg);background:rgba(240,228,190,.72);box-shadow:0 1px 2px rgba(0,0,0,.3);z-index:3}
+#apeWin .pf:nth-child(1){transform:rotate(-9deg) translateY(10px);z-index:1}#apeWin .pf:nth-child(2){transform:rotate(4deg) translateY(-6px);z-index:3}#apeWin .pf:nth-child(3){transform:rotate(-3deg) translateY(14px);z-index:2}#apeWin .pf:nth-child(3)::before{transform:translateX(-50%) rotate(6deg)}
+#apeWin .pf:hover{z-index:5}</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -251,28 +264,42 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 <div id="how" class="screen"><div class="card">
   <h2>How to play</h2>
   <ol>
-    <li><b>Two modes.</b> <b>Practice</b> is an 8-minute night with no leaderboard. The <b>1-Hour Challenge</b> is the real game: everyone gets the same night each day, and your best score goes on the online leaderboard under your handle. You sign up once (name, email, phone, ZIP, handle); only the handle is shown.</li>
-    <li><b>Pick 10 spots</b> anywhere on the python predictor map (red and orange see the most pythons; open water is too deep). Ten Rewyld drones drop off your Smart Decoy Bunny python removal systems (Smart Decoy Bunny traps).</li>
-    <li><b>Watch the lights.</b> Blue: waiting. Red: something is near the trap. Flashing green: the AI camera has confirmed a python, and a green Rewyld bunny signal lights up the sky above it. Alerts show at the top left with a countdown and an arrow, and the minimap draws a line to the most urgent one.</li>
-    <li><b>Get there in 60 seconds</b> and the vehicle stops for you when you pull up to the system. The truck drives anywhere on dry land and is fastest on the dirt roads; it can’t go in water. The airboat never slows down over grass or debris (up to 100 mph). Tap “Switch Vehicles” (or press E) any time to go anywhere, water included.</li>
-    <li><b>Build your ride.</b> Before each night, pick your python hunter, paint your truck and airboat with the color wheel and pick 1 starting upgrade: engine, nitro, mud tires, lift kit, LED light bar, snorkel, big prop or sport steering. Black Rewyld bunny cubes in the field unlock another upgrade each, on the spot. They sit in the same places for every player.</li>
-    <li><b>Capture.</b> When you reach a python, choose <b>Shoot</b> (rifle head shot from 24 meters, through a full-screen scope) or <b>Grab</b> (by hand, +25 points, but the target moves faster). Either way, tap the button when the target is centered on its head. Two missed shots or two bites and the python escapes. Then pith it once the same way within 10 seconds. If the pith clock runs out you still bag it, but for half points.</li>
-    <li><b>Loose pythons</b> appear on land and in the water between alerts, with no warning until you are within about 25 feet. Stop on one to catch it.</li>
-    <li><b>Wildlife and trees:</b> animals cross your path about every 30 seconds. Hitting a big one (a gator, bear or panther) or a large cypress tree kills your momentum. Small animals and brush don’t slow you.</li><li><b>Terrain:</b> the truck is fastest on the roads, slower off-road and slowest on soft wet ground, and it can’t cross open water. The airboat goes anywhere.</li>
-    <li><b>Storms</b> roll in every night, 3 minutes into a practice night and 20 minutes into the 1-Hour Challenge. Rain slows you down, and systems in low, wet ground flood and go quiet until it passes.</li>
-    <li><b>Scoring.</b> Each python you remove earns:
+    <li><b>Two modes.</b> <b>Practice</b> is an 8-minute night with no leaderboard. The <b>1-Hour Challenge</b> is the real game: everyone gets the same night each day, and your best score goes on the online leaderboard under your handle. Sign up once (name, handle, email, phone and ZIP); only your handle is shown. Up to 4 players can share one phone, each with their own handle, on the “Who’s Playing?” screen. Tap “✎ Edit My Sign-Up” to fix your details.</li>
+    <li><b>Pick your python hunter</b> from 11 hunters, then the location.</li>
+    <li class="r-garage"><b>Build your ride.</b> Paint your truck and airboat with the color wheel and pick 1 starting upgrade: engine, nitro, mud tires, lift kit, LED light bar, snorkel, big prop or sport steering.</li>
+    <li><b>Pick 10 spots</b> on the python predictor map (purple and red see the most pythons; open water is too deep). Rewyld drones drop off your 10 Smart Decoy Bunny python removal systems.</li>
+    <li><b>Watch the lights.</b> Blue: the system is waiting. Flashing green: the AI camera has confirmed a python. A green Rewyld beam lights up the sky above it and its dot on your map flashes green at the same moment. Flashing <b>gold</b> means a mega python. Each alert shows at the top left with its countdown, an arrow and the distance.</li>
+    <li><b>Get there in 60 seconds.</b> Pull up to the system and the vehicle stops for you. The truck drives anywhere on dry land and is fastest on the roads; it can’t go in water. The airboat goes anywhere, water included. Tap Switch (or press E) to change vehicles any time.</li>
+    <li><b>Capture.</b> Choose <b>Shoot</b> or <b>Grab</b>.
       <ul style="margin:4px 0 0;padding-left:18px">
-        <li><b>100 points</b> for the catch</li>
-        <li><b>Speed bonus</b> at your systems: 2 points for every second left on the alert countdown (loose pythons don’t get this)</li>
-        <li><b>+25 clean capture</b> if you never miss or get bit</li>
-        <li><b>+25 by hand</b> if you choose Grab instead of Shoot</li>
+        <li><b>Shoot:</b> look through the rifle scope and tap FIRE when the target is centered on its head (12 seconds).</li>
+        <li><b>Grab (+25 points):</b> tap GRAB when the ring is on the gold dot at its neck (12 seconds), then again on its body (10 seconds).</li>
+        <li><b>Pith:</b> then tap PITH when the ring is centered on its head (10 seconds). If the pith clock runs out you still bag it, for half points.</li>
       </ul>
-      Example: a python at a system with 30 seconds left and no misses = 100 + 60 + 25 = <b>185</b>. Running out of time during the pith halves the points. Pythons that get away score nothing. Your best score is saved on this device.</li>
-    <li><b>Rewyld bonus boxes</b> (flashing, with the white bunny logo) float over the roads, the levee and open water, Mario Kart style. <b>Blue</b> boxes give a turbo boost (for 3 seconds); <b>orange</b> boxes give +25 points. Each box comes back after 25 seconds.</li>
-    <li><b>Egg nests 🥚:</b> 8 nests are hidden in the brush near your systems each game. There is no warning, just like in the wild. Drive within about 20 feet of one and your vehicle stops on its own. You then have 10 seconds to tap as many eggs as you can, at 50 points each.</li><li><b>Skunk apes 🦶:</b> a skunk ape walks the field once each game with no warning. Chase it down and get right next to it. It runs, but tires after about 20 seconds and slows when you are about 10 feet away. Then you have 6 seconds to tap CLICK for 3 pictures. It pays 500 points.</li><li><b>Mega python 🚨:</b> a 17-foot-plus python hits one of your systems once in the 8-minute game and 3 times in the Challenge. The Rewyld light in the field and the light on your map flash gold. Drive there or send a Capture Drone. It fights harder and pays 500 bonus points.</li><li><b>Capture Drone 🛸:</b> whenever a system has a confirmed python, tap Drone to send a capture drone to the furthest one. It flies out, bags the python and flies back for maximum points (270). You get 2 per game.</li>
-    <li><b>Fix 🔧:</b> when a system breaks down, a popup asks “Smart Decoy System Down. Deploy a new one?” Tap Yes and a drone flies from Rewyld Home Base with a replacement. If you tap No, you can still tap Fix anytime while a system is down. You get 2 in Practice and 4 in the 1-Hour Challenge.</li>
+      Two missed shots or two bites and the python escapes.</li>
+    <li><b>Capture Drone 🛸:</b> whenever a system has a confirmed python, tap Drone to send it to the furthest one (or straight to a mega python). It bags the python and flies back for maximum points. You get 2 per game.</li>
+    <li><b>Fix 🔧:</b> when a system breaks down, a popup asks “Smart Decoy System Down. Deploy a new one?” Tap Yes and a drone flies a replacement out from Rewyld Home Base. If you tap No, you can tap Fix any time while a system is down. You get 2 in Practice and 4 in the 1-Hour Challenge.</li>
+    <li><b>Mega python 🚨:</b> a 17-foot-plus python hits one of your systems once in Practice and 3 times in the 1-Hour Challenge. The Rewyld light in the field and its dot on your map flash gold. Drive there or send a Capture Drone. It fights harder and pays 500 bonus points.</li>
+    <li><b>Loose pythons</b> show up on land and in the water between alerts, with no warning until you are within about 25 feet. Stop on one to catch it.</li>
+    <li><b>Egg nests 🥚:</b> 8 nests are hidden in the brush near your systems each game, with no warning, just like in the wild. Drive within about 20 feet of one and your vehicle stops on its own. You then have 10 seconds to tap as many eggs as you can, at 50 points each.</li>
+    <li><b>Skunk ape 🦶:</b> a skunk ape walks the field once each game, with no warning. Chase it down. It runs, but tires after about 20 seconds and slows down when you are about 10 feet away. Get right next to it and your phone camera comes up: tap CLICK 3 times in 6 seconds. It pays 500 points and you get three polaroids for your trouble. If you miss it, it may show up again later.</li>
+    <li><b>Wildlife and trees:</b> animals cross your path often, and gators are common in the water. Hitting a gator, bear or panther, or a large cypress tree, kills your momentum. Small animals and brush don’t slow you.</li>
+    <li><b>Terrain:</b> the truck is fastest on the roads, slower off-road and slowest on soft wet ground. The airboat is the same speed everywhere.</li>
+    <li><b>Storms</b> roll in every night, 3 minutes into Practice and 20 minutes into the 1-Hour Challenge. Rain slows you down, and systems in low, wet ground flood and go quiet until it passes.</li>
+    <li><b>Rewyld bonus boxes</b> float over the roads, the levee and open water. <b>Blue</b> boxes give a turbo boost; <b>orange</b> boxes give +25 points. Each box comes back after 25 seconds.</li>
+    <li><b>Scoring.</b>
+      <ul style="margin:4px 0 0;padding-left:18px">
+        <li><b>100 points</b> for each python you remove</li>
+        <li><b>Speed bonus</b> at your systems: 2 points for every second left on the alert (loose pythons don’t get this)</li>
+        <li><b>+25 clean capture</b> if you never miss or get bit, and <b>+25 by hand</b> if you Grab</li>
+        <li><b>+500</b> for a mega python</li>
+        <li><b>Capture Drone:</b> 270 points (770 on a mega python)</li>
+        <li><b>50 points</b> per egg, <b>500 points</b> for the skunk ape and <b>+25</b> per orange bonus box</li>
+      </ul>
+      Example: a python at a system with 30 seconds left and no misses = 100 + 60 + 25 = <b>185</b>. Running out of time on the pith halves the points. Pythons that get away score nothing.</li>
+    <li><b>During the night:</b> tap 📋 Log to pause and see your captures, stats and (in the Challenge) where you rank. Pause also has Feedback. At the end, tap “📣 Share My Score” for a picture of your night to share.</li>
   </ol>
-  <p style="color:var(--dim);margin:0 0 14px"><b style="color:var(--ink)">Controls:</b> hold the green GO in the middle of the joystick to drive; the longer you hold it, the faster you go (up to 100 mph). Push it left or right to steer, and pull it down to reverse. Let go and the vehicle brakes on its own. When you reach a flashing green system, the vehicle stops for you. Tap a Rewyld billboard to visit rewyld.ai, or an Advertise Here billboard to email about advertising. Keyboard: up arrow GO, down arrow reverse, Space brake, left/right steer, E switch vehicles, P pause.</p>
+  <p style="color:var(--dim);margin:0 0 14px"><b style="color:var(--ink)">Controls:</b> hold GO in the middle of the joystick to drive; the longer you hold it, the faster you go (up to 100 mph). Push it left or right to steer, and pull it down to reverse. Let go and the vehicle brakes on its own. Tap a Rewyld billboard to visit rewyld.ai, or an Advertise Here billboard to email about advertising. Keyboard: up arrow GO, down arrow reverse, Space brake, left/right steer, E switch vehicles, P pause.</p>
   <button id="bHowClose" class="btn-or">Got it</button>
 </div></div>
 
@@ -483,7 +510,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 <div id="nestIntro" class="nest-ban"><b>WAIT!</b><span>You Found an Egg Nest</span><em>Tap the eggs · 10 seconds · 50 points each</em></div>
 <div id="nestHud" class="hidden"><div class="nest-top"><span id="nestCount"></span><div class="nest-bar"><i id="nestBar"></i></div><span id="nestSec"></span></div><div id="nestBox"></div></div>
 <div id="nestEnd" class="nest-ban hidden"></div></div></div>
-<div id="ape" class="screen"><div id="apeView"><div class="ape-top"><span id="apeTxt"></span><span id="apeN"></span><div class="nest-bar"><i id="apeBar"></i></div></div><div class="ape-vf"><img id="apeImg" alt=""><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><u></u></div><button id="bClick">CLICK</button></div><div id="apeWin" class="hidden"></div><div id="apeFlash"></div></div>
+<div id="ape" class="screen"><div id="apeView"><div class="ape-top"><span id="apeTxt"></span><span id="apeN"></span><div class="nest-bar"><i id="apeBar"></i></div></div><div class="ape-cam"><div class="cam"><div class="cam-scr"><img id="apeImg" alt=""></div><img class="cam-ph" src="img/cam-phone.webp?v=19" alt=""><button id="bShut" aria-label="Take picture"></button></div></div><button id="bClick">CLICK</button></div><div id="apeWin" class="hidden"></div><div id="apeFlash"></div></div>
 <div id="shareScr" class="screen"><div class="sh-card"><div class="lg-head"><h2>📣 Share My Score</h2><button id="shClose" class="btn-ghost">Close</button></div><img id="shImg" alt="Your score card"><p id="shNote" class="fb-note"></p><div class="sh-btns"><button id="shGo" class="btn-or">Share</button><button id="shSave" class="btn-ghost">Save Image</button></div></div></div>
 <div id="pause" class="screen" style="align-items:center;justify-content:center;background:rgba(8,1,5,.8);flex-direction:column;gap:12px;z-index:40">
   <b style="font-size:26px">Paused</b>
@@ -570,6 +597,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 <div id="nestChip" class="hidden"></div>
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=166g"></script>
+<script type="module" src="game.js?v=167g"></script>
 </body>
 </html>
