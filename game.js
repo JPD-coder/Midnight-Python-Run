@@ -662,7 +662,7 @@ function finishDeploy() {
   if (LOC.boatOnly) { const p = nearestBoatPoint(340, roadZ(340) - 45); boat.x = p.x; boat.z = p.z; boat.h = Math.PI / 2; veh = boat; truck.x = -9999; truck.z = -9999; let q = null; for (let k = 0; k < 80 && !q; k++) { const x = boat.x + 60 + k * 6, z = boat.z + (k % 7 - 3) * 8; if (isWater(x, z)) q = { x, z }; } q && spawnLoose(q.x, q.z, true); }
   else spawnLoose(420, roadZ(420) + 1, true);
   show('hud'); $('hudBtns').classList.remove('hidden'); $('speed').classList.remove('hidden'); $('touch').style.display = 'flex'; window.__steerMode && __steerMode(); setGear('D');
-  updateCamera(0, true); state = 'race'; track('start'); layNests(); flashMsg(LOC.boatOnly ? 'A python is in the water ahead! Hold GO' : 'A python is crossing the road ahead! Hold GO', 2.8, '#ffcf8a'); resize();
+  updateCamera(0, true); state = 'race'; track('start'); layNests();  resize();
 }
 let LIFT = null;
 function startLiftoff() {
@@ -741,7 +741,7 @@ function updateRace(dt) {
   // loose pythons (road for truck, water for airboat)
   G.nextLoose -= dt;
   if (!G.loose && G.nextLoose <= 0 && G.alerts.length < 2) { const fx = Math.sin(veh.h), fz = Math.cos(veh.h); for (let k = 0; k < 6; k++) { const d = 110 + G.R() * 70; let x = veh.x + fx * d, z = veh.z + fz * d; if (veh === truck) { if (onRoad(veh.x, veh.z)) z = roadZ(x) + (G.R() - .5) * 5; if (x > 40 && x < W - 40 && truckOK(x, z)) { spawnLoose(x, z); break; } } else if (boatOK(x, z)) { spawnLoose(x, z); break; } } G.nextLoose = 15 + G.R() * 16.7; }
-  if (G.loose) { const p = G.loose, dist = Math.hypot(veh.x - p.x, veh.z - p.z); if (dist < 80) p.seen = true; if (p.seen) p.life -= dt; else p.life2 -= dt;
+  if (G.loose) { const p = G.loose, dist = Math.hypot(veh.x - p.x, veh.z - p.z); if (dist < 8 && !p.seen) { p.seen = true; flashMsg('🐍 Loose python right here!', 1.6, '#ffcf8a'); sfx.tick(); } if (p.seen) p.life -= dt; else p.life2 -= dt;
     p.x += p.dx * dt; p.z += p.dz * dt; p.mesh.position.set(p.x, .16, p.z);
     if (dist < 8 && Math.abs(veh.v) < 4.5 && !lockedNow) { startCapture({ kind: 'loose', p }); return; }
     if (p.life <= 0 || p.life2 <= 0) { scene.remove(p.mesh); G.loose = null; if (p.seen) flashMsg('It slithered into the sawgrass', 1.3, '#ffcf8a'); } }
@@ -780,7 +780,7 @@ function spawnLoose(x, z, opening) {
   const kind = G.R() < .65 || opening ? (G.R() < .5 ? 'py-crossing' : 'py-crossing-diagonal') : 'py-warming-coiled', tex = TEX[kind], img = tex.image, len = kind === 'py-warming-coiled' ? 7.6 : 10.8;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(len, len * img.height / img.width * (kind === 'py-warming-coiled' ? 1.8 : 2.4)), new THREE.MeshBasicMaterial({ map: tex, color: 0xd8ccb8, transparent: true, alphaTest: .3, depthWrite: false }));
   m.rotation.x = -Math.PI / 2; const crossing = kind !== 'py-warming-coiled'; m.rotation.z = crossing ? 0 : G.R() * 6; scene.add(m);
-  const dir = G.R() < .5 ? 1 : -1; G.loose = { x, z, mesh: m, dx: 0, dz: crossing ? dir * .6 : 0, life: opening ? 25 : 12, life2: 40, seen: !!opening, len: pyLen(G.R) };
+  const dir = G.R() < .5 ? 1 : -1; G.loose = { x, z, mesh: m, dx: 0, dz: crossing ? dir * .6 : 0, life: opening ? 25 : 12, life2: 40, seen: false, len: pyLen(G.R) };
   if (crossing) m.rotation.z = 0; // body lies east-west, slithers north/south across the road
 }
 function spawnCar(x, dir) { const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.3, 4.5), new THREE.MeshLambertMaterial({ color: [0x3a3f4a, 0x6b1d1d, 0x1d2f55, 0x5a5040][G.R() * 4 | 0] })); scene.add(body); G.cars.push({ x, z: 0, dir, body, g1: glow(0xfff4d8, 2.6), g2: glow(0xfff4d8, 2.6) }); }
@@ -896,7 +896,7 @@ function act() {
   if (CAP.step === 3) { if (hit) { CAP.busy = true; sfx.thud(); flashWhite(.35); tgt.classList.add('hit'); setTimeout(() => CAP && !CAP.done && capEnd(true), 300); } else { sfx.bad(); flashCap('Not lined up · wait for the dot'); } }
 }
 /* ============ egg nests hidden in the field ============ */
-const NEST_T = 10, EGG_PTS = 50, NEST_N = 8, NEST_SENSE = 150, NEST_HOT = 45, NEST_STOP = 11;
+const NEST_T = 10, EGG_PTS = 50, NEST_N = 8, NEST_SENSE = 7, NEST_HOT = 7, NEST_STOP = 7;
 let nestTex = null;
 function nestSprite() { if (!nestTex) { const c = document.createElement('canvas'); c.width = 256; c.height = 150; const g = c.getContext('2d'); g.fillStyle = '#3a2814'; g.beginPath(); g.ellipse(128, 96, 118, 46, 0, 0, 7); g.fill(); g.strokeStyle = '#6b4c26'; g.lineWidth = 4; for (let i = 0; i < 46; i++) { const a = i * 2.4, r = 70 + (i * 37 % 46); g.beginPath(); g.moveTo(128 + Math.cos(a) * r, 96 + Math.sin(a) * r * .4); g.lineTo(128 + Math.cos(a + .5) * (r + 16), 96 + Math.sin(a + .5) * (r + 16) * .4); g.stroke(); }
     g.fillStyle = '#1d1309'; g.beginPath(); g.ellipse(128, 92, 84, 28, 0, 0, 7); g.fill(); [[92, 84], [120, 76], [150, 80], [176, 90], [108, 96], [138, 98], [162, 102]].forEach(([x, y]) => { const e = g.createRadialGradient(x - 4, y - 8, 2, x, y, 20); e.addColorStop(0, '#fffef6'); e.addColorStop(.6, '#efe5cc'); e.addColorStop(1, '#b9a981'); g.fillStyle = e; g.beginPath(); g.ellipse(x, y - 6, 14, 19, 0, 0, 7); g.fill(); });
@@ -908,8 +908,7 @@ function layNests() { if (!G || G.nestList) return; G.nestList = []; const ok = 
       const spr = nestSprite(); spr.position.set(x, 0, z); scene.add(spr); G.nestList.push({ x, z, sy, spr, N: 25 + Math.floor(G.R() * 26), done: false, sig: false }); break; } } }
 // called every race frame: sense a nearby nest, show how far it is, and stop the vehicle when you reach it
 function nestScan() { const chip = $('nestChip'); if (!G.nestList || CAP) { chip.classList.add('hidden'); return; } let best = null; for (const n of G.nestList) { if (n.done) continue; const d = Math.hypot(veh.x - n.x, veh.z - n.z); if (!best || d < best.d) best = { n, d }; }
-  if (!best || best.d > NEST_SENSE) { chip.classList.add('hidden'); return; } const n = best.n; if (!n.sig) { n.sig = true; flashMsg('🥚 There may be an egg nest in the area', 2.6, '#ffe9a8'); sfx.tick(); setTimeout(() => sfx.tick(), 140); }
-  const txt = '🥚 Egg nest nearby · ' + Math.max(0, Math.round(best.d * 3.28 / 5) * 5) + ' ft'; if (chip.textContent !== txt) chip.textContent = txt; chip.classList.remove('hidden'); chip.classList.toggle('hot', best.d < NEST_HOT);
+  if (!best || best.d > NEST_SENSE) { chip.classList.add('hidden'); return; } const n = best.n; chip.classList.add('hidden');
   if (best.d < NEST_STOP) { veh.v = 0; veh.steer = 0; chip.classList.add('hidden'); startNest(n); } }
 let NG = null;
 function startNest(n) { if (NG) return; NG = { n, on: true }; state = 'paused'; const N = n.N, box = $('nestBox'); show('nest'); $('nestIntro').classList.remove('hidden'); $('nestEnd').classList.add('hidden'); $('nestHud').classList.add('hidden'); box.innerHTML = ''; sfx.trophy();
@@ -1042,7 +1041,7 @@ async function liveRank(el) { await LB.ready; let rows = null, online = false; t
   el.innerHTML = `<p class="lg-rank">Right now you are <b>#${rank}</b> of ${all.length}${mine && mine.score > G.score ? ' · your best posted score is ' + mine.score : ''}</p><table class="lb"><thead><tr><th>#</th><th>Handle</th><th>Pythons</th><th>Score</th></tr></thead><tbody>${all.slice(0, 20).map((r, i) => `<tr class="${r.now ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.handle || 'Player')}${r.now ? ' (this game)' : ''}</td><td>${+r.caught || 0}</td><td><b>${+r.score || 0}</b></td></tr>`).join('')}</tbody></table><p class="lg-note">${online ? 'Online leaderboard · your score posts when the game ends' : 'Saved on this device (the online leaderboard isn’t available here)'}</p>`; }
 $('bLog').onclick = openLog; $('bLogClose').onclick = closeLog;
 /* ============ play tracker and feedback (stored on Railway; only the live GitHub game reports) ============ */
-const BUILD = '156', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
+const BUILD = '157', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
 const PID = (() => { try { let v = localStorage.getItem('mpr-pid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('mpr-pid', v); } return v; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 12); } })();
 function track(ev, extra) { if (!RELAY) return; try { fetch(RELAY + '/hit', { method: 'POST', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ id: PID, ev, mode: MODE, loc: LOC.name, hunter: GAR.hunter, build: BUILD }, extra || {})) }).catch(() => { }); } catch (e) { } }
 const FBQ = [['rating', 'Overall, how would you rate the game?', ['1', '2', '3', '4', '5']], ['driving', 'Driving and steering', ['Too loose', 'Just right', 'Too stiff']], ['speed', 'Vehicle speed', ['Too slow', 'Just right', 'Too fast']], ['capture', 'Capturing pythons', ['Too easy', 'Just right', 'Too hard']], ['clear', 'Was it clear what to do?', ['Yes', 'Mostly', 'No']], ['again', 'Would you play again?', ['Yes', 'Maybe', 'No']]];
@@ -1098,7 +1097,7 @@ function drawHUD(dt) {
   if (false) { const a = al[0]; arrow.style.transform = `rotate(${-(Math.atan2(a.sy.x - veh.x, a.sy.z - veh.z) - veh.h)}rad)`; $('navTxt').textContent = 'System ' + a.sy.n + ' · ' + Math.round(a.dist || 0) + ' m'; $('nav').classList.remove('hidden'); }
   else if (G.loose && G.loose.seen) { arrow.style.transform = `rotate(${-(Math.atan2(G.loose.x - veh.x, G.loose.z - veh.z) - veh.h)}rad)`; $('navTxt').textContent = 'Loose python · ' + MI(Math.hypot(G.loose.x - veh.x, G.loose.z - veh.z)); $('nav').classList.remove('hidden'); }
   else $('nav').classList.add('hidden');
-  const near = al.some(a => a.dist < 35 && Math.abs(veh.v) >= 4.5) || (G.loose && Math.hypot(veh.x - G.loose.x, veh.z - G.loose.z) < 22 && Math.abs(veh.v) >= 4.5); $('hint').style.opacity = near ? 1 : 0;
+  const near = al.some(a => a.dist < 35 && Math.abs(veh.v) >= 4.5) || (G.loose && G.loose.seen && Math.hypot(veh.x - G.loose.x, veh.z - G.loose.z) < 22 && Math.abs(veh.v) >= 4.5); $('hint').style.opacity = near ? 1 : 0;
   // minimap
   const w = mini.clientWidth, h = mini.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2); if (mini.width !== (w * dpr | 0) || mini.height !== (h * dpr | 0)) { mini.width = w * dpr | 0; mini.height = h * dpr | 0; }
   mx.setTransform(dpr, 0, 0, dpr, 0, 0); mx.globalAlpha = .85; mx.drawImage(MAPBASE || MAPSRC || MAPIMG, 0, 0, w, h); mx.globalAlpha = 1; const X = x => (1 - x / W) * w, Y = z => (1 - z / H) * h;
@@ -1107,7 +1106,7 @@ function drawHUD(dt) {
   G.systems.forEach(sy => { const a = G.alerts.find(q => q.sy === sy); const mg = !!(a && a.trophy && !(a.pre > 0)), mf = (performance.now() / 120 | 0) % 2 === 0; mx.fillStyle = !sy.online ? '#666' : mg ? (mf ? '#ffd54a' : '#fff') : a ? (blink ? '#3ddc84' : '#0a5') : sy.flooded ? '#9fc6ff' : '#fff'; mx.beginPath(); mx.arc(X(sy.x), Y(sy.z), mg ? (mf ? 8 : 5.5) : a ? 5 : 3.4, 0, 7); if (sy.broken) mx.fillStyle = '#ff5050'; mx.fill(); if (a) { mx.strokeStyle = mg ? '#ffd54a' : '#3ddc84'; mx.lineWidth = mg ? 3 : 2; mx.beginPath(); mx.arc(X(sy.x), Y(sy.z), 7 + (performance.now() / (mg ? 45 : 90) % (mg ? 16 : 9)), 0, 7); mx.stroke(); if (mg) { mx.beginPath(); mx.arc(X(sy.x), Y(sy.z), 7 + ((performance.now() / 45 + 8) % 16), 0, 7); mx.stroke(); } } mx.font = '800 11px Inter,Arial'; mx.lineWidth = 2.5; mx.strokeStyle = 'rgba(0,0,0,.85)'; mx.strokeText(String(sy.n), X(sy.x) + 4, Y(sy.z) - 3); mx.fillStyle = mg ? '#ffd54a' : a ? '#3ddc84' : '#fff'; mx.fillText(String(sy.n), X(sy.x) + 4, Y(sy.z) - 3); });
   if (al.length) { const s0 = al[0].sy; mx.setLineDash([4, 3]); mx.strokeStyle = 'rgba(61,220,132,.9)'; mx.lineWidth = 2; mx.beginPath(); mx.moveTo(X(veh.x), Y(veh.z)); mx.lineTo(X(s0.x), Y(s0.z)); mx.stroke(); mx.setLineDash([]); }
   if (DRONE) { mx.fillStyle = '#3ddc84'; mx.beginPath(); mx.arc(X(DRONE.x), Y(DRONE.z), 4, 0, 7); mx.fill(); }
-  if (G.loose) { mx.fillStyle = '#f5a623'; mx.fillRect(X(G.loose.x) - 2, Y(G.loose.z) - 2, 4, 4); }
+  if (G.loose && G.loose.seen) { mx.fillStyle = '#f5a623'; mx.fillRect(X(G.loose.x) - 2, Y(G.loose.z) - 2, 4, 4); }
   const other = veh === truck ? boat : truck; mx.fillStyle = '#888'; mx.fillRect(X(other.x) - 2, Y(other.z) - 2, 4, 4);
   drawVeh(mx, X(veh.x), Y(veh.z), veh.h, .95);
 }
@@ -1211,4 +1210,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 156'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 157'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
