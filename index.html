@@ -219,6 +219,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 <style id="locs-fit">#locs{align-items:flex-start!important}#locs .lwrap{margin:auto}@media (max-height:480px){#locs{padding:8px 12px!important}#locGrid{gap:8px!important}.loctile .ln{font-size:15px!important}}</style>
 <style id="pred-css">#bPredict{position:absolute;z-index:3;height:50px;font-size:17px;padding:0 14px;background:#45d97e;color:#06240f;border:none;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;letter-spacing:.5px;box-shadow:0 0 0 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.5),0 0 16px rgba(69,217,126,.45);animation:predGlow 1.6s ease-in-out infinite}#bPredict b{font-weight:900}#bPredict .pz{font-size:1.15em}#bPredict i{font-style:normal;font-size:.68em;font-weight:900;background:rgba(0,60,25,.25);color:#063;border-radius:999px;padding:2px 7px}#bPredict:disabled{opacity:1;animation:none}#bPredict.done{background:#1d3b28;color:#7dffb0;box-shadow:0 0 0 2px rgba(125,255,176,.4)}@keyframes predGlow{50%{box-shadow:0 0 0 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.5),0 0 26px rgba(69,217,126,.85)}}#bPredict.hidden{display:none}#bPredict{white-space:nowrap}@media (max-height:480px){#bPredict{height:42px;font-size:13px;padding:0 8px;gap:4px}}</style>
 <style id="lift-css">#liftUI{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(520px,86vw);text-align:center;pointer-events:none;background:linear-gradient(180deg,rgba(10,6,14,.55),rgba(10,6,14,.85));border:2px solid rgba(245,166,35,.8);border-radius:16px;padding:10px 18px 9px;box-shadow:0 10px 26px rgba(0,0,0,.6)}#liftUI.hidden{display:none}#liftUI b{display:block;font-size:clamp(22px,6vh,34px);font-weight:900;letter-spacing:4px;color:#f5a623;text-shadow:0 2px 0 #6a3500;animation:liftPulse 1s ease-in-out infinite}#liftUI span{display:block;font-size:clamp(11px,3vh,14px);font-weight:700;color:#eee;margin-top:2px}#liftUI .lbar{height:8px;border-radius:4px;background:rgba(255,255,255,.15);margin:8px 0 4px;overflow:hidden}#liftUI .lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ddc84,#f5a623);border-radius:4px}#liftUI em{font-style:normal;font-size:11px;color:#aaa}@keyframes liftPulse{50%{opacity:.7}}@media (max-height:480px){#liftUI{bottom:8px;width:min(400px,60vw);padding:5px 12px 4px;border-radius:12px}#liftUI b{font-size:19px;letter-spacing:3px}#liftUI span{font-size:10px}#liftUI .lbar{height:6px;margin:4px 0 2px}#liftUI em{font-size:9px}}</style>
+<style id="cube-css">#cubeHud.hidden{display:none}.cubew{position:fixed;z-index:6;transform:translateY(-50%);display:flex;align-items:center;gap:6px;background:rgba(10,6,14,.72);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:5px 9px;font-weight:900;font-size:14px;color:#fff;pointer-events:none;white-space:nowrap}.cb{display:inline-block;width:16px;height:16px;border-radius:3px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 0 8px currentColor}.cb.o{background:#e8741e;color:#ff9a3a}.cb.b{background:#2457d6;color:#4f7cff}#cubeOw span{color:#ffb35c}#cubeBw span{color:#8fb0ff}@media (max-height:480px){.cubew{font-size:12px;padding:4px 7px}.cb{width:13px;height:13px}}</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -289,7 +290,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
     <li><b>Wildlife and trees:</b> animals cross your path often, and gators are common in the water. Hitting a gator, bear or panther, or a large cypress tree, kills your momentum. Small animals and brush don’t slow you.</li>
     <li><b>Terrain:</b> the truck is fastest on the roads, slower off-road and slowest on soft wet ground. The airboat is the same speed everywhere.</li>
     <li><b>Storms</b> roll in every night, 3 minutes into Practice and 20 minutes into the 1-Hour Challenge. Rain slows you down, and systems in low, wet ground flood and go quiet until it passes.</li>
-    <li><b>Rewyld bonus boxes</b> float over the roads, the levee and open water. <b>Blue</b> boxes give a turbo boost; <b>orange</b> boxes give +25 points. Each box comes back after 25 seconds.</li>
+    <li><b>Rewyld cubes 🟧🟦:</b> 25 orange cubes (25 points each) and 25 blue cubes (35 points plus a turbo boost) are hidden around every map, on land and on the water. The counters beside the score show how many you have found out of 25. Find all 50 before the night ends for a 250-point bonus. They sit in the same spots for every player.</li>
     <li><b>Scoring.</b>
       <ul style="margin:4px 0 0;padding-left:18px">
         <li><b>100 points</b> for each python you remove</li>
@@ -297,7 +298,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
         <li><b>+25 clean capture</b> if you never miss or get bit, and <b>+25 by hand</b> if you Grab</li>
         <li><b>+500</b> for a mega python</li>
         <li><b>Capture Drone:</b> 270 points (770 on a mega python)</li>
-        <li><b>50 points</b> per egg, <b>500 points</b> for the skunk ape and <b>+25</b> per orange bonus box</li>
+        <li><b>50 points</b> per egg, <b>500 points</b> for the skunk ape, <b>25</b> per orange cube and <b>35</b> per blue cube (<b>+250</b> for all 50)</li>
       </ul>
       Example: a python at a system with 30 seconds left and no misses = 100 + 60 + 25 = <b>185</b>. Running out of time on the pith halves the points. Pythons that get away score nothing.</li>
     <li><b>During the night:</b> tap 📋 Log to pause and see your captures, stats and (in the Challenge) where you rank. Pause also has Feedback. At the end, tap “📣 Share My Score” for a picture of your night to share.</li>
@@ -370,7 +371,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 #hudBtns .row{display:flex;gap:8px}#hudBtns .row button{flex:1;padding:0 6px}
 .storm-tag{color:#9fc6ff;font-size:11px;font-weight:700}
 </style>
-<div id="hud" class="screen">
+<div id="hud" class="screen"><div id="cubeHud"><div id="cubeOw" class="cubew"><i class="cb o"></i><span id="cubeO">0 / 25</span></div><div id="cubeBw" class="cubew"><i class="cb b"></i><span id="cubeB">0 / 25</span></div></div>
   <div class="tb">
     <div class="chip" id="miniWrap" style="padding:4px"><canvas id="mini"></canvas></div>
     <div class="chip" id="score">0<small>0 pythons</small></div>
@@ -601,6 +602,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 <div id="nestChip" class="hidden"></div>
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=178g"></script>
+<script type="module" src="game.js?v=179g"></script>
 </body>
 </html>
