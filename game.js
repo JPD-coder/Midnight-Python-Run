@@ -897,7 +897,7 @@ function act() {
 }
 /* ============ skunk apes: two walk the field each game; chase one down and photograph it ============ */
 const APE_PTS = { ape: 500 }, APE_FR = { ape: ['ape-1', 'ape-2', 'ape-4', 'ape-3'] }, APE_SNAP = 5, APE_NEAR = 8, APE_SHOTS = 3, APE_T = 6, APE_SPOOK = 75, APE_RUN = 42, APE_TIRED = 9, APE_CHASE = 20;
-let APEV = null; const APE_POL = ['jose', 'jeanpaul', 'jackie', 'chase', 'chris', 'lily', 'bob', 'rashad', 'maria'];
+let APEV = null; const APE_POL = ['rose', 'jose', 'jeanpaul', 'jackie', 'chase', 'chris', 'lily', 'bob', 'rashad', 'maria'];
 function apeInit() { G.apes = [{ kind: 'ape', at: NIGHT * (.15 + G.R() * .45), tries: 0 }]; }
 function apeSpawn(a, near) { const ok = veh === boat ? boatOK : truckOK; for (let t = 0; t < 50; t++) { const ang = veh.h + (Math.random() - .5) * 2.2, d = near || 130 + Math.random() * 90, x = veh.x + Math.sin(ang) * d, z = veh.z + Math.cos(ang) * d; if (x < 150 || x > W - 150 || z < 150 || z > H - 150 || !ok(x, z)) continue;
     const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX[APE_FR[a.kind][0]].clone(), color: 0xffffff, fog: false })); spr.material.map.needsUpdate = true; spr.center.set(.5, .02); spr.scale.set(5, 7.5, 1); spr.position.set(x, 0, z); scene.add(spr); a.tries++; a.live = { x, z, h: ang + 1.5, spr, life: 80, age: 0, chase: 0, flee: false, seed: Math.random() * 9, k: -1 }; return true; } a.at = G.t + 12; return false; }
@@ -1065,7 +1065,7 @@ async function liveRank(el) { await LB.ready; let rows = null, online = false; t
   el.innerHTML = `<p class="lg-rank">Right now you are <b>#${rank}</b> of ${all.length}${mine && mine.score > G.score ? ' · your best posted score is ' + mine.score : ''}</p><table class="lb"><thead><tr><th>#</th><th>Handle</th><th>Pythons</th><th>Score</th></tr></thead><tbody>${all.slice(0, 20).map((r, i) => `<tr class="${r.now ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.handle || 'Player')}${r.now ? ' (this game)' : ''}</td><td>${+r.caught || 0}</td><td><b>${+r.score || 0}</b></td></tr>`).join('')}</tbody></table><p class="lg-note">${online ? 'Online leaderboard · your score posts when the game ends' : 'Saved on this device (the online leaderboard isn’t available here)'}</p>`; }
 $('bLog').onclick = openLog; $('bLogClose').onclick = closeLog;
 /* ============ play tracker and feedback (stored on Railway; only the live GitHub game reports) ============ */
-const BUILD = '161', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
+const BUILD = '162', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
 const PID = (() => { try { let v = localStorage.getItem('mpr-pid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('mpr-pid', v); } return v; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 12); } })();
 function track(ev, extra) { if (!RELAY) return; try { fetch(RELAY + '/hit', { method: 'POST', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ id: PID, ev, mode: MODE, loc: LOC.name, hunter: GAR.hunter, build: BUILD }, extra || {})) }).catch(() => { }); } catch (e) { } }
 const FBQ = [['rating', 'Overall, how would you rate the game?', ['1', '2', '3', '4', '5']], ['driving', 'Driving and steering', ['Too loose', 'Just right', 'Too stiff']], ['speed', 'Vehicle speed', ['Too slow', 'Just right', 'Too fast']], ['capture', 'Capturing pythons', ['Too easy', 'Just right', 'Too hard']], ['clear', 'Was it clear what to do?', ['Yes', 'Mostly', 'No']], ['again', 'Would you play again?', ['Yes', 'Maybe', 'No']]];
@@ -1234,4 +1234,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 161'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 162'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
