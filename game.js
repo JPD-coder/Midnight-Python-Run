@@ -116,7 +116,7 @@ addEventListener('resize', resize);
 const IS_TOUCH = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || 'ontouchstart' in window;
 function needRotate() { return IS_TOUCH && innerHeight > innerWidth && ['race', 'capture', 'liftoff'].includes(state); }
 function updRot() { document.body.classList.toggle('portrait', innerHeight > innerWidth); const o = document.getElementById('rotOv'); if (o) o.classList.toggle('on', needRotate()); }
-function setTitleBg() { $('title').style.backgroundImage = `url(img/title-${innerWidth < innerHeight ? 'portrait' : 'wide'}.jpg)`; }
+function setTitleBg() { $('title').style.backgroundImage = 'url(img/title-hopper.jpg?v=1)'; }
 
 const loader = new THREE.TextureLoader(); const TEX = {};
 const ASSETS = ['truck-rear', 'truck-rear-turn-left', 'truck-rear-turn-right', 'truck-rear-three-quarter', 'truck-side-driver', 'truck-side-passenger', 'truck-front', 'truck-front-three-quarter',
@@ -208,7 +208,7 @@ function buildBillboards() {
   const info = canvasTex(512, 96, (g, w, h) => { g.fillStyle = '#3ddc84'; g.beginPath(); g.roundRect ? g.roundRect(4, 4, w - 8, h - 8, 40) : g.rect(4, 4, w - 8, h - 8); g.fill(); g.fillStyle = '#062'; g.font = '900 44px Inter,Arial'; g.textAlign = 'center'; g.fillText('👆 TAP FOR MORE INFO', w / 2, 64); });
   const post = new THREE.MeshStandardMaterial({ color: 0x222226, roughness: .6, metalness: .5 });
   const ad = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#13020c'; g.lineWidth = 14; g.strokeRect(12, 12, w - 24, h - 24); g.textAlign = 'center';
-    g.fillStyle = '#13020c'; g.font = '900 128px Inter,Arial'; g.fillText('ADVERTISE', w / 2, 200); g.fillText('HERE', w / 2, 330); g.fillStyle = '#e8741e'; g.font = '800 40px Inter,Arial'; g.fillText('Reach every player in Midnight Python Run', w / 2, 410); });
+    g.fillStyle = '#13020c'; g.font = '900 128px Inter,Arial'; g.fillText('ADVERTISE', w / 2, 200); g.fillText('HERE', w / 2, 330); g.fillStyle = '#e8741e'; g.font = '800 34px Inter,Arial'; g.fillText('Reach every player in Agent Hopper’s Python Run', w / 2, 410); });
   const fsu = canvasTex(1024, 512, (g, w, h) => { g.drawImage(ad.image, 0, 0); g.save(); g.translate(560, 300); g.rotate(-.16); g.font = '900 150px "Marker Felt","Comic Sans MS",Impact,sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round';
     g.shadowColor = 'rgba(255,120,20,.8)'; g.shadowBlur = 22; g.fillStyle = '#ff7a12'; g.fillText('FSU Who?', 0, 0); g.shadowBlur = 0; g.fillStyle = '#ff8a24'; for (let i = 0; i < 26; i++) { const x = -330 + i * 26 + Math.random() * 10, l = 20 + Math.random() * 90; g.fillRect(x, 8, 4 + Math.random() * 4, l); g.beginPath(); g.arc(x + 3, 8 + l, 5, 0, 7); g.fill(); }
     for (let i = 0; i < 260; i++) { g.globalAlpha = .5; g.fillRect(-400 + Math.random() * 800, -150 + Math.random() * 230, 2, 2); } g.restore(); });
@@ -259,7 +259,7 @@ function buildBillboards() {
 }
 (() => { const rc = new THREE.Raycaster(), v = new THREE.Vector2();
   canvas.addEventListener('pointerdown', e => { if (state !== 'race' && state !== 'liftoff') return; const r = canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); rc.setFromCamera(v, camera);
-    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && (b.kind === 'a' || b.kind === 'fsu')) location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Midnight Python Run'); else if (b && (b.kind === 'r' || b.kind === 'hire' || b.kind === 'sfwmd' || b.kind === 'btb' || b.kind === 'partners')) window.open('https://www.rewyld.ai', '_blank', 'noopener'); } }); })();
+    const hits = rc.intersectObjects(BILLS.flatMap(b => b.hit)); if (hits.length && hits[0].distance < 400) { const b = BILLS.find(q => q.hit.includes(hits[0].object)); if (b && (b.kind === 'a' || b.kind === 'fsu')) location.href = 'mailto:jpd@rewyld.ai?subject=' + encodeURIComponent('Advertising in Agent Hopper’s Python Run'); else if (b && (b.kind === 'r' || b.kind === 'hire' || b.kind === 'sfwmd' || b.kind === 'btb' || b.kind === 'partners')) window.open('https://www.rewyld.ai', '_blank', 'noopener'); } }); })();
 const ITEMS = [];
 function buildItems() {
   const logo = TEX['mascot'].image, mk = (bg, edge) => canvasTex(256, 256, (g, w) => { g.fillStyle = bg; g.fillRect(0, 0, w, w); g.strokeStyle = edge; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, w - 16); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, w / 2, 92, 0, 7); g.fill(); try { g.drawImage(logo, 40, 40, 176, 176); } catch (e) { } });
@@ -667,7 +667,7 @@ function beginNight(seed) {
 }
 $('bPractice').onclick = () => openGarage('practice'); $('bChallenge').onclick = () => { PICK_NEXT = () => openGarage('challenge'); getAccount() ? openPlayers() : openSignup(); }; $('bLocBack').onclick = () => show('locs', false); $('bMapBack').onclick = () => { if (state !== 'pick') return; show('map', false); try { cleanup(); } catch (e) { } state = 'title'; show('title'); pickLocation(MODE === 'challenge' ? 'challenge' : 'practice'); }; $('bBoard').onclick = () => { show('lb'); renderBoard($('lbList')); }; $('bLbClose').onclick = () => show('lb', false); $('bHow').onclick = () => show('how'); $('bHowClose').onclick = () => show('how', false); if (window.MPR_GARAGE === false) document.querySelectorAll('.r-garage').forEach(e => e.remove());
 $('bMute').onclick = () => { audioInit(); setMute(!AU.on); };
-const SPOTIFY_URL = 'https://open.spotify.com/'; // TODO: set to the Midnight Python Run playlist link
+const SPOTIFY_URL = 'https://open.spotify.com/'; // TODO: set to the Agent Hopper’s Python Run playlist link
 
 // Shrink text until it fits on one line, so the layout holds at any phone width or text zoom.
 function fitOne(el, max, min) { if (!el || !el.offsetParent) return; el.style.fontSize = max + 'px'; let f = max; while (f > min && el.scrollWidth > el.clientWidth + 1) { f -= .5; el.style.fontSize = f + 'px'; } }
@@ -1144,7 +1144,7 @@ async function liveRank(el) { await LB.ready; let rows = null, online = false; t
   el.innerHTML = `<p class="lg-rank">Right now you are <b>#${rank}</b> of ${all.length}${mine && mine.score > G.score ? ' · your best posted score is ' + mine.score : ''}</p><table class="lb"><thead><tr><th>#</th><th>Handle</th><th>Pythons</th><th>Score</th></tr></thead><tbody>${all.slice(0, 20).map((r, i) => `<tr class="${r.now ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.handle || 'Player')}${r.now ? ' (this game)' : ''}</td><td>${+r.caught || 0}</td><td><b>${+r.score || 0}</b></td></tr>`).join('')}</tbody></table><p class="lg-note">${online ? 'Online leaderboard · your score posts when the game ends' : 'Saved on this device (the online leaderboard isn’t available here)'}</p>`; }
 $('bLog').onclick = openLog; $('bLogClose').onclick = closeLog;
 /* ============ play tracker and feedback (stored on Railway; only the live GitHub game reports) ============ */
-const BUILD = '185', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
+const BUILD = '186', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
 const PID = (() => { try { let v = localStorage.getItem('mpr-pid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('mpr-pid', v); } return v; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 12); } })();
 function track(ev, extra) { if (!RELAY) return; try { fetch(RELAY + '/hit', { method: 'POST', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ id: PID, ev, mode: MODE, loc: LOC.name, hunter: GAR.hunter, build: BUILD }, extra || {})) }).catch(() => { }); } catch (e) { } }
 const FBQ = [['rating', 'Overall, how would you rate the game?', ['1', '2', '3', '4', '5']], ['driving', 'Driving and steering', ['Too loose', 'Just right', 'Too stiff']], ['speed', 'Vehicle speed', ['Too slow', 'Just right', 'Too fast']], ['capture', 'Capturing pythons', ['Too easy', 'Just right', 'Too hard']], ['clear', 'Was it clear what to do?', ['Yes', 'Mostly', 'No']], ['again', 'Would you play again?', ['Yes', 'Maybe', 'No']]];
@@ -1171,7 +1171,7 @@ async function makeShareCard() { const W = 1080, H = 1350, c = document.createEl
   const mg = g.createRadialGradient(880, 190, 20, 880, 190, 260); mg.addColorStop(0, 'rgba(230,238,255,.55)'); mg.addColorStop(1, 'rgba(230,238,255,0)'); g.fillStyle = mg; g.fillRect(560, 0, 520, 520); g.fillStyle = '#eef2fb'; g.beginPath(); g.arc(880, 190, 84, 0, 7); g.fill();
   if (hi) { const hh = 900, hw = hh * hi.width / hi.height; g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 40; g.drawImage(hi, W - hw - 40, H - 250 - hh, hw, hh); g.restore(); }
   const gr = g.createLinearGradient(0, H - 420, 0, H); gr.addColorStop(0, 'rgba(8,10,8,0)'); gr.addColorStop(.45, 'rgba(8,10,8,.85)'); gr.addColorStop(1, '#070807'); g.fillStyle = gr; g.fillRect(0, H - 420, W, 420);
-  g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 14; g.shadowOffsetY = 5; g.fillStyle = '#f5a623'; g.font = F(104); g.fillText('MIDNIGHT', 60, 150); g.fillStyle = '#fff'; g.font = F(84); g.fillText('PYTHON RUN', 60, 240);
+  g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 14; g.shadowOffsetY = 5; g.fillStyle = '#fff3dc'; g.font = F(52); g.fillText('AGENT HOPPER’S', 62, 104); g.fillStyle = '#f5a623'; g.font = F(104); g.fillText('PYTHON', 60, 200); { const w = g.measureText('PYTHON ').width; g.fillStyle = '#3c9cf0'; g.fillText('RUN', 60 + w, 200); }
   g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = '#9fc6ff'; g.font = F(34, 800); g.fillText(ch ? '1-HOUR CHALLENGE' : 'PRACTICE NIGHT', 62, 320);
   g.fillStyle = '#fff'; g.font = F(58); let nm = who; while (g.measureText(nm).width > 560 && nm.length > 4) nm = nm.slice(0, -2) + '…'; g.fillText(nm, 60, 420);
   g.fillStyle = '#cfc9d6'; g.font = F(34, 800); g.fillText('SCORE', 62, 500); g.fillStyle = '#f5a623'; g.font = F(190); g.fillText(String(G ? G.score : 0), 52, 670);
@@ -1182,10 +1182,10 @@ async function makeShareCard() { const W = 1080, H = 1350, c = document.createEl
   if (logo) { const lw = 270, lh = lw * logo.height / logo.width; g.drawImage(logo, W - lw - 56, H - 172 - lh / 2, lw, lh); }
   return c; }
 async function openShare() { show('shareScr'); const im = $('shImg'); im.removeAttribute('src'); $('shNote').textContent = 'Building your card…'; let c; try { c = await makeShareCard(); } catch (e) { $('shNote').textContent = 'Could not build the card.'; return; }
-  const url = c.toDataURL('image/png'); im.src = url; const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = blob && typeof File === 'function' ? new File([blob], 'midnight-python-run.png', { type: 'image/png' }) : null, text = 'I scored ' + (G ? G.score : 0) + ' on Midnight Python Run. Can you beat me? https://' + GAME_URL;
+  const url = c.toDataURL('image/png'); im.src = url; const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = blob && typeof File === 'function' ? new File([blob], 'agent-hoppers-python-run.png', { type: 'image/png' }) : null, text = 'I scored ' + (G ? G.score : 0) + ' on Agent Hopper’s Python Run. Can you beat me? https://' + GAME_URL;
   const can = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); $('shGo').style.display = can ? '' : 'none'; $('shNote').textContent = can ? '' : 'Press and hold the picture to save or share it.';
   $('shGo').onclick = async () => { try { await navigator.share({ files: [file], text }); } catch (e) { } };
-  $('shSave').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = 'midnight-python-run.png'; document.body.appendChild(a); a.click(); a.remove(); }; }
+  $('shSave').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = 'agent-hoppers-python-run.png'; document.body.appendChild(a); a.click(); a.remove(); }; }
 $('shClose').onclick = () => show('shareScr', false);
 function cleanup() { if (!G) return; G.systems.forEach(s => { scene.remove(s.spr, s.led, s.beam, s.lab, s.bat); s.tufts.forEach(t => scene.remove(t)); }); G.wild.forEach(w => scene.remove(w.spr)); (G.birds || []).forEach(b => scene.remove(b)); (G.deer || []).forEach(d => scene.remove(d.spr)); (G.waders || []).forEach(b => scene.remove(b.spr)); (G.flocks || []).forEach(f => f.birds.forEach(b => scene.remove(b.sp))); G.flocks = []; (G.nestList || []).forEach(n => scene.remove(n.spr)); (G.apes || []).forEach(a => a.live && scene.remove(a.live.spr)); $('nestChip').classList.add('hidden'); G.cars.forEach(c => scene.remove(c.body, c.g1, c.g2)); G.frogs.forEach(f => scene.remove(f)); G.relocs.forEach(r => scene.remove(r.spr)); if (G.loose) scene.remove(G.loose.mesh); stormLevel = 0; }
 
@@ -1301,7 +1301,7 @@ function load() {
   PRELOAD_IMG.forEach(n => { const i = new Image(); i.onload = i.onerror = tick; i.src = 'img/' + n + '.webp?v=19'; });
   MAPIMG.onload = MAPIMG.onerror = tick; MAPIMG.src = 'img/' + LOC.map + '.webp?v=19';
   const ri = new Image(); ri.onload = () => { const c = document.createElement('canvas'); c.width = GW; c.height = GH; const g = c.getContext('2d'); g.drawImage(ri, 0, 0); const d = g.getImageData(0, 0, GW, GH).data; RISK = new Uint8Array(GW * GH); for (let i = 0; i < GW * GH; i++) RISK[i] = d[i * 4]; despeckle(); clumpRisk(); buildHammocks(); try { MAPSRC = buildTerrainMap(); } catch (e) { MAPSRC = null; } tick(); }; ri.onerror = tick; ri.src = 'img/' + LOC.risk + '.png?v=14';
-  const ti = new Image(); ti.onload = ti.onerror = tick; ti.src = 'img/title-wide.jpg';
+  const ti = new Image(); ti.onload = ti.onerror = tick; ti.src = 'img/title-hopper.jpg?v=1';
 }
 function ready() {
   buildWorld(); buildVehicles(); buildRain(); buildFX(); buildBillboards(); buildItems(); setTitleBg(); resize();
@@ -1323,4 +1323,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 185'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 186'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
