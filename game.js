@@ -865,7 +865,7 @@ const tgt = $('tgt'), dot = $('dot'), bAct = $('bFire');
 function curHunter() { let k = null; try { k = (typeof GAR !== 'undefined' && GAR.hunter) || localStorage.getItem('mpr-hunter'); } catch (e) { } return HUNTERS.find(h => h[0] === k) || HUNTERS[0]; }
 function showHunter(on) { const el = $('capHunter'); if (!el) return; if (on) { const h = curHunter(); el.src = 'img/hunter-' + h[0] + '.webp?v=16'; $('capHName').textContent = h[1]; el.classList.remove('in'); $('capHWrap').classList.remove('hidden'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in'))); } else $('capHWrap').classList.add('hidden'); }
 function setCapStep(n) {
-  $('capStep').classList.remove('win'); $('capBar').parentElement.style.visibility = ''; CAP.step = n; CAP.phase = 0; CAP.st = STAGE_T[n] || 0; [swipe, bull, $('pithN'), $('hMark'), meter, $('choose'), $('capInfo'), tgt, dot, bAct].forEach(e => e.classList.add('hidden')); capImg.style.display = 'none'; showX(false);
+  $('capStep').classList.remove('win'); $('capBar').parentElement.style.visibility = ''; CAP.step = n; CAP.phase = 0; CAP.inT = 0; CAP.st = STAGE_T[n] || 0; [swipe, bull, $('pithN'), $('hMark'), meter, $('choose'), $('capInfo'), tgt, dot, bAct].forEach(e => e.classList.add('hidden')); capImg.style.display = 'none'; showX(false);
   const scope = n === 1 && CAP.mode === 'shoot'; $('scope').classList.toggle('hidden', !scope); fp.classList.toggle('hidden', n === 0 || scope);
   camera.fov = n === 0 ? 15 : scope ? 9 : 62; camera.updateProjectionMatrix();
   $('aimPt').classList.add('hidden'); showHunter(n === 0); if (n === 0) { $('missN').textContent = ''; $('choose').classList.remove('hidden'); CAP.trophy = !!(CAP.target.kind === 'sys' && CAP.target.a.trophy); $('capStep').innerHTML = CAP.trophy ? '🚨 MEGA PYTHON! ' + CAP.len + ' ft<small>It fights harder · +500 bonus points · Shoot it, or Grab it by hand for +25 points</small>' : 'Python confirmed!<small>Shoot it, or Grab it by hand for +25 points</small>'; $('capBar').style.width = '100%'; let seen = false; try { seen = localStorage.getItem('mpr-capinfo-v2') === '1'; } catch (e) {} if (!seen && !G.capInfo) { G.capInfo = true; $('capInfo').classList.remove('hidden'); } }
@@ -881,11 +881,11 @@ const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 function brainWorld() { const r = CAP.rifle, sp = r.spr; return _v.set(sp.position.x, sp.position.y + r.head.y, sp.position.z).addScaledVector(r.R, -r.head.x); }
 function toScreen(v) { const p = v.clone().project(camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; }
 function placeEyes() { const r = CAP.rifle, sp = r.spr; if (!sp) return; const pxPerM = innerHeight / (2 * 24 * Math.tan(camera.fov * Math.PI / 360)); [[-.07, .02], [.07, .02]].forEach(([u, v], i) => { const w = _w.set(sp.position.x, sp.position.y + r.head.y + v, sp.position.z).addScaledVector(r.R, -(r.head.x + u)), [x, y] = toScreen(w), el = document.querySelectorAll('.xeye')[i]; el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = el.style.height = Math.max(18, .22 * pxPerM) + 'px'; }); }
-function dotInRing() { const a = dot.getBoundingClientRect(), b = tgt.getBoundingClientRect(); return Math.hypot(a.left + a.width / 2 - (b.left + b.width / 2), a.top + a.height / 2 - (b.top + b.height / 2)) < b.width / 2 - a.width * .3; }
+function dotInRing() { const a = dot.getBoundingClientRect(), b = tgt.getBoundingClientRect(); return Math.hypot(a.left + a.width / 2 - (b.left + b.width / 2), a.top + a.height / 2 - (b.top + b.height / 2)) < b.width / 2 + (CAP && CAP.mode === 'grab' ? 5 : -a.width * .3); }
 function flashRed() { const fl = $('flash'); fl.style.background = '#c00'; fl.style.transition = 'none'; fl.style.opacity = .5; setTimeout(() => { fl.style.transition = 'opacity .4s'; fl.style.opacity = 0; setTimeout(() => fl.style.background = '', 400); }, 80); }
 function flashWhite(o) { const fl = $('flash'); fl.style.background = '#fff6d0'; fl.style.transition = 'none'; fl.style.opacity = o; setTimeout(() => { fl.style.transition = 'opacity .25s'; fl.style.opacity = 0; setTimeout(() => fl.style.background = '', 260); }, 50); }
 function act() {
-  if (!CAP || CAP.done || CAP.busy) return; const hit = dotInRing();
+  if (!CAP || CAP.done || CAP.busy) return; const hit = dotInRing() || (CAP.inT && performance.now() - CAP.inT < 140);
   if (CAP.step === 1 && CAP.mode === 'shoot') { CAP.rifle.kick = 1; sfx.thud(); flashWhite(.55);
     if (hit) { CAP.busy = true; CAP.rifle.dead = true; $('capStep').innerHTML = 'Head shot!'; sfx.good(); showX(true); placeEyes(); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; showX(false); setCapStep(3); } }, 1100); }
     else miss('Missed the shot!'); return; }
@@ -942,10 +942,11 @@ function updateCapture(dt) {
   if (CAP.st <= 0) return CAP.step === 3 ? capEnd(true, null, true) : capEnd(false, 'Too slow · it got away');
   const sz = Math.max(46, Math.min(W, H) * .14);
   if (CAP.step === 1 && CAP.mode === 'shoot') { tgt.style.width = tgt.style.height = sz + 'px'; tgt.style.left = W / 2 + 'px'; tgt.style.top = H / 2 + 'px'; placeDotShoot(); }
-  else { const P = CAP.step === 3 ? BRAIN_GRAB : CAP.step === 2 ? BODY_NECK : NECK_READY, [bx, by] = IMGXY(P[0], P[1]), w = CAP.step === 3 ? 1.25 : CAP.step === 2 ? 1.7 : 2.0, A = CAP.step === 3 ? .13 : CAP.step === 2 ? .14 : .16;
-    dot.style.left = bx + 'px'; dot.style.top = by + 'px'; { const ap = $('aimPt'), on = CAP.mode === 'grab' && CAP.step <= 2; ap.classList.toggle('hidden', !on); if (on) { ap.style.left = bx + 'px'; ap.style.top = by + 'px'; } } const q = p * w * (CAP.trophy ? 1.4 : 1) + .9;
+  else { const P = CAP.step === 3 ? BRAIN_GRAB : CAP.step === 2 ? BODY_NECK : NECK_READY, [bx, by] = IMGXY(P[0], P[1]), w = CAP.step === 3 ? 1.25 : CAP.step === 2 ? 1.3 : 1.35, A = Math.min(CAP.step === 3 ? .13 : CAP.step === 2 ? .14 : .16, 125 / W);
+    dot.style.left = bx + 'px'; dot.style.top = by + 'px'; { const ap = $('aimPt'), on = CAP.mode === 'grab' && CAP.step <= 2; ap.classList.toggle('hidden', !on); if (on) { ap.style.left = bx + 'px'; ap.style.top = by + 'px'; } } const q = p * w * (CAP.trophy ? 1.25 : 1) + .9;
     // figure-eight that sweeps through the brain dot about every 2.5 s (pith) / 1.6 s (grab)
-    tgt.style.width = tgt.style.height = sz + 'px'; tgt.style.left = bx + Math.sin(q) * W * A + Math.sin(p * .7) * sz * .12 + 'px'; tgt.style.top = by + Math.sin(2 * q) * H * .12 + Math.cos(p * .9) * sz * .1 + 'px'; }
+    tgt.style.width = tgt.style.height = sz + 'px'; tgt.style.left = bx + Math.sin(q) * W * A + Math.sin(p * .7) * sz * .12 + 'px'; tgt.style.top = by + Math.sin(2 * q) * Math.min(H * .12, 48) + Math.cos(p * .9) * sz * .1 + 'px'; }
+  if (dotInRing()) CAP.inT = performance.now();
 }
 function placeDotShoot() { if (!CAP.rifle.spr) return; const [x, y] = toScreen(brainWorld()); dot.style.left = x + 'px'; dot.style.top = y + 'px'; }
 function vehVis(on) { [truckSprite, truck.shadow, boatObj, boatObj.shadow, boatObj.lamp, ...boatObj.tails, ...tGlows, FX.beam].forEach(o => { if (o) o.visible = on; }); }
@@ -1041,7 +1042,7 @@ async function liveRank(el) { await LB.ready; let rows = null, online = false; t
   el.innerHTML = `<p class="lg-rank">Right now you are <b>#${rank}</b> of ${all.length}${mine && mine.score > G.score ? ' · your best posted score is ' + mine.score : ''}</p><table class="lb"><thead><tr><th>#</th><th>Handle</th><th>Pythons</th><th>Score</th></tr></thead><tbody>${all.slice(0, 20).map((r, i) => `<tr class="${r.now ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.handle || 'Player')}${r.now ? ' (this game)' : ''}</td><td>${+r.caught || 0}</td><td><b>${+r.score || 0}</b></td></tr>`).join('')}</tbody></table><p class="lg-note">${online ? 'Online leaderboard · your score posts when the game ends' : 'Saved on this device (the online leaderboard isn’t available here)'}</p>`; }
 $('bLog').onclick = openLog; $('bLogClose').onclick = closeLog;
 /* ============ play tracker and feedback (stored on Railway; only the live GitHub game reports) ============ */
-const BUILD = '155', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
+const BUILD = '156', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
 const PID = (() => { try { let v = localStorage.getItem('mpr-pid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('mpr-pid', v); } return v; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 12); } })();
 function track(ev, extra) { if (!RELAY) return; try { fetch(RELAY + '/hit', { method: 'POST', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ id: PID, ev, mode: MODE, loc: LOC.name, hunter: GAR.hunter, build: BUILD }, extra || {})) }).catch(() => { }); } catch (e) { } }
 const FBQ = [['rating', 'Overall, how would you rate the game?', ['1', '2', '3', '4', '5']], ['driving', 'Driving and steering', ['Too loose', 'Just right', 'Too stiff']], ['speed', 'Vehicle speed', ['Too slow', 'Just right', 'Too fast']], ['capture', 'Capturing pythons', ['Too easy', 'Just right', 'Too hard']], ['clear', 'Was it clear what to do?', ['Yes', 'Mostly', 'No']], ['again', 'Would you play again?', ['Yes', 'Maybe', 'No']]];
@@ -1210,4 +1211,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 155'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 156'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
