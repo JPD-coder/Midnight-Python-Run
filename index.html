@@ -144,7 +144,7 @@ body.portrait #mapLegend{font-size:10.5px!important;column-gap:8px!important;pad
 <style id="win-banner">#capStep.win{position:fixed!important;left:50%!important;top:max(10px,env(safe-area-inset-top))!important;right:auto!important;transform:translateX(-50%)!important;width:min(720px,88vw)!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;box-sizing:border-box;text-align:center!important;padding:14px 26px 16px!important;background:linear-gradient(180deg,rgba(14,11,18,.94),rgba(8,6,12,.9))!important;border:3px solid #f5a623!important;border-radius:18px!important;box-shadow:0 10px 30px rgba(0,0,0,.6)!important;z-index:6!important}
 #capStep.win b{display:block;font-size:clamp(28px,5.4vw,48px);line-height:1;font-weight:900;color:#f5a623;letter-spacing:2px;text-shadow:0 3px 0 #7a3c00,0 6px 14px rgba(0,0,0,.6)}
 #capStep.win span{display:block;margin-top:8px;white-space:normal;text-wrap:balance;overflow-wrap:break-word;font-size:clamp(17px,3.3vw,28px);line-height:1.18;font-weight:900;color:#fff;text-shadow:0 2px 6px #000}
-#capRes .rlogo{display:block;height:clamp(22px,7vh,34px);margin:6px auto 0;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}#capRes{left:0!important;right:0!important;bottom:0!important;padding:26px 12px max(8px,env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78) 45%)}#capRes:empty{display:none}#capRes small{color:#e6e2ea!important}</style>
+#capStep.win .rlogo{display:block;height:clamp(24px,8vh,40px);margin:10px auto 0;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}#capRes{left:0!important;right:0!important;bottom:0!important;padding:26px 12px max(8px,env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78) 45%)}#capRes:empty{display:none}#capRes small{color:#e6e2ea!important}</style>
 <style id="log-css">#logScr{z-index:45;background:rgba(6,2,8,.9);overflow:hidden;align-items:stretch;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-sizing:border-box}
 .lg-card{width:min(860px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:#15111b;border:2px solid #f5a623;border-radius:18px;padding:0 16px 18px;box-sizing:border-box;color:#ece8f0}
 .lg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:#15111b;padding:12px 0 8px;z-index:1}.lg-head h2{margin:0;font-size:22px}.lg-head button{min-height:40px;padding:0 22px;border-radius:20px;font-weight:900;font-size:15px}
@@ -160,6 +160,15 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 .fb-note{color:#ff9b8f;font-size:13px;min-height:18px;margin:8px 0 0}.fb-thanks{text-align:center;padding:36px 10px}.fb-thanks b{display:block;font-size:28px;color:#f5a623}.fb-thanks span{color:#cfc9d6}
 #pause .fb-btn{margin-top:4px}</style>
 <style id="fire-left">html body #bFire{right:calc(max(8px,env(safe-area-inset-right)) + 9vw)!important;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 18vh)!important;width:min(108px,26vh)!important;height:min(108px,26vh)!important;font-size:21px!important;box-shadow:0 0 0 3px #fff,0 0 0 7px rgba(0,0,0,.6),0 8px 22px rgba(0,0,0,.75)!important}</style>
+<style id="players-css">#players{background:rgba(8,1,5,.92);z-index:45;align-items:center;justify-content:center;overflow:auto;padding:12px}
+.pl-card{background:#1d0814;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 20px 18px;width:min(520px,100%);max-height:100%;overflow:auto;box-sizing:border-box}
+.pl-step{font-size:11px;font-weight:900;letter-spacing:2px;color:#f5a623}.pl-card h2{margin:2px 0 2px;font-size:24px}
+.pl-row{display:flex;gap:8px;margin-top:8px}.pl-pick{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 16px;border-radius:14px;border:2px solid rgba(255,255,255,.18);background:#0c0a10;color:#fff;text-align:left}
+.pl-pick b{font-size:18px}.pl-pick small{color:#a9a6b0;font-size:12px}.pl-pick.cur{border-color:#f5a623}.pl-pick.cur small{color:#f5a623}
+.pl-del{width:44px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#a9a6b0;font-size:16px}
+.pl-new{width:100%;min-height:48px;margin-top:10px;border-radius:14px;font-weight:900;font-size:16px}.pl-l{display:block;margin-top:12px;font-size:13px;font-weight:700}
+.pl-l input{display:block;width:100%;box-sizing:border-box;margin-top:5px;background:#0c0a10;color:#fff;border:1px solid #4a4254;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
+.pl-go{width:100%;min-height:48px;margin-top:10px;border-radius:14px;font-weight:900;font-size:16px}.pl-err{color:#ff9b8f;font-size:13px;min-height:16px;margin:8px 0 0}.pl-back{min-height:40px;padding:0 22px;border-radius:20px;margin-top:4px}</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -483,6 +492,10 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 #report .heat i{display:block;height:100%;background:var(--or)}
 @media(max-width:600px){#report .big{grid-template-columns:repeat(2,minmax(0,1fr))}#report td.hint{display:none}}
 </style>
+<div id="players" class="screen"><div class="card pl-card"><div class="pl-step">STEP 1</div><h2>Who’s Playing?</h2><p class="dim" id="plNote"></p><div id="plList"></div>
+<button type="button" id="plNew" class="btn-ghost pl-new">＋ New Player</button>
+<form id="plForm"><div id="plAdd" class="hidden"><label class="pl-l">New player’s handle (shown on the leaderboard)<input id="plHandle" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="e.g. SwampKid"></label><p class="dim" style="margin:6px 0 0">No other details needed. This player is added under the sign-up already on this phone.</p><button class="btn-or pl-go" id="plGo">Add Player &amp; Next</button></div></form>
+<p id="plErr" class="pl-err"></p><button type="button" id="plCancel" class="btn-ghost pl-back">Back</button></div></div>
 <div id="signup" class="screen"><form id="suForm" class="card" autocomplete="on">
   <h2>Join the 1-Hour Challenge</h2><p class="dim">Sign up once to post your score on the leaderboard. Only your handle is shown publicly.</p>
   <div class="grid"><label>First name<input id="su_first" autocomplete="given-name" maxlength="80"></label><label>Last name<input id="su_last" autocomplete="family-name" maxlength="80"></label>
@@ -497,7 +510,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
   <label class="ck"><input type="checkbox" id="su_age"> I’m 13 or older</label>
   <label class="ck"><input type="checkbox" id="su_ok"> I agree that Rewyld stores this information to run the contest and leaderboard</label>
   <label class="ck"><input type="checkbox" id="su_mk"> Send me Rewyld news and offers (optional)</label>
-  <div id="suErr"></div><div class="btns"><button type="button" id="bSuCancel" class="btn-ghost">Cancel</button><button id="bSuGo" class="btn-or">Start the Challenge</button></div></form></div>
+  <div id="suErr"></div><div class="btns"><button type="button" id="bSuCancel" class="btn-ghost">Cancel</button><button id="bSuGo" class="btn-or">Next</button></div></form></div>
 <div id="lb" class="screen"><div class="card"><h2>Leaderboard</h2><p class="dim">1-Hour Challenge · best score per player</p><div id="lbList" class="lbwrap"></div><div class="btns"><button id="bLbClose" class="btn-or">Close</button></div></div></div>
 <div id="dq" class="screen"><div class="card"><h2 id="dqTitle">🛸 Launch a drone?</h2><p id="dqTxt" class="dim" style="font-size:15px;color:#ddd"></p><div class="btns"><button id="dqNo" class="btn-ghost">Not now</button><button id="dqGo" class="btn-or">Launch</button></div></div></div>
 <div id="garage" class="screen"><div class="gwrap">
@@ -516,6 +529,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=147g"></script>
+<script type="module" src="game.js?v=148g"></script>
 </body>
 </html>
