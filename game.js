@@ -849,8 +849,8 @@ function startCapture(target) {
   if (target.kind === 'sys') G.alerts = G.alerts.filter(a => a !== target.a); else { scene.remove(target.p.mesh); G.loose = null; }
   show('hud', false); $('touch').style.display = 'none'; $('msg').style.opacity = 0; head.intensity = 2.6; show('cap'); $('capRes').innerHTML = ''; setCapStep(0);
 }
-const IMGXY = (fx, fy) => { const W = innerWidth, H = innerHeight, iw = 1671, ih = 941, k = Math.max(W / iw, H / ih), ox = (W - iw * k) * .5, oy = (H - ih * k) * (CAP && CAP.step >= 2 ? .12 : .55), sc = (CAP && CAP.sc) || 1; const x = ox + fx * iw * k, y = oy + fy * ih * k; return [W * .5 + (x - W * .5) * sc, H * .4 + (y - H * .4) * sc, k * sc]; };
-const STAGE_T = { 1: 12, 3: 10 }, HS = 1.69, HW = HS * 1360 / 838, BU = .1721, BV = .9081, BRAIN_READY = [.503, .295], BRAIN_GRAB = [.468, .175];
+const IMGXY = (fx, fy) => { const W = innerWidth, H = innerHeight, iw = 1671, ih = 941, k = Math.max(W / iw, H / ih), ox = (W - iw * k) * .5, oy = (H - ih * k) * (CAP && CAP.oy != null ? CAP.oy : CAP && CAP.step >= 2 ? .12 : .55), sc = (CAP && CAP.sc) || 1; const x = ox + fx * iw * k, y = oy + fy * ih * k; return [W * .5 + (x - W * .5) * sc, H * .4 + (y - H * .4) * sc, k * sc]; };
+const STAGE_T = { 1: 12, 2: 10, 3: 10 }, NECK_READY = [.632, .43], BODY_NECK = [.47, .79], HS = 1.69, HW = HS * 1360 / 838, BU = .1721, BV = .9081, BRAIN_READY = [.503, .295], BRAIN_GRAB = [.468, .175];
 const rifleOn = () => CAP && CAP.rifle && CAP.mode !== 'grab' && CAP.step <= 1;
 const tgt = $('tgt'), dot = $('dot'), bAct = $('bFire');
 function curHunter() { let k = null; try { k = (typeof GAR !== 'undefined' && GAR.hunter) || localStorage.getItem('mpr-hunter'); } catch (e) { } return HUNTERS.find(h => h[0] === k) || HUNTERS[0]; }
@@ -862,8 +862,9 @@ function setCapStep(n) {
   showHunter(n === 0); if (n === 0) { $('missN').textContent = ''; $('choose').classList.remove('hidden'); $('capStep').innerHTML = 'Python confirmed!<small>Shoot it, or Grab it by hand for +25 points</small>'; $('capBar').style.width = '100%'; let seen = false; try { seen = localStorage.getItem('mpr-capinfo-v2') === '1'; } catch (e) {} if (!seen && !G.capInfo) { G.capInfo = true; $('capInfo').classList.remove('hidden'); } }
   if (n === 1) { tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); updMiss();
     if (CAP.mode === 'shoot') { bAct.textContent = 'FIRE'; tgt.className = 'scopering'; $('capStep').innerHTML = 'Line up the shot<small>Tap FIRE when the target is centered on its head</small>'; }
-    else { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = ''; fpBg.style.objectPosition = '50% 55%'; fpBg.src = 'img/cap-ready.webp?v=19'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; bAct.textContent = 'GRAB'; tgt.className = ''; $('capStep').innerHTML = 'Grab it<small>Tap GRAB when the target is centered on its head</small>'; } }
-  if (n === 3) { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = 'grabbed'; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-grab.webp?v=19'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; tgt.className = ''; tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); bAct.textContent = 'PITH'; $('capStep').innerHTML = 'Pith it<small>Tap PITH when the target is centered on its head · 10 s</small>'; }
+    else { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = ''; fpBg.style.objectPosition = '50% 55%'; CAP.oy = .55; fpBg.src = 'img/cap-ready.webp?v=19'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; bAct.textContent = 'GRAB'; tgt.className = ''; $('capStep').innerHTML = 'Grab the neck<small>Tap GRAB when the target is centered on its neck</small>'; } }
+  if (n === 2) { tgt.className = ''; tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); bAct.textContent = 'GRAB'; updMiss(); $('capStep').innerHTML = 'Now grab the body<small>Tap GRAB when the target is centered on its body</small>'; }
+  if (n === 3) { if (CAP.rifle.spr) { scene.remove(CAP.rifle.spr); CAP.rifle.spr = null; } fpBg.className = 'grabbed'; fpBg.style.objectPosition = '50% 12%'; CAP.oy = .12; fpBg.src = 'img/cap-grab.webp?v=19'; CAP.sc = 1.02; fpBg.style.transform = 'scale(1.02)'; tgt.className = ''; tgt.classList.remove('hidden'); dot.classList.remove('hidden'); bAct.classList.remove('hidden'); bAct.textContent = 'PITH'; $('capStep').innerHTML = 'Pith it<small>Tap PITH when the target is centered on its head · 10 s</small>'; }
 }
 function updMiss() { $('ammo').textContent = ''; $('missN').textContent = CAP.misses ? '✕'.repeat(CAP.misses) + ' (2 = it escapes)' : ''; }
 function showX(on) { document.querySelectorAll('.xeye').forEach(x => x.classList.toggle('hidden', !on)); }
@@ -880,8 +881,9 @@ function act() {
     if (hit) { CAP.busy = true; CAP.rifle.dead = true; $('capStep').innerHTML = 'Head shot!'; sfx.good(); showX(true); placeEyes(); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; showX(false); setCapStep(3); } }, 1100); }
     else miss('Missed the shot!'); return; }
   if (CAP.step === 1) { CAP.busy = true; fpBg.className = 'reach';
-    if (hit) { sfx.thud(); setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = ''; fpBg.style.objectPosition = '50% 12%'; fpBg.src = 'img/cap-neck.webp?v=19'; CAP.step = 2; setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; setCapStep(3); } }, 650); }, 280); }
+    if (hit) { sfx.thud(); setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = ''; fpBg.style.objectPosition = '50% 80%'; CAP.oy = .8; fpBg.src = 'img/cap-neck.webp?v=19'; tgt.classList.add('hidden'); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; setCapStep(2); } }, 550); }, 280); }
     else setTimeout(() => { if (!CAP || CAP.done) return; fpBg.className = 'bite'; flashRed(); sfx.bad(); miss('Bitten!'); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; fpBg.className = ''; } }, 700); }, 200); return; }
+  if (CAP.step === 2) { if (hit) { CAP.busy = true; sfx.thud(); tgt.classList.add('hit'); setTimeout(() => { if (CAP && !CAP.done) { CAP.busy = false; tgt.classList.remove('hit'); setCapStep(3); } }, 350); } else { flashRed(); sfx.bad(); miss('It slipped your grip!'); } return; }
   if (CAP.step === 3) { if (hit) { CAP.busy = true; sfx.thud(); flashWhite(.35); tgt.classList.add('hit'); setTimeout(() => CAP && !CAP.done && capEnd(true), 300); } else { sfx.bad(); flashCap('Not lined up · wait for the dot'); } }
 }
 function miss(t) { CAP.misses++; updMiss(); flashCap(t + (CAP.misses < 2 ? ' One more miss and it escapes.' : '')); if (CAP.misses >= 2) setTimeout(() => CAP && !CAP.done && capEnd(false, CAP.mode === 'grab' ? 'Bitten twice · it got away' : 'Two misses · it got away'), 450); }
@@ -898,9 +900,9 @@ function updateCapture(dt) {
   if (CAP.busy && CAP.step <= 2) { if (CAP.mode === 'shoot' && CAP.step === 1) placeDotShoot(); return; }
   CAP.st -= dt; $('capBar').style.width = clamp(CAP.st / STAGE_T[CAP.step] * 100, 0, 100) + '%';
   if (CAP.st <= 0) return CAP.step === 3 ? capEnd(true, null, true) : capEnd(false, 'Too slow · it got away');
-  const sz = Math.max(64, Math.min(W, H) * .2);
+  const sz = Math.max(46, Math.min(W, H) * .14);
   if (CAP.step === 1 && CAP.mode === 'shoot') { tgt.style.width = tgt.style.height = sz + 'px'; tgt.style.left = W / 2 + 'px'; tgt.style.top = H / 2 + 'px'; placeDotShoot(); }
-  else { const [bx, by] = CAP.step === 3 ? IMGXY(BRAIN_GRAB[0], BRAIN_GRAB[1]) : IMGXY(BRAIN_READY[0], BRAIN_READY[1]), w = CAP.step === 3 ? 1.25 : 2.0, A = CAP.step === 3 ? .13 : .16;
+  else { const P = CAP.step === 3 ? BRAIN_GRAB : CAP.step === 2 ? BODY_NECK : NECK_READY, [bx, by] = IMGXY(P[0], P[1]), w = CAP.step === 3 ? 1.25 : CAP.step === 2 ? 1.7 : 2.0, A = CAP.step === 3 ? .13 : CAP.step === 2 ? .14 : .16;
     dot.style.left = bx + 'px'; dot.style.top = by + 'px'; const q = p * w + .9;
     // figure-eight that sweeps through the brain dot about every 2.5 s (pith) / 1.6 s (grab)
     tgt.style.width = tgt.style.height = sz + 'px'; tgt.style.left = bx + Math.sin(q) * W * A + Math.sin(p * .7) * sz * .12 + 'px'; tgt.style.top = by + Math.sin(2 * q) * H * .12 + Math.cos(p * .9) * sz * .1 + 'px'; }
@@ -999,7 +1001,7 @@ async function liveRank(el) { await LB.ready; let rows = null, online = false; t
   el.innerHTML = `<p class="lg-rank">Right now you are <b>#${rank}</b> of ${all.length}${mine && mine.score > G.score ? ' · your best posted score is ' + mine.score : ''}</p><table class="lb"><thead><tr><th>#</th><th>Handle</th><th>Pythons</th><th>Score</th></tr></thead><tbody>${all.slice(0, 20).map((r, i) => `<tr class="${r.now ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.handle || 'Player')}${r.now ? ' (this game)' : ''}</td><td>${+r.caught || 0}</td><td><b>${+r.score || 0}</b></td></tr>`).join('')}</tbody></table><p class="lg-note">${online ? 'Online leaderboard · your score posts when the game ends' : 'Saved on this device (the online leaderboard isn’t available here)'}</p>`; }
 $('bLog').onclick = openLog; $('bLogClose').onclick = closeLog;
 /* ============ play tracker and feedback (stored on Railway; only the live GitHub game reports) ============ */
-const BUILD = '150', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
+const BUILD = '151', RELAY = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^https?:\/\/localhost[:/]/.test(q)) return q.replace(/\/$/, ''); return /(^|\.)github\.io$/.test(location.hostname) ? 'https://relay-production-1887bad0.up.railway.app' : ''; })();
 const PID = (() => { try { let v = localStorage.getItem('mpr-pid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('mpr-pid', v); } return v; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 12); } })();
 function track(ev, extra) { if (!RELAY) return; try { fetch(RELAY + '/hit', { method: 'POST', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ id: PID, ev, mode: MODE, loc: LOC.name, hunter: GAR.hunter, build: BUILD }, extra || {})) }).catch(() => { }); } catch (e) { } }
 const FBQ = [['rating', 'Overall, how would you rate the game?', ['1', '2', '3', '4', '5']], ['driving', 'Driving and steering', ['Too loose', 'Just right', 'Too stiff']], ['speed', 'Vehicle speed', ['Too slow', 'Just right', 'Too fast']], ['capture', 'Capturing pythons', ['Too easy', 'Just right', 'Too hard']], ['clear', 'Was it clear what to do?', ['Yes', 'Mostly', 'No']], ['again', 'Would you play again?', ['Yes', 'Maybe', 'No']]];
@@ -1140,4 +1142,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 150'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 151'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
