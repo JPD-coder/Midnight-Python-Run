@@ -1022,8 +1022,8 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 function captureCamera(now) { const c = CAP.cam, t = now * .001; camera.position.set(c.p.x + Math.sin(t * 1.3) * .05, c.p.y + Math.sin(t * 1.9) * .04, c.p.z + Math.cos(t * 1.1) * .05); camera.lookAt(c.l);
   head.position.copy(camera.position); head.target.position.copy(c.l); if (CAP.sy) { CAP.sy.beam.visible = false; CAP.sy.lab.visible = false; CAP.sy.led.visible = true; CAP.sy.led.material.color.setHex(0x3ddc84); } }
 function updateCamera(dt, snap) { if (camera.near !== .1) { camera.near = .1; camera.updateProjectionMatrix(); }
-  const fx = Math.sin(veh.h), fz = Math.cos(veh.h), isT = veh === truck, back = isT ? 15 : 16.5, hgt = isT ? 9.6 : 8.6;
-  const tp = new THREE.Vector3(veh.x - fx * back, hgt, veh.z - fz * back), tl = new THREE.Vector3(veh.x + fx * 12, isT ? 3.4 : 2.4, veh.z + fz * 12);
+  const fx = Math.sin(veh.h), fz = Math.cos(veh.h), isT = veh === truck, back = isT ? 16.5 : 18, hgt = isT ? 13.2 : 12.2;
+  const tp = new THREE.Vector3(veh.x - fx * back, hgt, veh.z - fz * back), tl = new THREE.Vector3(veh.x + fx * 16, isT ? 2.6 : 1.8, veh.z + fz * 16);
   if (snap) { camPos.copy(tp); camLook.copy(tl); } else { camPos.lerp(tp, clamp(dt * 10, 0, 1)); camLook.lerp(tl, clamp(dt * 14, 0, 1)); } camera.position.copy(camPos); camera.lookAt(camLook);
 }
 function updateLights() {
@@ -1103,4 +1103,4 @@ window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 143'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 144'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
