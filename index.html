@@ -226,7 +226,8 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 <style id="title-hopper">
 #title{background-color:#000!important}
 @media (orientation:portrait){#title{background-size:auto calc(100% - 214px - env(safe-area-inset-top))!important;background-position:center calc(env(safe-area-inset-top) + 18px)!important}}
-@media (orientation:landscape){#title{background-size:auto 100%!important;background-position:6% center!important}}
+@media (orientation:landscape){#title{background-size:auto 100%,cover!important;background-position:max(3vw,env(safe-area-inset-left)) center,center!important;background-repeat:no-repeat!important}
+#title .panel{position:absolute!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;left:calc(max(3vw,env(safe-area-inset-left)) + 66.7vh)!important;right:max(2vw,env(safe-area-inset-right))!important;margin:0 auto!important;width:min(440px,calc(92vw - 66.7vh))!important}}
 .ape-acts{position:relative;z-index:3;display:flex;gap:10px;justify-content:center;margin-top:min(10px,1.6vh)}.ape-acts button{padding:10px 18px;font-size:15px;min-height:0}
 </style>
 <style id="wild-css">
@@ -240,7 +241,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 #title .panel #bWild,#title .panel #bDonate,#title .panel #bBoard{height:44px!important;min-height:44px!important;font-size:14px!important;padding:2px 4px!important;border-radius:22px!important;white-space:nowrap}
 #title .panel #bWild small,#title .panel #bDonate small,#title .panel #bBoard small{font-size:9.5px!important;white-space:nowrap}
 #title .panel #bWild{background:rgba(10,8,20,.72)!important;border:1.5px solid #3ddc84!important;color:#fff!important}
-@media (orientation:landscape){#title .panel{width:min(330px,40vw)!important}#title .panel #bPractice{grid-column:1 / -1!important;grid-row:1!important}#title .panel #bChallenge{grid-column:1 / -1!important;grid-row:2!important}#title .panel #bWild,#title .panel #bDonate,#title .panel #bBoard{grid-row:3!important}#title .panel .row{grid-row:4!important}}
+@media (orientation:landscape){#title .panel #bPractice{grid-column:1 / -1!important;grid-row:1!important}#title .panel #bChallenge{grid-column:1 / -1!important;grid-row:2!important}#title .panel #bWild,#title .panel #bDonate,#title .panel #bBoard{grid-row:3!important}#title .panel .row{grid-row:4!important}}
 #wild{z-index:50;background:rgba(4,8,6,.96);align-items:stretch;justify-content:center;padding:0}
 #wildIn{width:100%;max-width:680px;margin:0 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-sizing:border-box}
 .wl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:calc(-1 * max(12px,env(safe-area-inset-top)));background:rgba(4,8,6,.97);padding:6px 0;z-index:2}
@@ -256,6 +257,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 .wl-impact{background:linear-gradient(180deg,rgba(150,25,15,.45),rgba(60,10,6,.4));border:1px solid rgba(255,107,91,.55);border-radius:14px;padding:12px 14px;margin:8px 0}
 .wl-impact>b{font-size:17px;color:#ffcf8a}.wl-impact p{margin:6px 0;font-size:13.5px;line-height:1.4}
 .wl-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.wl-stats span{background:rgba(0,0,0,.35);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:#ffd9d2}.wl-stats span b{display:block;font-size:22px;color:#fff}
+#fp.mega::after{content:'🚨 MEGA PYTHON';position:absolute;right:max(14px,env(safe-area-inset-right));top:max(38px,env(safe-area-inset-top));background:linear-gradient(90deg,#ff8a00,#ffcc33);color:#1a0d00;font-weight:900;font-size:15px;padding:5px 14px;border-radius:20px;box-shadow:0 0 18px rgba(255,170,0,.8);animation:megaPulse 1s ease-in-out infinite;z-index:3}#fp.mega #fpBg{filter:saturate(1.2) contrast(1.06)}@keyframes megaPulse{50%{box-shadow:0 0 4px rgba(255,170,0,.3)}}
 </style>
 </head>
 <body>
@@ -321,7 +323,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
       Two missed shots or two bites and the python escapes.</li>
     <li><b>Capture Drone 🛸:</b> whenever a system has a confirmed python, tap Drone to send it to the furthest one (or straight to a mega python). It bags the python and flies back for maximum points. You get 2 per game.</li>
     <li><b>Fix 🔧:</b> when a system breaks down, a popup asks “Smart Decoy System Down. Deploy a new one?” Tap Yes and a drone flies a replacement out from Rewyld Home Base. If you tap No, you can tap Fix any time while a system is down. You get 2 in Practice and 4 in the 1-Hour Challenge.</li>
-    <li><b>Mega python 🚨:</b> a 17-foot-plus python hits one of your systems once in Practice and 3 times in the 1-Hour Challenge. The Rewyld light in the field and its dot on your map flash gold. Drive there or send a Capture Drone. It fights harder and pays 500 bonus points.</li>
+    <li><b>Mega python 🚨:</b> a 17-foot-plus python hits one of your systems once in Practice and 3 times in the 1-Hour Challenge. It is bigger and fights harder: it takes <b>two head shots</b>, or by hand you must <b>grab its body in 3 spots</b> before you pith it. The Rewyld light in the field and its dot on your map flash gold. Drive there or send a Capture Drone. It fights harder and pays 500 bonus points.</li>
     <li><b>Loose pythons</b> show up on land and in the water between alerts, with no warning until you are within about 25 feet. Stop on one to catch it.</li>
     <li><b>Egg nests 🥚:</b> 8 nests are hidden in the brush near your systems each game, with no warning, just like in the wild. Drive within about 20 feet of one and your vehicle stops on its own. You then have 5 seconds to tap as many eggs as you can, at 50 points each.</li>
     <li><b>Skunk ape 🦶:</b> a skunk ape walks the field once each game, with no warning: somewhere between 5 and 7 minutes into Practice, and between 40 and 50 minutes into the 1-Hour Challenge. Chase it down. It runs, but tires after about 20 seconds and slows down when you are about 10 feet away. Get right next to it and your phone camera comes up: tap CLICK 3 times in 6 seconds. It pays 500 points and you get three polaroids for your trouble. If you miss it, it may show up again later. On the water it paddles a canoe instead, so in the airboat you chase it across the swamp. A message pops up when he steps out in front of you. Tap <b>Save Photos</b> on the congrats board to keep your pictures. Look up, too: the Back the Bunnies blimp circles the Everglades all night.</li>
@@ -521,7 +523,7 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 #capRes{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));font-weight:900;font-size:22px;text-align:center}
 #capRes small{display:block;font-size:13px;color:var(--dim);font-weight:600}
 </style>
-<div id="cap" class="screen">
+<div id="cap" class="screen"><canvas id="capRain" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none"></canvas>
   <div class="bar"><i id="capBar"></i></div>
   <div class="step" id="capStep"></div>
   <div id="stage">
