@@ -141,9 +141,9 @@ body.portrait #mapLegend{font-size:10.5px!important;column-gap:8px!important;pad
 <style id="col-even">#col{position:fixed!important;right:max(10px,env(safe-area-inset-right))!important;top:0!important;bottom:0!important;justify-content:center!important;gap:min(14px,3vh)!important;pointer-events:none}#col button{pointer-events:auto;width:min(56px,13.2vh)!important;height:min(56px,13.2vh)!important;min-height:0!important;font-size:10px!important}#col button b{font-size:18px!important}#col #bLog{color:#f5a623;border-color:#a86a00}#joy{margin-right:calc(min(56px,13.2vh) + 18px)!important}</style>
 <style id="joy-big">#joy{width:138px!important;height:138px!important}#joyKnob{width:62px!important;height:62px!important;margin:-31px 0 0 -31px!important;font-size:19px!important}#joy i{border-width:8px!important}#joy .au,#joy .ad{margin-left:-8px!important}#joy .al2,#joy .ar2{margin-top:-8px!important}@media (max-height:360px){#joy{width:126px!important;height:126px!important}}</style>
 <style id="hunter-left">#capHWrap{left:auto!important;right:calc(max(18px,env(safe-area-inset-right)) + min(230px,28vw) + 16px)!important}</style>
-<style id="win-banner">#capStep.win{position:fixed!important;left:50%!important;top:max(10px,env(safe-area-inset-top))!important;right:auto!important;transform:translateX(-50%)!important;width:min(760px,92vw)!important;max-width:none!important;box-sizing:border-box;text-align:center!important;padding:8px 16px 10px!important;background:linear-gradient(180deg,rgba(14,11,18,.94),rgba(8,6,12,.9))!important;border:3px solid #f5a623!important;border-radius:18px!important;box-shadow:0 10px 30px rgba(0,0,0,.6)!important;z-index:6!important}
+<style id="win-banner">#capStep.win{position:fixed!important;left:50%!important;top:max(10px,env(safe-area-inset-top))!important;right:auto!important;transform:translateX(-50%)!important;width:min(720px,88vw)!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;box-sizing:border-box;text-align:center!important;padding:14px 26px 16px!important;background:linear-gradient(180deg,rgba(14,11,18,.94),rgba(8,6,12,.9))!important;border:3px solid #f5a623!important;border-radius:18px!important;box-shadow:0 10px 30px rgba(0,0,0,.6)!important;z-index:6!important}
 #capStep.win b{display:block;font-size:clamp(28px,5.4vw,48px);line-height:1;font-weight:900;color:#f5a623;letter-spacing:2px;text-shadow:0 3px 0 #7a3c00,0 6px 14px rgba(0,0,0,.6)}
-#capStep.win span{display:block;margin-top:5px;white-space:nowrap;font-size:clamp(11px,2.5vw,23px);line-height:1.2;font-weight:900;color:#fff;text-shadow:0 2px 6px #000}
+#capStep.win span{display:block;margin-top:8px;white-space:normal;text-wrap:balance;overflow-wrap:break-word;font-size:clamp(17px,3.3vw,28px);line-height:1.18;font-weight:900;color:#fff;text-shadow:0 2px 6px #000}
 #capRes .rlogo{display:block;height:clamp(22px,7vh,34px);margin:6px auto 0;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}#capRes{left:0!important;right:0!important;bottom:0!important;padding:26px 12px max(8px,env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78) 45%)}#capRes:empty{display:none}#capRes small{color:#e6e2ea!important}</style>
 <style id="log-css">#logScr{z-index:45;background:rgba(6,2,8,.9);overflow:hidden;align-items:stretch;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-sizing:border-box}
 .lg-card{width:min(860px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:#15111b;border:2px solid #f5a623;border-radius:18px;padding:0 16px 18px;box-sizing:border-box;color:#ece8f0}
@@ -153,6 +153,12 @@ body.portrait #mapLegend{font-size:10.5px!important;column-gap:8px!important;pad
 #logScr h3{margin:14px 0 6px;font-size:15px}.lg-rank{margin:0 0 6px;font-size:15px}.lg-rank b{color:#f5a623;font-size:19px}
 table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-align:left;color:#a9a6b0;font-weight:700;padding:5px 6px;border-bottom:1px solid #3a3342}table.lg td{padding:6px;border-bottom:1px solid #2a2431;vertical-align:top}table.lg tr.ok td:nth-child(2){color:#3ddc84;font-weight:800}table.lg tr.no td:nth-child(2){color:#ff8a8a;font-weight:800}table.lg td.empty{text-align:center;color:#a9a6b0;padding:14px}
 @media (max-width:560px){.lg-tiles{grid-template-columns:repeat(2,1fr)}}</style>
+<style id="fb-css">#fbScr{z-index:48;background:rgba(6,2,8,.92);overflow:hidden;align-items:stretch;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-sizing:border-box}
+#fbScr .lg-card{width:min(680px,100%)}#fbScr .lg-head button{min-height:40px;padding:0 18px;border-radius:20px;font-weight:900;font-size:14px}
+.fb-l{display:block;font-size:13px;font-weight:700;margin:10px 0 0;color:#ece8f0}.fb-l input,.fb-l textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;background:#0c0a10;color:#fff;border:1px solid #4a4254;border-radius:10px;padding:9px 11px;font:inherit;font-size:16px}
+.fb-q{margin-top:12px}.fb-q>span{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.fb-o{display:flex;gap:8px;flex-wrap:wrap}.fb-o button{flex:1 1 0;min-width:64px;min-height:40px;border-radius:10px;border:1.5px solid #4a4254;background:#0c0a10;color:#ece8f0;font-weight:700;font-size:13px}.fb-o button.on{background:#f5a623;border-color:#f5a623;color:#1b0a00}
+.fb-note{color:#ff9b8f;font-size:13px;min-height:18px;margin:8px 0 0}.fb-thanks{text-align:center;padding:36px 10px}.fb-thanks b{display:block;font-size:28px;color:#f5a623}.fb-thanks span{color:#cfc9d6}
+#pause .fb-btn{margin-top:4px}</style>
 </head>
 <body>
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
@@ -428,10 +434,12 @@ table.lg{width:100%;border-collapse:collapse;font-size:12.5px}table.lg th{text-a
 
 <!-- pause -->
 <div id="logScr" class="screen"><div class="lg-card"><div class="lg-head"><h2>📋 Capture Log</h2><button id="bLogClose" class="btn-or">Resume</button></div><div id="logBody"></div></div></div>
+<div id="fbScr" class="screen"><div class="lg-card"><div class="lg-head"><h2>💬 Give Feedback</h2><div style="display:flex;gap:8px"><button id="fbSend" class="btn-or">Send Feedback</button><button id="fbClose" class="btn-ghost">Close</button></div></div><div id="fbBody"></div></div></div>
 <div id="pause" class="screen" style="align-items:center;justify-content:center;background:rgba(8,1,5,.8);flex-direction:column;gap:12px;z-index:40">
   <b style="font-size:26px">Paused</b>
   <button id="bResume" class="btn-or">Resume</button>
   <button id="bQuit" class="btn-ghost">End night</button>
+  <button id="bFbPause" class="btn-ghost fb-btn">💬 Give Feedback</button>
 </div>
 
 <!-- report -->
@@ -507,6 +515,6 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}table.lb th,table.lb
 
 <div id="rotOv"><div class="ph">📱</div><b>Please Turn Your Phone or Tablet Sideways</b><small>Midnight Python Run plays in landscape.</small></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="game.js?v=144g"></script>
+<script type="module" src="game.js?v=145g"></script>
 </body>
 </html>
