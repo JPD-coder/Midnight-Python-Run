@@ -1404,7 +1404,53 @@ addEventListener('resize', () => { if (state === 'pick' || state === 'relocmap')
 window.__pc = { accPreview(view, acc) { const nm = stkName(view, acc), im = TEX[nm].image, cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0); drawAcc(g, nm, acc, null); return cv.toDataURL(); }, BCUBES, get GAR() { return GAR; }, openGarage, ITEMS, get REP() { return REP; }, BILLS, roadZ, OBST, wheelFrames, get CAP() { return CAP; }, aimHead() { CAP.rifle.freeze = true; }, vehPreview(k, v) { const t = vehTex(k, v), im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c.toDataURL(); }, fanPreview(view, k) { const t = vehTex('boat', view); fanFrame(view, t); return FANC.get(t.uuid)[k].image.toDataURL(); }, get NESTS() { return G.nestList; }, isWaterAt: (x, z) => isWater(x, z), topShot(px = 840) { const c = renderer.domElement, keep = { pos: camera.position.clone(), up: camera.up.clone(), fov: camera.fov, far: camera.far, near: camera.near, fog: scene.fog, asp: camera.aspect, w: c.width, h: c.height }; renderer.setSize(px, px * H / W, false); camera.aspect = W / H; camera.fov = 40; camera.near = 100; camera.far = 12000; camera.up.set(0, 0, 1); camera.position.set(W / 2, 1600 / Math.tan(20 * Math.PI / 180), H / 2); camera.lookAt(W / 2, 0, H / 2); camera.updateProjectionMatrix(); scene.fog = null; renderer.render(scene, camera); const url = c.toDataURL('image/png'); scene.fog = keep.fog; camera.up.copy(keep.up); camera.position.copy(keep.pos); camera.fov = keep.fov; camera.far = keep.far; camera.near = keep.near; camera.aspect = keep.asp; camera.updateProjectionMatrix(); renderer.setSize(keep.w / renderer.getPixelRatio(), keep.h / renderer.getPixelRatio(), false); return url; }, gridPng() { const c = document.createElement('canvas'); c.width = GW; c.height = GH; const g = c.getContext('2d'), id = g.createImageData(GW, GH); for (let i = 0; i < GW * GH; i++) { const w = RISK[i] === 0; id.data.set(w ? [255, 255, 255, 255] : [0, 0, 0, 255], i * 4); } g.putImageData(id, 0, 0); return c.toDataURL(); }, dbgHide(k) { let n = 0; scene.traverse(o => { if (o.isMesh && WATERS.includes(o.material)) { if (n === k) o.visible = false; n++; } }); }, dbgPix(x, z) { let r = null; scene.traverse(o => { if (o.isMesh && o.material && o.material.alphaMap && WATERS.includes(o.material)) { const c = o.material.alphaMap.image; const g = c.getContext("2d"); r = [x / W * c.width, (1 - z / H) * c.height, Array.from(g.getImageData(x / W * c.width | 0, (1 - z / H) * c.height | 0, 1, 1).data), Array.from(g.getImageData((1 - x / W) * c.width | 0, (1 - z / H) * c.height | 0, 1, 1).data)]; } }); return r; }, dbgHideWater(on) { scene.traverse(o => { if (o.isMesh && WATERS.includes(o.material)) o.visible = !on; }); }, dbgAlpha() { let r = null; scene.traverse(o => { if (o.isMesh && o.material && o.material.alphaMap && WATERS.includes(o.material)) { const c = o.material.alphaMap.image, d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] > 115; r = [c.width, c.height, s / (d.length / 4), RISK.filter(v => v === 0).length / RISK.length]; } }); return r; }, dbgWater() { const out = []; scene.traverse(o => { if (o.isMesh && WATERS.includes(o.material)) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; out.push([o.geometry.type, Math.round(b.max.x - b.min.x), Math.round(b.max.y - b.min.y), Math.round(b.max.z - b.min.z), o.position.toArray().map(Math.round), !!o.material.alphaMap, o.material.alphaTest]); } }); return out; }, wetAt: (x, z) => wetAt(x, z), get DEER() { return G.deer; }, topo() { const c = document.createElement('canvas'); c.width = 840; c.height = 640; c.getContext('2d').drawImage(MAPBASE, 0, 0, 840, 640); return c.toDataURL('image/png'); }, get APES() { return G.apes; }, apeForce(kind, near) { const a = G.apes.find(q => q.kind === kind); if (a.live) apeGone(a, true); a.done = false; return apeSpawn(a, near); }, get APEV() { return APEV; }, truckOK: (x, z) => truckOK(x, z), spawnWild: (...a) => spawnWild(...a), setStorm(v) { stormLevel = v; rain.visible = v > .01; rain.material.opacity = v * .45; }, get WADERS() { return G.waders; }, get BLIMP() { return G.blimp; }, forceTrophy() { G.forceTrophy = true; }, async shareCard() { return (await makeShareCard()).toDataURL('image/jpeg', .85); }, capProbe() { const r = CAP.rifle, sp = r.spr, L = sp.position.clone().addScaledVector(r.R, sp.center.x * sp.scale.x), Rt = sp.position.clone().addScaledVector(r.R, -(1 - sp.center.x) * sp.scale.x); return [toScreen(L), toScreen(Rt), toScreen(brainWorld().clone()), sp.material.map.image.width, sp.material.map.image.height]; }, act, chooseMode, get G() { return G; }, get state() { return state; }, get veh() { return veh; }, truck, boat, input, startPractice, startChallenge: () => startChallenge(true), autoPlace, beginDeploy, doSwitch,
   forceAlert(i = 0) { newAlert(G.systems[i]); }, setGear, shift, teleport(x, z, h, which) { const v = which === 'boat' ? boat : truck; veh = v; v.x = x; v.z = z; v.h = h ?? v.h; v.v = 0; updateCamera(0, true); }, roadZ,
   capTap, capEnd, setCapStep: n => setCapStep(n), spawnWild, spawnLoose, endNight };
+
+/* ============ intro video + title music (Build 189) ============ */
+const TITLE_MUSIC = new Audio('audio/title-southern-rock.mp3?v=1');
+TITLE_MUSIC.loop = true; TITLE_MUSIC.preload = 'auto'; TITLE_MUSIC.volume = 0;
+const MUS = { want: false, unlocked: false, fadeT: 0, VOL: .55 };
+function musicTarget() { return (MUS.want && AU.on) ? MUS.VOL : 0; }
+function musicFade(ms = 700) {
+  clearInterval(MUS.fadeT); const to = musicTarget(), from = TITLE_MUSIC.volume, steps = Math.max(1, Math.round(ms / 40)); let i = 0;
+  if (to > 0 && TITLE_MUSIC.paused) TITLE_MUSIC.play().catch(() => { });
+  MUS.fadeT = setInterval(() => { i++; TITLE_MUSIC.volume = Math.max(0, Math.min(1, from + (to - from) * i / steps)); if (i >= steps) { clearInterval(MUS.fadeT); if (to === 0) TITLE_MUSIC.pause(); } }, 40);
+}
+function titleMusic(on) { MUS.want = on; if (MUS.unlocked) musicFade(on ? 1200 : 700); }
+function unlockMusic() { // must run inside a tap: lets phones play the track later
+  if (MUS.unlocked) return; MUS.unlocked = true;
+  TITLE_MUSIC.play().then(() => { if (!MUS.want || !AU.on) TITLE_MUSIC.pause(); else musicFade(1200); }).catch(() => { MUS.unlocked = false; });
+}
+{ const _setMute = setMute; setMute = on => { _setMute(on); if (MUS.unlocked) musicFade(300); const v = document.getElementById('introVid'); if (v) v.muted = !on; }; }
+// first tap anywhere on the title screen starts the music if the intro was skipped by a link
+addEventListener('pointerdown', () => { const io = document.getElementById('intro'); if (state === 'title' && !(io && io.classList.contains('on'))) { MUS.want = true; unlockMusic(); } }, true);
+
+(function introSetup() {
+  const css = document.createElement('style'); css.id = 'intro-video';
+  css.textContent = '#intro{position:fixed;inset:0;z-index:90;background:#000;display:none;align-items:center;justify-content:center}#intro.on{display:flex}#intro video{width:100%;height:100%;object-fit:contain;background:#000}#intro .ib{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.35)}#intro .ib.hide{display:none}#introPlay{font:800 20px/1 system-ui,sans-serif;padding:16px 28px;border-radius:999px;border:0;background:#f39a1e;color:#111;box-shadow:0 6px 24px rgba(0,0,0,.5)}#introSkip{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));font:700 14px system-ui,sans-serif;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,8,20,.6);color:#fff;z-index:2}#intro .ib small{color:rgba(255,255,255,.75);font:600 13px system-ui,sans-serif}';
+  document.head.appendChild(css);
+  const d = document.createElement('div'); d.id = 'intro';
+  d.innerHTML = '<video id="introVid" playsinline preload="auto" poster="video/intro-poster.jpg?v=1" src="video/intro-30s.mp4?v=1"></video><div class="ib" id="introCover"><button id="introPlay">▶ Play intro</button><small>30 seconds · sound on</small></div><button id="introSkip">Skip ›</button>';
+  document.body.appendChild(d);
+  const v = d.querySelector('video');
+  let done = false;
+  const finish = () => { if (done) return; done = true; try { v.pause(); } catch (e) { } d.classList.remove('on'); titleMusic(state === 'title'); };
+  $('introPlay').onclick = () => { audioInit(); unlockMusic(); v.muted = !AU.on; $('introCover').classList.add('hide'); v.currentTime = 0; v.play().catch(finish); };
+  $('introSkip').onclick = () => { audioInit(); MUS.want = true; unlockMusic(); finish(); };
+  v.onended = finish; v.onerror = finish; v.ontimeupdate = () => { if (v.duration && v.currentTime >= v.duration - .08) finish(); };
+  window.MPR_INTRO = { show() { done = false; $('introCover').classList.remove('hide'); d.classList.add('on'); }, finish, music: () => ({ playing: !TITLE_MUSIC.paused, volume: +TITLE_MUSIC.volume.toFixed(2), state }) };
+})();
+
+{ // show the intro once loading finishes (skipped when a start= link jumps straight into a race)
+  const _ready = ready;
+  ready = function () {
+    _ready.apply(this, arguments);
+    if (!new URLSearchParams(location.search).get('start')) window.MPR_INTRO.show(); else MUS.want = true;
+  };
+}
+// music plays on the title and menu screens, fades out when the night starts, and returns on the way home
+{ let last = null; const watch = () => { if (state !== last) { last = state; if (state === 'race' || state === 'deploying' || state === 'liftoff' || state === 'capture') titleMusic(false); else if (state === 'title' && !$('intro').classList.contains('on')) titleMusic(true); } requestAnimationFrame(watch); }; requestAnimationFrame(watch); }
+
 load();
 }
 
-{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 188'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
+{ const t = document.getElementById('title'); if (t) { const v = document.createElement('div'); v.textContent = 'Build 189'; v.style.cssText = 'position:absolute;left:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);z-index:5;pointer-events:none'; t.appendChild(v); } }
