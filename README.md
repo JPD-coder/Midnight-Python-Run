@@ -13,7 +13,7 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-With GitHub Pages turned on for this repository (Settings → Pages → Deploy from branch → `main` / root), the game is playable at `https://<user>.github.io/midnight-python-run/`.
+Play online at **https://agent-hoppers-python-run-production.up.railway.app** (Railway). The same game is also served by GitHub Pages from this repository.
 
 ## Controls
 
